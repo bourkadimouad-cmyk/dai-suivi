@@ -1,0 +1,6 @@
+/* ---------- forms: work even where native submit is blocked ---------- */
+function fireSubmit(f){if(!f)return;f.querySelectorAll(".ferr").forEach(e=>e.remove());f.querySelectorAll(".invalid").forEach(e=>e.classList.remove("invalid"));
+ const bad=[...f.querySelectorAll("input,select,textarea")].filter(el=>!el.disabled&&el.willValidate&&!el.checkValidity());
+ if(bad.length){bad.forEach(el=>{const w=el.closest(".fld")||el;w.classList.add("invalid");const m=document.createElement("span");m.className="ferr";m.textContent=el.validity.valueMissing?"هذا الحقل إلزامي":el.validity.tooShort?"القيمة قصيرة جداً":"قيمة غير صالحة";(el.closest(".fld")||el.parentNode).appendChild(m);el.addEventListener("input",()=>{w.classList.remove("invalid");m.remove()},{once:true})});bad[0].focus();toast("يُرجى استكمال الحقول المطلوبة");return}f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('button[type="submit"]');if(b&&b.form){e.preventDefault();fireSubmit(b.form)}},true);
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.form&&e.target.tagName=="INPUT"&&!["checkbox","radio","file"].includes(e.target.type)){e.preventDefault();fireSubmit(e.target.form)}},true);

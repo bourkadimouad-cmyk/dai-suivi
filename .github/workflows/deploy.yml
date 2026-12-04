@@ -1,0 +1,26 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Build
+        run: |
+          python build/build.py
+          mkdir -p dist
+          python deploy/split.py suivi.html dist
+          cp deploy/_worker.js deploy/sw.js deploy/manifest.webmanifest deploy/icon-*.png dist/
+          node -e "const h=require('fs').readFileSync('suivi.html','utf8');let n=0;for(const x of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new Function(x[1])}catch(e){console.error(e.message);n++}}process.exit(n?1:0)"
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 11abdb5c62444f3d2a33c97708efa1bd
+        run: npx -y wrangler@3 pages deploy dist --project-name=dai-suivi --branch=main --commit-dirty=true

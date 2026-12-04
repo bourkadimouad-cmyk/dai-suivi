@@ -1,0 +1,224 @@
+// منصة تتبع الملفات — خادم Cloudflare Pages (advanced mode) مع قاعدة معطيات D1
+// المعطيات تصل مشفرة من المتصفح (AES-GCM) ولا يمكن للخادم قراءتها.
+const CHUNK = 900000;
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+let ready = false;
+async function init(db) {
+  if (ready) return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, ver INTEGER NOT NULL, parts INTEGER NOT NULL, t INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, h TEXT UNIQUE NOT NULL, name TEXT, t INTEGER, last INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS dcodes (h TEXT PRIMARY KEY, exp INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS dfail (ip TEXT PRIMARY KEY, n INTEGER, t INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS bkm (k TEXT PRIMARY KEY, t INTEGER, ok INTEGER, err TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS chunks (k TEXT NOT NULL, i INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (k, i))"),
+  ]);
+  ready = true;
+}
+async function read(db, k) {
+  const m = await db.prepare("SELECT ver, parts FROM meta WHERE k=?").bind(k).first();
+  if (!m) return null;
+  const rows = await db.prepare("SELECT v FROM chunks WHERE k=? ORDER BY i").bind(k).all();
+  return { ver: m.ver, v: (rows.results || []).map(r => r.v).join("") };
+}
+async function write(db, k, text, base) {
+  const m = await db.prepare("SELECT ver FROM meta WHERE k=?").bind(k).first();
+  const cur = m ? m.ver : 0;
+  if (base !== undefined && base !== null && base !== cur) return { conflict: true, ver: cur };
+  const parts = [];
+  for (let i = 0; i < text.length; i += CHUNK) parts.push(text.slice(i, i + CHUNK));
+  if (!parts.length) parts.push("");
+  const ver = cur + 1;
+  const st = [db.prepare("DELETE FROM chunks WHERE k=?").bind(k)];
+  parts.forEach((p, i) => st.push(db.prepare("INSERT INTO chunks (k,i,v) VALUES (?,?,?)").bind(k, i, p)));
+  st.push(db.prepare("INSERT INTO meta (k,ver,parts,t) VALUES (?,?,?,?) ON CONFLICT(k) DO UPDATE SET ver=excluded.ver, parts=excluded.parts, t=excluded.t").bind(k, ver, parts.length, Date.now()));
+  await db.batch(st);
+  return { ver };
+}
+const dayOf = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+function accessIat(req) {
+  const j = req.headers.get("cf-access-jwt-assertion"); if (!j) return null;
+  try { const b = j.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(b + "===".slice((b.length + 3) % 4))).iat || null; } catch (e) { return null; }
+}
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const rnd = (n, A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") => [...crypto.getRandomValues(new Uint8Array(n))].map(v => A[v % A.length]).join("");
+async function devOf(db, req) { const t = req.headers.get("x-dev"); if (!t || t.length > 200) return null; return await db.prepare("SELECT id, name FROM devices WHERE h=?").bind(await sha(t)).first(); }
+
+// ---- Web Push (VAPID, بلا محتوى مشفر: المتصفح يجلب نص الإشعار من /api/push/msg) ----
+const PB64 = u => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+async function pushInit(db) {
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS vapid (id INTEGER PRIMARY KEY, pub TEXT, priv TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS psubs (ep TEXT PRIMARY KEY, sub TEXT, dev TEXT, msg TEXT, t INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS pplan (id TEXT PRIMARY KEY, at INTEGER, title TEXT, body TEXT, sent INTEGER DEFAULT 0)"),
+  ]);
+  try { await db.prepare("ALTER TABLE pplan ADD COLUMN dev TEXT").run(); } catch (e) {}
+}
+async function vapidKeys(db) {
+  let r = await db.prepare("SELECT pub, priv FROM vapid WHERE id=1").first();
+  if (!r) {
+    const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const pub = PB64(await crypto.subtle.exportKey("raw", k.publicKey)), priv = JSON.stringify(await crypto.subtle.exportKey("jwk", k.privateKey));
+    await db.prepare("INSERT OR IGNORE INTO vapid (id,pub,priv) VALUES (1,?,?)").bind(pub, priv).run();
+    r = await db.prepare("SELECT pub, priv FROM vapid WHERE id=1").first();
+  }
+  return r;
+}
+async function pushOne(db, sub, msg) {
+  const v = await vapidKeys(db), ep = sub.endpoint, aud = new URL(ep).origin;
+  const key = await crypto.subtle.importKey("jwk", JSON.parse(v.priv), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const enc = o => PB64(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({ typ: "JWT", alg: "ES256" }) + "." + enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:" + ["bourkadimouad", "gmail.com"].join(String.fromCharCode(64)) });
+  const sig = PB64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(unsigned)));
+  await db.prepare("UPDATE psubs SET msg=?, t=? WHERE ep=?").bind(JSON.stringify(msg), Date.now(), ep).run();
+  const r = await fetch(ep, { method: "POST", headers: { "authorization": `vapid t=${unsigned}.${sig}, k=${v.pub}`, "ttl": "86400", "urgency": "high", "content-length": "0" } });
+  if (r.status === 404 || r.status === 410) await db.prepare("DELETE FROM psubs WHERE ep=?").bind(ep).run();
+  return r.status;
+}
+async function pushAll(db, msg, dev) {
+  const subs = (dev ? await db.prepare("SELECT sub FROM psubs WHERE dev=?").bind(dev).all() : await db.prepare("SELECT sub FROM psubs").all()).results || [];
+  const out = []; for (const s of subs) { try { out.push(await pushOne(db, JSON.parse(s.sub), msg)) } catch (e) { out.push("err") } }
+  return out;
+}
+async function pushDue(db) {
+  await pushInit(db);
+  const now = Date.now();
+  const due = (await db.prepare("SELECT id, title, body, dev FROM pplan WHERE sent=0 AND at<=? AND at>? ORDER BY at").bind(now, now - 6 * 3600e3).all()).results || [];
+  await db.prepare("UPDATE pplan SET sent=1 WHERE sent=0 AND at<=?").bind(now).run();
+  if (!due.length) return { due: 0 };
+  const by = {}; due.forEach(d => (by[d.dev || ""] = by[d.dev || ""] || []).push(d));
+  const res = [];
+  for (const [dev, L] of Object.entries(by)) {
+    if (!dev) continue;
+    const msg = L.length === 1 ? { title: L[0].title, body: L[0].body, tag: L[0].id } : { title: "منصة تتبع الملفات", body: L.map(d => d.body).join("\n"), tag: "multi" + now };
+    res.push(...await pushAll(db, msg, dev));
+  }
+  return { due: due.length, res };
+}
+
+// ---- النسخة الاحتياطية الأسبوعية عبر البريد (Resend) — ترسل المعطيات كما هي مشفرة ----
+const BK_DAYS = 7, BK_DEF = ["bourkadimouad", "gmail.com"].join(String.fromCharCode(64));
+const b64u8 = u => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+async function bkState(db) { return await db.prepare("SELECT t, ok, err FROM bkm WHERE k='mail'").first(); }
+async function bkSend(env, force) {
+  const db = env.DB; if (!env.RESEND_KEY) return { error: "no-key" };
+  const st = await bkState(db), now = Date.now();
+  if (!force && st && st.t && now - st.t < BK_DAYS * 864e5) return { skipped: true };
+  await db.prepare("INSERT INTO bkm (k,t,ok,err) VALUES ('mail',?,0,'sending') ON CONFLICT(k) DO UPDATE SET t=excluded.t, ok=0, err='sending'").bind(now).run();
+  try {
+    const keys = (await db.prepare("SELECT k FROM meta WHERE k LIKE 'dt_%'").all()).results || [];
+    const rows = {}; for (const r of keys) { const v = await read(db, r.k); if (v) rows[r.k] = v.v; }
+    const day = dayOf(now), body = JSON.stringify({ kind: "dai-suivi-server-backup", v: 1, t: new Date(now).toISOString(), rows });
+    const res = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "authorization": "Bearer " + env.RESEND_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: "منصة تتبع الملفات <onboarding@resend.dev>", to: [env.BK_TO || BK_DEF], subject: "النسخة الاحتياطية الأسبوعية - منصة تتبع الملفات - " + day,
+        html: '<div dir="rtl" style="font-family:Arial;font-size:15px;line-height:1.8">السلام عليكم،<br>تجدون رفقته النسخة الاحتياطية الأسبوعية لمعطيات منصة تتبع الملفات بتاريخ ' + day + '.<br>النسخة مشفرة، ولا يمكن استرجاعها إلا من المنصة (الإعدادات ← استرجاع نسخة) بكلمة مرور الحساب.<br>احتفظوا بهذا البريد ولا تعيدوا توجيهه.</div>',
+        attachments: [{ filename: "dai-suivi-backup-" + day + ".json", content: b64u8(new TextEncoder().encode(body)) }] }) });
+    if (!res.ok) { const e = (await res.text()).slice(0, 300); await db.prepare("UPDATE bkm SET ok=0, err=?, t=? WHERE k='mail'").bind(e, (st && st.t) || 0).run(); return { error: "resend", status: res.status, detail: e }; }
+    await db.prepare("UPDATE bkm SET ok=1, err=NULL WHERE k='mail'").run(); return { sent: true, size: body.length };
+  } catch (e) { await db.prepare("UPDATE bkm SET ok=0, err=?, t=? WHERE k='mail'").bind(String(e).slice(0, 300), (st && st.t) || 0).run(); return { error: "fail" }; }
+}
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith("/api/")) {const r=await env.ASSETS.fetch(req);if(url.pathname.startsWith("/a/")&&r.ok){const h=new Headers(r.headers);h.set("cache-control","public, max-age=31536000, immutable");return new Response(r.body,{status:r.status,headers:h})}return r}
+    if (!env.DB) return J({ error: "no-db" }, 503);
+    // طبقة حماية إضافية: عند تفعيل Cloudflare Access يجب أن يمر الطلب عبره
+    if (env.REQUIRE_ACCESS === "1" && !req.headers.get("cf-access-jwt-assertion")) return J({ error: "forbidden" }, 403);
+    const same = req.headers.get("origin");
+    if (same && same !== url.origin) return J({ error: "origin" }, 403);
+    await init(env.DB);
+    const p = url.pathname.slice(5).split("/").map(decodeURIComponent);
+    try {
+      const dev = await devOf(env.DB, req);
+      if (p[0] === "push") {
+        await pushInit(env.DB);
+        if (p[1] === "msg") { const ep = url.searchParams.get("ep") || ""; const r = await env.DB.prepare("SELECT msg FROM psubs WHERE ep=?").bind(ep).first(); return J(r && r.msg ? JSON.parse(r.msg) : { title: "منصة تتبع الملفات", body: "لديك تنبيه جديد" }); }
+        if (p[1] === "run" && req.method === "POST") return J(await pushDue(env.DB));
+        if (!dev) return J({ error: "device" }, 401);
+        if (p[1] === "key") return J({ pub: (await vapidKeys(env.DB)).pub });
+        if (p[1] === "sub" && req.method === "POST") { const b = await req.json(); if (!b.sub || !b.sub.endpoint || String(b.sub.endpoint).length > 800) return J({ error: "sub" }, 400);
+          await env.DB.prepare("INSERT INTO psubs (ep,sub,dev,t) VALUES (?,?,?,?) ON CONFLICT(ep) DO UPDATE SET sub=excluded.sub, dev=excluded.dev").bind(b.sub.endpoint, JSON.stringify(b.sub), dev.id, Date.now()).run(); return J({ ok: 1 }); }
+        if (p[1] === "sub" && req.method === "DELETE") { const b = await req.json(); await env.DB.prepare("DELETE FROM psubs WHERE ep=?").bind(String(b.ep || "")).run(); return J({ ok: 1 }); }
+        if (p[1] === "plan" && req.method === "PUT") { const b = await req.json(); const it = (b.items || []).filter(x => x && x.id && x.at).slice(0, 300);
+          const st = [env.DB.prepare("DELETE FROM pplan WHERE sent=0 AND (dev=? OR dev IS NULL)").bind(dev.id)]; it.forEach(x => st.push(env.DB.prepare("INSERT OR IGNORE INTO pplan (id,at,title,body,sent,dev) VALUES (?,?,?,?,0,?)").bind(dev.id + ":" + String(x.id).slice(0, 80), +x.at, String(x.title || "").slice(0, 120), String(x.body || "").slice(0, 300), dev.id)));
+          st.push(env.DB.prepare("DELETE FROM pplan WHERE sent=1 AND at<?").bind(Date.now() - 40 * 864e5)); await env.DB.batch(st); return J({ ok: it.length }); }
+        if (p[1] === "test" && req.method === "POST") return J({ res: await pushAll(env.DB, { title: "منصة تتبع الملفات", body: "إشعار تجريبي من الخادم: الإشعارات تعمل حتى والمنصة مغلقة", tag: "test" + Date.now() }) });
+      }
+      if (p[0] === "bk") {
+        if (!dev) return J({ error: "device" }, 401);
+        if (req.method === "GET") { const st = await bkState(env.DB); return J({ configured: !!env.RESEND_KEY, last: st && st.ok ? st.t : null, err: st && !st.ok ? st.err : null }); }
+        if (req.method === "POST") return J(await bkSend(env, true));
+      }
+      if (p[0] === "ping") {
+        if (dev && env.RESEND_KEY && ctx && ctx.waitUntil) ctx.waitUntil(bkSend(env, false).catch(() => {}));
+        const n = await env.DB.prepare("SELECT COUNT(*) c FROM devices").first();
+        if (dev) await env.DB.prepare("UPDATE devices SET last=? WHERE id=?").bind(Date.now(), dev.id).run();
+        return J({ ok: 1, trusted: !!dev, first: !n.c });
+      }
+      if (p[0] === "dev" && p[1] === "activate" && req.method === "POST") {
+        const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
+        const f = await env.DB.prepare("SELECT n, t FROM dfail WHERE ip=?").bind(ip).first();
+        if (f && f.n >= 8 && now - f.t < 30 * 60000) return J({ error: "locked" }, 429);
+        const b = await req.json().catch(() => ({}));
+        const name = String(b.name || "جهاز").slice(0, 60);
+        const n = await env.DB.prepare("SELECT COUNT(*) c FROM devices").first();
+        let ok = !n.c;
+        if (!ok) {
+          const ch = await sha(String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""));
+          const c = await env.DB.prepare("SELECT exp FROM dcodes WHERE h=?").bind(ch).first();
+          if (c && c.exp > now) { ok = true; await env.DB.prepare("DELETE FROM dcodes WHERE h=?").bind(ch).run(); }
+        }
+        if (!ok) { await env.DB.prepare("INSERT INTO dfail (ip,n,t) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-t>1800000 THEN 1 ELSE n+1 END, t=?").bind(ip, now, now, now).run(); return J({ error: "code" }, 403); }
+        await env.DB.prepare("DELETE FROM dfail WHERE ip=?").bind(ip).run();
+        const tok = rnd(40, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), id = rnd(10);
+        await env.DB.prepare("INSERT INTO devices (id,h,name,t,last) VALUES (?,?,?,?,?)").bind(id, await sha(tok), name, now, now).run();
+        return J({ token: tok, id });
+      }
+      if (!dev) return J({ error: "device" }, 401);
+      if (p[0] === "dev") {
+        if (p[1] === "code" && req.method === "POST") {
+          const code = rnd(8), exp = Date.now() + 15 * 60000;
+          await env.DB.batch([env.DB.prepare("DELETE FROM dcodes WHERE exp<?").bind(Date.now()), env.DB.prepare("INSERT INTO dcodes (h,exp) VALUES (?,?)").bind(await sha(code), exp)]);
+          return J({ code: code.slice(0, 4) + "-" + code.slice(4), exp });
+        }
+        if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last FROM devices ORDER BY t").all(); return J({ me: dev.id, list: r.results || [] }); }
+        if (p[1] && req.method === "DELETE") { await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
+      }
+      if (p[0] === "ver" && req.method === "GET") {
+        const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%'").all();
+        const o = {}; (r.results || []).forEach(x => o[x.k] = x.ver); return J(o);
+      }
+      if (p[0] === "kv" && p[1]) {
+        const k = p[1];
+        if (!/^[\w:.\-]{1,120}$/.test(k)) return J({ error: "key" }, 400);
+        if (req.method === "GET") { const r = await read(env.DB, k); return J(r || { ver: 0, v: null }); }
+        if (req.method === "PUT") {
+          const body = await req.json();
+          if (typeof body.v !== "string" || body.v.length > 60000000) return J({ error: "body" }, 400);
+          const r = await write(env.DB, k, body.v, body.base);
+          return r.conflict ? J(r, 409) : J(r);
+        }
+        if (req.method === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chunks WHERE k=?").bind(k), env.DB.prepare("DELETE FROM meta WHERE k=?").bind(k)]); return J({ ok: 1 }); }
+      }
+      if (p[0] === "access") {
+        const tok = env.CF_API_TOKEN; if (!tok) return J({ error: "no-token" }, 501);
+        const acc = env.CF_ACCOUNT || "11abdb5c62444f3d2a33c97708efa1bd", pol = env.CF_POLICY || "a7f44ee6-bee9-46c1-8b5e-094a4dd18247";
+        const api = `https://api.cloudflare.com/client/v4/accounts/${acc}/access/policies/${pol}`;
+        const H = { authorization: "Bearer " + tok, "content-type": "application/json" };
+        const g = await (await fetch(api, { headers: H })).json();
+        if (!g.success) return J({ error: "cf", detail: g.errors }, 502);
+        const P = g.result, list = (P.include || []).filter(x => x.email).map(x => x.email.email);
+        if (req.method === "GET") return J({ emails: list });
+        if (req.method === "PUT") {
+          const b = await req.json(); const em = [...new Set((b.emails || []).map(x => String(x).trim().toLowerCase()))].filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+          if (!em.length || em.length > 50) return J({ error: "emails" }, 400);
+          const body = { name: P.name, decision: P.decision, include: [...(P.include || []).filter(x => !x.email), ...em.map(e => ({ email: { email: e } }))], exclude: P.exclude || [], require: P.require || [] };
+          if (P.session_duration) body.session_duration = P.session_duration;
+          const u = await (await fetch(api, { method: "PUT", headers: H, body: JSON.stringify(body) })).json();
+          return u.success ? J({ emails: em }) : J({ error: "cf", detail: u.errors }, 502);
+        }
+      }
+      return J({ error: "not-found" }, 404);
+    } catch (e) { return J({ error: String(e && e.message || e) }, 500); }
+  }
+};

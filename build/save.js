@@ -1,0 +1,2 @@
+async function saveBlob(blob,fn){try{const dl=window.claude&&await claude.use("downloads");if(dl){await dl.save({filename:fn,data:blob});aud("تنزيل ملف: "+fn);return}}catch(e){if(e&&e.code)return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();aud("تنزيل ملف: "+fn);setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
