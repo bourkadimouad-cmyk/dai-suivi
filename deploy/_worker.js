@@ -12,6 +12,7 @@ async function init(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS dfail (ip TEXT PRIMARY KEY, n INTEGER, t INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS bkm (k TEXT PRIMARY KEY, t INTEGER, ok INTEGER, err TEXT)"),
     db.prepare("CREATE TABLE IF NOT EXISTS chunks (k TEXT NOT NULL, i INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (k, i))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS slog (t INTEGER, dev TEXT, ip TEXT, act TEXT)"),
   ]);
   ready = true;
 }
@@ -35,6 +36,19 @@ async function write(db, k, text, base) {
   await db.batch(st);
   return { ver };
 }
+// سجل الخادم للعمليات الحساسة (لا يمكن للواجهة تعديله)
+async function slog(db, dev, req, act) { try { await db.batch([db.prepare("INSERT INTO slog (t,dev,ip,act) VALUES (?,?,?,?)").bind(Date.now(), dev ? dev.id + " " + (dev.name || "") : "-", req.headers.get("cf-connecting-ip") || "", String(act).slice(0, 200)), db.prepare("DELETE FROM slog WHERE t<?").bind(Date.now() - 365 * 864e5)]); } catch (e) {} }
+// لقطة يومية لكل مفتاح dt_* قبل الكتابة فوقه (حماية من المسح أو الكتابة الخاطئة) — تُحفظ آخر 14 لقطة
+async function snap(db, k) {
+  if (!/^dt_/.test(k)) return;
+  const last = await db.prepare("SELECT MAX(t) t FROM meta WHERE k LIKE ?").bind("h:" + k + ":%").first();
+  if (last && last.t && Date.now() - last.t < 864e5) return;
+  const cur = await read(db, k); if (!cur || !cur.v) return;
+  await write(db, "h:" + k + ":" + Date.now(), cur.v);
+  const old = (await db.prepare("SELECT k FROM meta WHERE k LIKE ? ORDER BY t DESC LIMIT -1 OFFSET 14").bind("h:" + k + ":%").all()).results || [];
+  for (const o of old) await db.batch([db.prepare("DELETE FROM chunks WHERE k=?").bind(o.k), db.prepare("DELETE FROM meta WHERE k=?").bind(o.k)]);
+}
+const SECH = { "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()", "cross-origin-opener-policy": "same-origin" };
 const dayOf = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
 function accessIat(req) {
   const j = req.headers.get("cf-access-jwt-assertion"); if (!j) return null;
@@ -120,7 +134,7 @@ async function bkSend(env, force) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith("/api/")) {const r=await env.ASSETS.fetch(req);if(url.pathname.startsWith("/a/")&&r.ok){const h=new Headers(r.headers);h.set("cache-control","public, max-age=31536000, immutable");return new Response(r.body,{status:r.status,headers:h})}return r}
+    if (!url.pathname.startsWith("/api/")) {const r=await env.ASSETS.fetch(req);const h=new Headers(r.headers);for(const [a,b] of Object.entries(SECH))h.set(a,b);if(url.pathname.startsWith("/a/")&&r.ok)h.set("cache-control","public, max-age=31536000, immutable");return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}
     if (!env.DB) return J({ error: "no-db" }, 503);
     // طبقة حماية إضافية: عند تفعيل Cloudflare Access يجب أن يمر الطلب عبره
     if (env.REQUIRE_ACCESS === "1" && !req.headers.get("cf-access-jwt-assertion")) return J({ error: "forbidden" }, 403);
@@ -133,8 +147,8 @@ export default {
       if (p[0] === "push") {
         await pushInit(env.DB);
         if (p[1] === "msg") { const ep = url.searchParams.get("ep") || ""; const r = await env.DB.prepare("SELECT msg FROM psubs WHERE ep=?").bind(ep).first(); return J(r && r.msg ? JSON.parse(r.msg) : { title: "منصة تتبع الملفات", body: "لديك تنبيه جديد" }); }
-        if (p[1] === "run" && req.method === "POST") return J(await pushDue(env.DB));
         if (!dev) return J({ error: "device" }, 401);
+        if (p[1] === "run" && req.method === "POST") return J(await pushDue(env.DB));
         if (p[1] === "key") return J({ pub: (await vapidKeys(env.DB)).pub });
         if (p[1] === "sub" && req.method === "POST") { const b = await req.json(); if (!b.sub || !b.sub.endpoint || String(b.sub.endpoint).length > 800) return J({ error: "sub" }, 400);
           await env.DB.prepare("INSERT INTO psubs (ep,sub,dev,t) VALUES (?,?,?,?) ON CONFLICT(ep) DO UPDATE SET sub=excluded.sub, dev=excluded.dev").bind(b.sub.endpoint, JSON.stringify(b.sub), dev.id, Date.now()).run(); return J({ ok: 1 }); }
@@ -142,12 +156,12 @@ export default {
         if (p[1] === "plan" && req.method === "PUT") { const b = await req.json(); const it = (b.items || []).filter(x => x && x.id && x.at).slice(0, 300);
           const st = [env.DB.prepare("DELETE FROM pplan WHERE sent=0 AND (dev=? OR dev IS NULL)").bind(dev.id)]; it.forEach(x => st.push(env.DB.prepare("INSERT OR IGNORE INTO pplan (id,at,title,body,sent,dev) VALUES (?,?,?,?,0,?)").bind(dev.id + ":" + String(x.id).slice(0, 80), +x.at, String(x.title || "").slice(0, 120), String(x.body || "").slice(0, 300), dev.id)));
           st.push(env.DB.prepare("DELETE FROM pplan WHERE sent=1 AND at<?").bind(Date.now() - 40 * 864e5)); await env.DB.batch(st); return J({ ok: it.length }); }
-        if (p[1] === "test" && req.method === "POST") return J({ res: await pushAll(env.DB, { title: "منصة تتبع الملفات", body: "إشعار تجريبي من الخادم: الإشعارات تعمل حتى والمنصة مغلقة", tag: "test" + Date.now() }) });
+        if (p[1] === "test" && req.method === "POST") return J({ res: await pushAll(env.DB, { title: "منصة تتبع الملفات", body: "إشعار تجريبي من الخادم: الإشعارات تعمل حتى والمنصة مغلقة", tag: "test" + Date.now() }, dev.id) });
       }
       if (p[0] === "bk") {
         if (!dev) return J({ error: "device" }, 401);
         if (req.method === "GET") { const st = await bkState(env.DB); return J({ configured: !!env.RESEND_KEY, last: st && st.ok ? st.t : null, err: st && !st.ok ? st.err : null }); }
-        if (req.method === "POST") return J(await bkSend(env, true));
+        if (req.method === "POST") { await slog(env.DB, dev, req, "إرسال نسخة احتياطية بالبريد"); return J(await bkSend(env, true)); }
       }
       if (p[0] === "ping") {
         if (dev && env.RESEND_KEY && ctx && ctx.waitUntil) ctx.waitUntil(bkSend(env, false).catch(() => {}));
@@ -172,20 +186,22 @@ export default {
         await env.DB.prepare("DELETE FROM dfail WHERE ip=?").bind(ip).run();
         const tok = rnd(40, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), id = rnd(10);
         await env.DB.prepare("INSERT INTO devices (id,h,name,t,last) VALUES (?,?,?,?,?)").bind(id, await sha(tok), name, now, now).run();
+        await slog(env.DB, { id, name }, req, "تفعيل جهاز جديد");
         return J({ token: tok, id });
       }
       if (!dev) return J({ error: "device" }, 401);
       if (p[0] === "dev") {
         if (p[1] === "code" && req.method === "POST") {
-          const code = rnd(8), exp = Date.now() + 15 * 60000;
+          const code = rnd(8), exp = Date.now() + 15 * 60000; await slog(env.DB, dev, req, "إنشاء رمز تفعيل جهاز");
           await env.DB.batch([env.DB.prepare("DELETE FROM dcodes WHERE exp<?").bind(Date.now()), env.DB.prepare("INSERT INTO dcodes (h,exp) VALUES (?,?)").bind(await sha(code), exp)]);
           return J({ code: code.slice(0, 4) + "-" + code.slice(4), exp });
         }
         if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last FROM devices ORDER BY t").all(); return J({ me: dev.id, list: r.results || [] }); }
-        if (p[1] && req.method === "DELETE") { await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
+        if (p[1] === "log" && req.method === "GET") { const r = await env.DB.prepare("SELECT t, dev, ip, act FROM slog ORDER BY t DESC LIMIT 200").all(); return J({ list: r.results || [] }); }
+        if (p[1] && req.method === "DELETE") { await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
       }
       if (p[0] === "ver" && req.method === "GET") {
-        const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%'").all();
+        const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%' AND k NOT LIKE 'h:%'").all();
         const o = {}; (r.results || []).forEach(x => o[x.k] = x.ver); return J(o);
       }
       if (p[0] === "kv" && p[1]) {
@@ -195,10 +211,13 @@ export default {
         if (req.method === "PUT") {
           const body = await req.json();
           if (typeof body.v !== "string" || body.v.length > 60000000) return J({ error: "body" }, 400);
+          if (/^h:/.test(k)) return J({ error: "key" }, 403);
+          if (k === "dt_sec") { let o; try { o = JSON.parse(body.v) } catch (e) {} if (!o || !o.acc || !Object.keys(o.acc).length) return J({ error: "sec" }, 400); }
+          await snap(env.DB, k);
           const r = await write(env.DB, k, body.v, body.base);
           return r.conflict ? J(r, 409) : J(r);
         }
-        if (req.method === "DELETE") { await env.DB.batch([env.DB.prepare("DELETE FROM chunks WHERE k=?").bind(k), env.DB.prepare("DELETE FROM meta WHERE k=?").bind(k)]); return J({ ok: 1 }); }
+        if (req.method === "DELETE") { if (!/^f:/.test(k)) return J({ error: "key" }, 403); await env.DB.batch([env.DB.prepare("DELETE FROM chunks WHERE k=?").bind(k), env.DB.prepare("DELETE FROM meta WHERE k=?").bind(k)]); return J({ ok: 1 }); }
       }
       if (p[0] === "access") {
         const tok = env.CF_API_TOKEN; if (!tok) return J({ error: "no-token" }, 501);
@@ -215,6 +234,7 @@ export default {
           const body = { name: P.name, decision: P.decision, include: [...(P.include || []).filter(x => !x.email), ...em.map(e => ({ email: { email: e } }))], exclude: P.exclude || [], require: P.require || [] };
           if (P.session_duration) body.session_duration = P.session_duration;
           const u = await (await fetch(api, { method: "PUT", headers: H, body: JSON.stringify(body) })).json();
+          if (u.success) await slog(env.DB, dev, req, "تعديل لائحة Cloudflare Access (" + em.length + ")");
           return u.success ? J({ emails: em }) : J({ error: "cf", detail: u.errors }, 502);
         }
       }

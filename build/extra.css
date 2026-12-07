@@ -347,3 +347,6 @@ body.dark .pst{background:rgba(255,255,255,.05)}
 .p-result-filters select { width: 100%; }
 .p-budget-results { margin-block-start: 16px; }
 .p-budget-results table { min-width: 570px; }
+
+.capsw{color:#b26a00;font-size:12.5px;margin:-4px 0 6px}
+.slogx{margin-top:10px}.slogx summary{cursor:pointer;font-size:13px;color:var(--mut,#667)}

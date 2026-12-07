@@ -15,6 +15,11 @@ Role lists: `VIEWS=` in `build/core.js`.
 ## Security model (keep it)
 - All data encrypted client-side (AES-GCM). A data key (DK) is wrapped per account with its password (`dt_sec`). Server only stores ciphertext (KV-style rows in D1 via `_worker.js`).
 - Device trust via `x-dev` header. No secrets in the front-end bundle. Never embed ministry data in the JS; data is imported (encrypted) through the UI.
+- No default password: only a fresh install accepts `1234` for the first `sec` login. `sec` activates/resets `mgr`/`ctrl` with a random one-time temp password (`genTmp`/`showTmp`). Legacy accounts still openable with `1234` are removed at `sec` login (`purgeDefault`).
+- "Remember me" (off by default) stores a NON-extractable copy of DK in IndexedDB (`_sess`), never in localStorage.
+- `dt_sec` is written with `base` version; conflicts are merged (`secPush`). Server refuses an empty `dt_sec`.
+- Server (`_worker.js`): DELETE only on `f:*` attachments; daily snapshot of every `dt_*` key before overwrite (`h:<key>:<t>`, last 14 kept); server log `slog` (devices, access, backups) shown in settings; security headers (HSTS, X-Frame-Options, CSP frame-ancestors); `/api/push/*` requires a trusted device.
+- Known limit: all accounts share one DK, so role separation is enforced by the UI, not cryptographically/server-side.
 - Secrets live in Cloudflare env: `RESEND_KEY` (weekly email backup). VAPID keys generated and stored in D1.
 
 ## Source layout
@@ -28,13 +33,8 @@ Role lists: `VIEWS=` in `build/core.js`.
 - `cron/` – separate Worker `dai-suivi-cron` (every 15 min, D1 binding `DB`) that sends scheduled pushes (a Worker can't fetch pages.dev on same account, so it has its own push code).
 
 ## Build & deploy
-```
-python3 build/build.py                      # -> suivi.html
-cd deploy && python3 split.py ../suivi.html .   # -> index.html + a/
-zip -r dep.zip index.html _worker.js a manifest.webmanifest sw.js icon-*.png
-```
-Upload `dep.zip` in Cloudflare dashboard → Workers & Pages → dai-suivi → Create deployment → Save and deploy. (Or `wrangler pages deploy`.)
-Note: `split.py` may contain hard-coded paths; adjust if needed.
+Push to `main` → GitHub Actions (`.github/workflows/deploy.yml`) runs `build/build.py` + `deploy/split.py` and deploys to Cloudflare Pages `dai-suivi`.
+Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@3 pages dev dist --d1 DB=local-db`.
 
 ## Data notes
 - Sync keys: dt_files, dt_bank, dt_agenda, dt_aud, dt_dir, dt_prog, dt_pdir, dt_pref.
