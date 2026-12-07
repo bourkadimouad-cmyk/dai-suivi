@@ -28,13 +28,13 @@ let programAxis="";
 function progV(){
  const available=[...new Set(PRG.map(pAxis))].sort((a,b)=>a.localeCompare(b,"ar"));
  if(programAxis&&!available.includes(programAxis))programAxis="";
- const add=canProg()?`<button class="btn" type="button" id="pAdd">${ic("add",16)}إضافة مشروع</button>`:"";
+ const add=canProg()?`<div class="actions" style="margin:0"><label class="btn o" style="cursor:pointer">${ic("import",16)}تحيين جماعي من ملف<input type="file" id="pUpI" accept=".json" hidden></label><button class="btn" type="button" id="pAdd">${ic("add",16)}إضافة مشروع</button></div>`:"";
  $("main").innerHTML=head("برنامج عمل المديرية","محاور البرنامج والمشاريع التابعة لها",add)+
   (PRG.length?`<div class="tools">
    <input id="pq" type="search" placeholder="ابحث برقم المشروع أو اسمه أو المؤشر" value="${esc(PF.q)}" aria-label="بحث في المشاريع">
    <select id="pAxis" aria-label="المحور">${pOption("","جميع المحاور",programAxis)}${available.map(axis=>pOption(axis,axis,programAxis)).join("")}</select>
   </div><div id="pres"></div>`:pEmpty());
- if($("pAdd"))$("pAdd").onclick=()=>pForm();
+ if($("pAdd"))$("pAdd").onclick=()=>pForm();if($("pUpI"))$("pUpI").onchange=()=>{const f=$("pUpI").files[0];$("pUpI").value="";if(f)progImport(f)};
  if(!PRG.length)return;
 
  const draw=()=>{
