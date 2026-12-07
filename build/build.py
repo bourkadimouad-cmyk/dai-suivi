@@ -1,7 +1,6 @@
 import os
 H=os.path.dirname(os.path.abspath(__file__))
 s=open(H+'/index_src.html',encoding='utf8').read()
-a=s.index('<script type="application/json" id="demoF">');b=s.index('</script>',a)+9;s=s[:a]+s[b:]
 import base64 as _b64,json as _js
 TPL=_b64.b64encode(open(H+'/tpl/النموذج_المعتمد_للأجوبة_البرلمانية.docx','rb').read()).decode()
 k=s.rindex('<script>\nconst IC={')
