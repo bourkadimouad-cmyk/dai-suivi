@@ -217,7 +217,7 @@ function pwWeak(p){if(p.length<10)return "يجب ألا تقل كلمة المر
 function login(id,silent){ME=ACCOUNTS.find(a=>a.id==id);if(!ME)return;applyPrefs();if(!silent)aud("تسجيل الدخول");idleReset();
  $("loginV").hidden=true;$("appV").hidden=false;$("userName").textContent=ME.name;{let t=$("acctTag");if(!t){t=document.createElement("div");t.id="acctTag";const sd=$("side");sd.insertBefore(t,sd.firstChild)}t.className="acct "+ME.role;t.innerHTML=ic(ME.role=="sec"?"users":"user",15)+"<span>"+({mgr:"حساب السيد مدير الشؤون الإسلامية",sec:"حساب كتابة مديرية الشؤون الإسلامية",ctrl:"حساب السيد المكلف بمراقبة التدبير"})[ME.role]+"</span>"}$("uAv").textContent=({mgr:"م",sec:"ك",ctrl:"ر"})[ME.role];
  VIEWS=ME.role=="sec"?[["home","الرئيسية"],["list","جميع الملفات"],["add","تسجيل ملف وارد"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["week","الملخص الأسبوعي"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","التقارير"],["audit","سجل العمليات"],["settings","الإعدادات"]]
-  :ME.role=="ctrl"?[["prog","برنامج عمل المديرية"],["pdir","مشروع المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["prog","برنامج عمل المديرية"],["pdir","مشروع المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","التقارير"],["settings","الإعدادات"]];
+  :ME.role=="ctrl"?[["prog","برنامج عمل المديرية"],["progresults","حصيلة برنامج العمل"],["pdir","مشروع المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["prog","برنامج عمل المديرية"],["progresults","حصيلة برنامج العمل"],["pdir","مشروع المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","التقارير"],["settings","الإعدادات"]];
  show(ME.role=="ctrl"?"prog":"home");setTimeout(agRing,600)}
 $("logout").onclick=(e,auto)=>{clearSess();if(ME)aud(auto?"تسجيل خروج تلقائي بسبب عدم النشاط":"تسجيل الخروج");ME=null;clearTimeout(idleT);setTimeout(()=>{DK=null;D=[];BANK=[];AG=[];AUD=[];for(const k in MEM)delete MEM[k]},50);$("appV").hidden=true;$("loginV").hidden=false;closeD()};
 function navR(){bellR();const late=D.filter(isLate).length;
@@ -225,7 +225,7 @@ function navR(){bellR();const late=D.filter(isLate).length;
  $("nav").querySelectorAll("[data-v]").forEach(b=>{b.onclick=()=>show(b.dataset.v);b.title=b.querySelector(".lb").textContent});
  $("nav").querySelector("[data-out]").onclick=()=>$("logout").click()}
 function show(v,arg){if(!VIEWS.some(x=>x[0]==v))v="home";CUR=v;navR();window.scrollTo({top:0,behavior:"instant"});const sa=document.querySelector("aside");sa&&sa.classList.remove("open");
- ({home,week:weekV,agenda:agendaV,list:()=>listV(arg),add:()=>formV(),units:unitsV,base:baseV,dir:dirV,report:reportV,prog:progV,pdir:pdirV,import:importV,audit:auditV,settings:settingsV})[v]();afterRender(v)}
+ ({home,week:weekV,agenda:agendaV,list:()=>listV(arg),add:()=>formV(),units:unitsV,base:baseV,dir:dirV,report:reportV,prog:progV,progresults:progResultsV,pdir:pdirV,import:importV,audit:auditV,settings:settingsV})[v]();afterRender(v)}
 function head(t,s,btn,k){return `<div class="head"><div><h2>${t}${k?hp(k):""}</h2><div class="sub">${s}</div></div>${btn||""}</div>`}
 const VT=v=>(VIEWS.find(x=>x[0]==v)||[0,""])[1];
 function afterRender(v){const m=$("main");

@@ -335,3 +335,15 @@ body.dark .pst{background:rgba(255,255,255,.05)}
 .pbk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.pbk span{background:var(--bg2,rgba(0,0,0,.03));border-radius:10px;padding:8px;font-weight:700;font-size:14px;direction:ltr;text-align:center}.pbk small{display:block;direction:rtl;font-weight:500;font-size:11px;color:var(--mut,#778)}
 @media(max-width:600px){.pbk{grid-template-columns:repeat(2,1fr)}}
 .box:has(.pbtb){max-width:1000px;width:96vw}
+
+.p-axis-group { margin-block: 0 18px; }
+.p-axis-group h3 { margin: 0 0 9px; }
+.p-project-card { cursor: default; }
+.p-project-link { appearance: none; background: none; border: 0; color: var(--ink); text-align: start; font: inherit; cursor: pointer; padding: 0; }
+.p-project-link:hover { color: var(--p-600); text-decoration: underline; }
+.p-project-link small { display: block; color: var(--muted); }
+.p-project-card .p-project-link { flex: 1; min-width: 0; }
+.p-result-filters label { display: grid; flex: 1 1 175px; gap: 5px; font-weight: 600; }
+.p-result-filters select { width: 100%; }
+.p-budget-results { margin-block-start: 16px; }
+.p-budget-results table { min-width: 570px; }
