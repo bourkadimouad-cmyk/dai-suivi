@@ -438,3 +438,11 @@ body.dark .dupw{background:#3A2E14;border-color:#6B5524;color:#F3D9A0}
 li.empty,.gs-empty{padding-top:8px!important}li.empty::before,.gs-empty::before{display:none}
 @media (max-width:760px){.tst{min-width:60px}}
 #agS{flex-wrap:wrap}#agS .agc{font:600 11px var(--font-num);margin-inline-start:4px;opacity:.7}
+/* ===== zellige (8-point star lattice), subtle ===== */
+.hero.hcomp{position:relative;overflow:hidden}
+.zelx{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.11;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E9D3A6' stroke-width='1'%3E%3Cpath d='M32 10l6.4 15.6L54 32l-15.6 6.4L32 54l-6.4-15.6L10 32l15.6-6.4z'/%3E%3Crect x='19' y='19' width='26' height='26' transform='rotate(45 32 32)'/%3E%3Crect x='19' y='19' width='26' height='26'/%3E%3Cpath d='M0 0l10 10M64 0L54 10M0 64l10-10M64 64L54 54'/%3E%3Ccircle cx='32' cy='32' r='4'/%3E%3C/g%3E%3C/svg%3E") repeat;background-size:64px 64px;
+ -webkit-mask-image:linear-gradient(270deg,transparent 0%,#000 55%);mask-image:linear-gradient(270deg,transparent 0%,#000 55%)}
+.lside .zelx{opacity:.09;-webkit-mask-image:none;mask-image:none}
+.hero.hcomp>*:not(.zelx){position:relative;z-index:1}
+body.nozel .zelx{display:none}
