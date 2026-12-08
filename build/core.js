@@ -79,7 +79,7 @@ const KV={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open("dt
  async set(k,v){if(REMOTE&&k.startsWith("dt_")){RS.queue(k);return}if(!DK||!KV.db)return;KV.put(k,{enc:1,...(await aesEnc(DK,enc.encode(JSON.stringify(v))))})}};
 /* ---------- remote sync (Cloudflare D1) — encrypted, zero-knowledge ---------- */
 const RS={ver:{},base:{},pend:{},busy:{},
- vars:{dt_files:[()=>D,v=>D=v],dt_bank:[()=>BANK,v=>BANK=v],dt_agenda:[()=>AG,v=>AG=v],dt_aud:[()=>AUD,v=>AUD=v],dt_dir:[()=>DIR,v=>DIR=v],dt_prog:[()=>PRG,v=>PRG=v],dt_pdir:[()=>PDIR,v=>PDIR=v],dt_pref:[()=>PREF,v=>PREF=v]},
+ vars:{dt_files:[()=>D,v=>D=v],dt_bank:[()=>BANK,v=>BANK=v],dt_agenda:[()=>AG,v=>AG=v],dt_aud:[()=>AUD,v=>AUD=v],dt_dir:[()=>DIR,v=>DIR=v],dt_prog:[()=>PRG,v=>PRG=v],dt_pdir:[()=>PDIR,v=>PDIR=v],dt_pref:[()=>PREF,v=>PREF=v],dt_cfg:[()=>CFG,v=>{CFG=v;try{ME&&applyPrefs()}catch(e){}}]},
  async get(k){try{const r=await fetch("/api/kv/"+encodeURIComponent(k),{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}},
  queue(k){clearTimeout(RS.pend[k]);RS.pend[k]=setTimeout(()=>RS.push(k),350)},
  async push(k,tries){if(!DK||!RS.vars[k])return;if(RS.busy[k]){RS.queue(k);return}RS.busy[k]=1;delete RS.pend[k];
@@ -126,7 +126,7 @@ const DBREADY=(async()=>{await KV.open();if(!/^https?:/.test(location.protocol))
  {const cw=document.createElement("div");cw.className="capsw";cw.hidden=true;cw.textContent="تنبيه: زر الأحرف الكبيرة (Caps Lock) مفعّل";$("lerr").before(cw);const ck=e=>{if(e.getModifierState)cw.hidden=!e.getModifierState("CapsLock")};$("lp").addEventListener("keyup",ck);$("lp").addEventListener("keydown",ck)}
  const fg=document.createElement("button");fg.type="button";fg.className="lnk forgot";fg.textContent="نسيت كلمة المرور؟";btn.after(fg);fg.onclick=forgotPw})();
 (function(){const h=document.querySelector(".login .hint");if(!h)return;const n=Object.keys(SEC.get().acc).length;if(n)h.remove();else h.remove()})();
-async function loadData(){AUD=[];for(const [k,setter] of [["dt_files",v=>D=v],["dt_bank",v=>BANK=v],["dt_agenda",v=>AG=v],["dt_aud",v=>AUD=v],["dt_dir",v=>DIR=v],["dt_prog",v=>PRG=v],["dt_pdir",v=>PDIR=v],["dt_pref",v=>PREF=v]]){let v=await KV.get(k);
+async function loadData(){AUD=[];for(const [k,setter] of [["dt_files",v=>D=v],["dt_bank",v=>BANK=v],["dt_agenda",v=>AG=v],["dt_aud",v=>AUD=v],["dt_dir",v=>DIR=v],["dt_prog",v=>PRG=v],["dt_pdir",v=>PDIR=v],["dt_pref",v=>PREF=v],["dt_cfg",v=>CFG=v]]){let v=await KV.get(k);
   if(v===undefined||(v&&v.enc)){const ls=LS.get(k,null);v=ls||[];}
   setter(Array.isArray(v)?v:[]);await KV.set(k,Array.isArray(v)?v:[]);try{localStorage.removeItem(k)}catch(e){}}
  D.forEach(x=>{if(x.units)x.units=x.units.map(u=>UREN[u]||u)});
@@ -169,8 +169,13 @@ function confirmBox(msg,yes,cb){const m=document.createElement("div");m.classNam
 let ME=null,VIEWS=[],CUR="";
 const NTD={ag:true,ag1:true,ag1t:"15:00",ag0:true,ag0t:"08:00",agh:true,aghm:60,fl:true,f3:false,f1:true,f0:true,ft:"09:00",fl8:true};
 const DEF={nt:null,pal:"sky",ringH:3,idle:60,theme:"light",font:"m",glass:true,zel:true,dueDays:5};
-function P(){const k="dt_p_"+(ME?ME.id:"_"),s=LS.get(k,{});if(ME&&s.idleV!==2){s.idle=60;s.idleV=2;LS.set(k,s)}return {...DEF,...s}}
-function setP(k,v){const p=P();p[k]=v;LS.set("dt_p_"+ME.id,p);applyPrefs();if(k=="idle")idleReset()}
+/* إعدادات موحدة بين الأجهزة (dt_cfg، لكل حساب) — ما عدا المظهر فهو خاص بكل جهاز */
+var CFG=[];const SHK=["nt","ringH","idle","dueDays","sound"];
+const cfgOf=id=>(Array.isArray(CFG)?CFG:[]).find(c=>c&&c.id==id);
+function P(){const k="dt_p_"+(ME?ME.id:"_"),s=LS.get(k,{});if(ME&&s.idleV!==2){s.idle=60;s.idleV=2;LS.set(k,s)}const c=ME?cfgOf(ME.id):null,sh={};if(c)SHK.forEach(x=>{if(x in c)sh[x]=c[x]});return {...DEF,...s,...sh}}
+function cfgPush(){if(!ME)return;const p=P(),o={id:ME.id,t:now()};SHK.forEach(x=>{if(x in p)o[x]=p[x]});CFG=(Array.isArray(CFG)?CFG:[]).filter(c=>c&&c.id!=ME.id).concat(o);KV.set("dt_cfg",CFG)}
+function setP(k,v){const p=P();p[k]=v;LS.set("dt_p_"+ME.id,p);if(SHK.includes(k)){const c=cfgOf(ME.id);if(c){c[k]=v;c.t=now();KV.set("dt_cfg",CFG)}else cfgPush()}applyPrefs();if(k=="idle")idleReset()}
+const SETDEF={"المظهر":["theme","pal","font"],"الإشعارات":["sound","nt","ringH","dueDays"],"حسابي":["idle"]};
 const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function isDark(){const t=P().theme,h=new Date().getHours();return t=="dark"||(t=="auto"&&mq&&mq.matches)||(t=="time"&&(h>=19||h<7))}
 function applyPrefs(){const p=P(),b=document.body;b.classList.toggle("glass",!!p.glass);b.classList.toggle("sidec",!!p.sidec&&innerWidth>760);
@@ -994,5 +999,8 @@ function setTabs(){const g=document.querySelector("#main .setg");if(!g)return;tr
  const t=document.createElement("div");t.className="seg stabs";t.setAttribute("role","tablist");
  t.innerHTML=S.map(x=>{const n=nm(x),i=x.querySelector("h3 svg");return `<button type="button" role="tab" data-st="${esc(n)}" class="${n==SETTAB?"on":""}">${i?i.outerHTML:""}${esc(n)}</button>`}).join("");
  g.before(t);g.classList.add("tabbed");const ap=()=>{S.forEach(x=>x.hidden=nm(x)!=SETTAB);t.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.st==SETTAB))};
- t.querySelectorAll("button").forEach(b=>b.onclick=()=>{SETTAB=b.dataset.st;ap()});ap()}
+ t.querySelectorAll("button").forEach(b=>b.onclick=()=>{SETTAB=b.dataset.st;ap()});
+ S.forEach(x=>{const n=nm(x),keys=SETDEF[n];const f=document.createElement("div");f.className="setf";f.innerHTML=`<button type="button" class="btn" data-sv>${ic("save",16)}حفظ الإعدادات</button>${keys?`<button type="button" class="btn o" data-rs>${ic("refresh",16)||""}استرجاع الإعدادات التلقائية</button>`:""}<small>${n=="المظهر"?"إعدادات المظهر خاصة بهذا الجهاز.":"تُعمَّم هذه الإعدادات على جميع الأجهزة."}</small>`;x.appendChild(f);
+  f.querySelector("[data-sv]").onclick=()=>{if(n!="المظهر")cfgPush();toast(n=="المظهر"?"تم حفظ إعدادات المظهر على هذا الجهاز":"تم حفظ الإعدادات وتعميمها على جميع الأجهزة")};
+  const rb=f.querySelector("[data-rs]");rb&&(rb.onclick=()=>confirmBox(`استرجاع الإعدادات التلقائية لقسم «${n}»؟`,"استرجاع",()=>{const p=P();keys.forEach(k=>{p[k]=DEF[k]===undefined?null:DEF[k];if(k=="sound")delete p.sound});LS.set("dt_p_"+ME.id,p);if(n!="المظهر"){const c=cfgOf(ME.id);if(c)keys.forEach(k=>delete c[k]);cfgPush()}applyPrefs();idleReset&&idleReset();toast("تم استرجاع الإعدادات التلقائية");settingsV()}))});ap()}
 {const _sv=settingsV;settingsV=function(){const r=_sv.apply(this,arguments);try{setTabs()}catch(e){}return r}}
