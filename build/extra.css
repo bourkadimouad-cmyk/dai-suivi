@@ -572,3 +572,4 @@ body.dark #tdT,[data-theme=dark] #tdT{background:rgba(30,40,55,.85)!important;co
 body.dark .prc,body.dark .pcard{background:var(--surface-2)!important}
 .hk .pgr{margin-bottom:10px}.hk .pgr small{display:block}
 @media(min-width:901px){.dash{grid-template-columns:1.25fr .85fr 1.3fr}}.hk .pgr>div span{white-space:nowrap}
+.prl.reveal,#prDash .reveal{opacity:1!important;transform:none!important}
