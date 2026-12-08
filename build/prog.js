@@ -28,13 +28,13 @@ let programAxis="";
 function progV(){
  const available=[...new Set(PRG.map(pAxis))].sort((a,b)=>a.localeCompare(b,"ar"));
  if(programAxis&&!available.includes(programAxis))programAxis="";
- const add=canProg()?`<div class="actions" style="margin:0"><label class="btn o" style="cursor:pointer">${ic("import",16)}تحيين جماعي من ملف<input type="file" id="pUpI" accept=".json" hidden></label><button class="btn" type="button" id="pAdd">${ic("add",16)}إضافة مشروع</button></div>`:"";
- $("main").innerHTML=head("برنامج عمل المديرية","محاور البرنامج والمشاريع التابعة لها",add)+
+ const add=canProg()?`<div class="actions" style="margin:0"><button class="btn" type="button" id="pAdd">${ic("add",16)}إضافة مشروع</button></div>`:"";
+ $("main").innerHTML=head("إعداد وتحيين برنامج عمل المديرية","إضافة المشاريع وتعديل بطاقاتها وتحيين معطيات إنجازها",add)+
   (PRG.length?`<div class="tools">
    <input id="pq" type="search" placeholder="ابحث برقم المشروع أو اسمه أو المؤشر" value="${esc(PF.q)}" aria-label="بحث في المشاريع">
-   <select id="pAxis" aria-label="المحور">${pOption("","جميع المحاور",programAxis)}${available.map(axis=>pOption(axis,axis,programAxis)).join("")}</select>
+   <select id="pAxis" aria-label="المحور">${pOption("","جميع المحاور",programAxis)}${available.map(axis=>pOption(axis,pAxLab(axis),programAxis)).join("")}</select>
   </div><div id="pres"></div>`:pEmpty());
- if($("pAdd"))$("pAdd").onclick=()=>pForm();if($("pUpI"))$("pUpI").onchange=()=>{const f=$("pUpI").files[0];$("pUpI").value="";if(f)progImport(f)};
+ if($("pAdd"))$("pAdd").onclick=()=>pForm();
  if(!PRG.length)return;
 
  const draw=()=>{
@@ -53,7 +53,7 @@ function progV(){
    if(!remaining)return "";
    const visible=list.slice(0,remaining);
    remaining-=visible.length;
-   return `<section class="p-axis-group"><h3>${esc(axis)}</h3><div class="pgrid">${visible.map(pCard).join("")}</div></section>`;
+   return `<section class="p-axis-group"><h3>${esc(pAxLab(axis))}</h3><div class="pgrid">${visible.map(pCard).join("")}</div></section>`;
   }).join("");
   $("pres").innerHTML=sections||'<div class="panel empty">لا توجد مشاريع مطابقة للبحث.</div>';
   if(total>PF.n)$("pres").insertAdjacentHTML("beforeend",`<button type="button" class="btn o" id="pMore">عرض المزيد (${total-PF.n})</button>`);
@@ -85,7 +85,6 @@ function pBudgetStage(project,field){
  return amount<+project.budget?"partial":"full";
 }
 const pBudgetRatio=(amount,budget)=>pHasAmount(amount)&&pHasAmount(budget)&&+budget>0?pPct(+amount/+budget):"—";
-let pResultsFilter={unit:"",axis:"",st:"",bud:"",q:""};
 /* فلتر الوضعية الميزانياتية */
 const P_BUD_F=[["c_full","التزام كلي"],["c_part","التزام جزئي"],["c_zero","لم يبدأ الالتزام بعد"],["p_full","أداء كلي"],["p_part","أداء جزئي"],["p_zero","لم يبدأ الأداء بعد"],["cnp","ملتزم بها دون أداء"],["nobud","بلا اعتماد مرصود"]];
 function pBudMatch(d,k){if(!k)return true;const c=pBudgetStage(d,"committed"),p=pBudgetStage(d,"disbursed");
@@ -94,45 +93,62 @@ function pBudLab(d){const c=pBudgetStage(d,"committed");return c=="none"||c=="mi
 function pRCard(d){const st=d.status||"red",B=pHasAmount(d.budget)&&+d.budget>0,cr=B?Math.max(0,Math.min(100,(+d.committed||0)/d.budget*100)):0,pr=B?Math.max(0,Math.min(100,(+d.disbursed||0)/d.budget*100)):0,[bl,bk]=pBudLab(d),idle=B&&!(+d.committed>0)&&!(+d.disbursed>0);
  const upd=[d.q3&&d.q3.lab?esc(d.q3.lab):"",d.upd?"آخر تحيين "+fmt(d.upd):""].filter(Boolean).join(" · ");
  return `<article class="prc" data-pid="${esc(d.id)}" tabindex="0" role="button">
- <div class="prc-h"><span class="prt">${esc(d.rt)}</span><div class="prc-tt"><b class="prc-t">${esc(d.project)}</b>${d.indicator?`<small class="prc-i">${esc(d.indicator)}</small>`:""}</div>${canProg()?`<button class="btn o sm ico" type="button" data-pe="${esc(d.id)}" aria-label="تحيين المشروع">${ic("edit",15)}</button>`:""}</div>
+ <div class="prc-h"><span class="prt">${esc(d.rt)}</span><div class="prc-tt"><b class="prc-t">${esc(d.project)}</b>${d.indicator?`<small class="prc-i">${esc(d.indicator)}</small>`:""}</div></div>
  <div class="prc-s"><span class="prc-st"><i style="background:${PCOL[st]}"></i>${PST[st]}</span><span class="prc-bs ${bk}">${bl}</span></div>
  ${B?`<div class="prc-b${idle?" idle":""}"><div><span>الالتزام</span><i><em style="width:${cr}%"></em></i><b>${pBudgetRatio(d.committed,d.budget)}</b></div><div><span>الأداء</span><i><em class="p" style="width:${pr}%"></em></i><b>${pBudgetRatio(d.disbursed,d.budget)}</b></div></div>`:""}
  <div class="prc-f"><span>${esc(d.dept||"")}${d.startDate?` · الشروع: ${esc(d.startDate)}`:""}${B?` · <span class="num">${pMoneyF(d.budget)}</span> درهم`:""}</span>${upd?`<small>${upd}</small>`:""}</div></article>`}
+/* ---------- لوحة قيادة المديرية (عرض فقط) ---------- */
+const pEditable=()=>canProg()&&CUR=="prog";
+const P_BT=[["state","الميزانية العامة للدولة"],["awqaf","الميزانية الرئيسية للأوقاف العامة"],["segma","ميزانية مرافق الدولة المسيرة بصورة مستقلة"]];
+function pBType(d){const s=String(d.support||"")+" "+((d.detail||{}).budgetYears||[]).map(b=>b.label||"").join(" "),t=d.detail||{},o=[];
+ if(/مستقلة/.test(s)||+t.budgetSpecial>0)o.push("segma");if(/العامة للدولة/.test(s)||+t.budgetState>0)o.push("state");if(/أوقاف|اوقاف/.test(s)||+t.budgetAwqaf>0)o.push("awqaf");return o}
+const P_CR_F=[["c_zero","لم يتم الالتزام بها"],["p_zero","لم يتم أداؤها"],["c_part","التزام جزئي"],["p_part","أداء جزئي"]];
+/* أرقام المحاور المرجعية بخارطة الطريق */
+function pAxCode(a){a=String(a||"").trim();const R=PREF[0]||{},x=(R.axes||[]).find(z=>String(z.text||"").trim()==a);if(x&&x.num!=null)return String(x.num);const h=(R.db||[]).find(z=>String(z.axis||"").trim()==a);return h&&h.axisCode?String(h.axisCode):""}
+const pAxLab=a=>{const c=pAxCode(a);return c?"محور "+c+" — "+a:a};
+function pAxCombo(id,axes,sel,onPick){const w=$(id);
+ w.innerHTML=`<input type="search" class="axc-i" placeholder="المحور: ابحث برقم المحور أو بكلمة مفتاحية" value="${esc(sel?pAxLab(sel):"")}" aria-label="المحور" autocomplete="off"><div class="axc-l" hidden></div>`;
+ const I=w.querySelector("input"),L=w.querySelector(".axc-l"),ord=axes.map(a=>[a,pAxCode(a)]).sort((a,b)=>(+a[1]||999)-(+b[1]||999)||a[0].localeCompare(b[0],"ar"));
+ const draw=()=>{const q=nz(I.value).trim(),M=ord.filter(([a,c])=>!q||nz(a).includes(q)||c==q.replace(/\D/g,"")&&c||nz("محور "+c+" "+a).includes(q));
+  L.innerHTML=`<button type="button" data-a="">جميع المحاور</button>`+M.map(([a,c])=>`<button type="button" data-a="${esc(a)}">${c?`<b>${esc(c)}</b>`:""}<span>${esc(a)}</span></button>`).join("")+(M.length?"":'<div class="gs-empty">لا يوجد محور مطابق</div>');
+  L.querySelectorAll("[data-a]").forEach(b=>b.onmousedown=e=>{e.preventDefault();const a=b.dataset.a;I.value=a?pAxLab(a):"";L.hidden=true;onPick(a)})};
+ I.onfocus=()=>{I.select();draw();L.hidden=false};I.oninput=()=>{draw();L.hidden=false;if(!I.value)onPick("")};I.onblur=()=>setTimeout(()=>L.hidden=true,150);
+ I.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();const b=L.querySelector("[data-a]:not([data-a=''])");if(b)b.dispatchEvent(new MouseEvent("mousedown"))}if(e.key=="Escape")I.blur()}}
+let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};
+function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,d.dept].join(" ")).includes(q))).sort(pSort)}
 function progResultsV(){
- const btns=`<span class="hbtns">${canProg()?`<label class="btn o" style="cursor:pointer">${ic("import",16)}تحيين جماعي<input type="file" id="pUpI" accept=".json" hidden></label><button class="btn o" type="button" id="pAdd">${ic("add",16)}إضافة مشروع</button>`:""}${PRG.length?`<button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button>`:""}</span>`;
- $("main").innerHTML=head("حصيلة برنامج العمل","وضعية إنجاز المشاريع وتنفيذ الاعتمادات",btns);
- if($("pAdd"))$("pAdd").onclick=()=>pForm();if($("pUpI"))$("pUpI").onchange=()=>{const f=$("pUpI").files[0];$("pUpI").value="";if(f)progImport(f)};
+ const btns=PRG.length?`<span class="hbtns"><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
+ $("main").innerHTML=head("لوحة قيادة المديرية","وضعية إنجاز مشاريع برنامج عمل المديرية وتنفيذ الاعتمادات",btns);
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
- const units=pDepts().sort((a,b)=>a.localeCompare(b,"ar")),axes=[...new Set(PRG.map(pAxis))].sort((a,b)=>a.localeCompare(b,"ar"));const F=pResultsFilter;
- if(F.unit&&!units.includes(F.unit))F.unit="";if(F.axis&&!axes.includes(F.axis))F.axis="";
+ const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
  $("main").insertAdjacentHTML("beforeend",`<div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button></div>
- <div class="tools p-result-filters"><input id="prQ" type="search" placeholder="ابحث برقم المشروع أو اسمه أو المؤشر" value="${esc(F.q)}" aria-label="بحث">
-  <select id="prAxis" aria-label="المحور">${pOption("","جميع المحاور",F.axis)}${axes.map(x=>pOption(x,x,F.axis)).join("")}</select>
-  <select id="prUnit" aria-label="الوحدة">${pOption("","جميع الوحدات",F.unit)}${units.map(u=>pOption(u,u,F.unit)).join("")}</select>
-  <select id="prBud" aria-label="الوضعية الميزانياتية">${pOption("","جميع الوضعيات الميزانياتية",F.bud)}${P_BUD_F.map(([k,t])=>pOption(k,t,F.bud)).join("")}</select></div>
+ <div class="tools p-result-filters"><input id="prQ" type="search" placeholder="ابحث برقم المشروع أو اسمه أو المؤشر" value="${esc(F.q)}" aria-label="بحث"><div class="axc" id="prAx"></div>
+  <select id="prBt" aria-label="أصناف الميزانية">${pOption("","جميع أصناف الميزانية",F.bt)}${P_BT.map(([k,t])=>pOption(k,t,F.bt)).join("")}</select>
+  <select id="prCr" aria-label="وضعية الاعتمادات المالية">${pOption("","وضعية الاعتمادات المالية",F.cr)}${P_CR_F.map(([k,t])=>pOption(k,t,F.cr)).join("")}</select></div>
  <div class="seg prst" id="prSt">${[["","الكل"],["green",PST.green],["yellow",PST.yellow],["red",PST.red]].map(([k,t])=>`<button type="button" data-s="${k}" class="${F.st==k?"on":""}">${k?`<i style="background:${PCOL[k]}"></i>`:""}${t} <b>${k?PRG.filter(d=>(d.status||"red")==k).length:PRG.length}</b></button>`).join("")}</div>
- <div id="prResults"></div></section>`);
- const filtered=()=>{const q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&pBudMatch(d,F.bud)&&(!q||nz([d.rt,d.project,d.indicator,d.dept].join(" ")).includes(q))).sort(pSort)};
- const render=()=>{const list=filtered();$("prN").textContent=list.length+" / "+PRG.length;$("prExcel").disabled=$("prPrint").disabled=!list.length;
-  const k=pKpis(list.length?list:PRG);
-  const progress=(label,amount,metric,color)=>`<div class="pgr"><div><button type="button" class="p-project-link" data-pb="${metric}">${label}</button><b>${pBudgetRatio(amount,k.b)}</b></div><div class="pbar"><i style="width:${k.b?Math.max(0,Math.min(100,amount/k.b*100)):0}%;background:${color}"></i></div><small>${pMoneyF(amount)} درهم</small></div>`;
+ <div id="prUnitTag"></div><div id="prResults"></div></section>`);
+ const render=()=>{const list=pFiltered(),base=list.length?list:PRG,k=pKpis(base);$("prN").textContent=list.length+" / "+PRG.length;$("prExcel").disabled=$("prPrint").disabled=!list.length;
+  $("prUnitTag").innerHTML=F.unit?`<span class="ppl n axtag">الوحدة: ${esc(F.unit)} <button type="button" id="prUx" aria-label="إزالة">✕</button></span>`:"";if($("prUx"))$("prUx").onclick=()=>{F.unit="";render()};
+  const progress=(label,amount,color)=>`<div class="pgr"><div><span>${label}</span><b>${pBudgetRatio(amount,k.b)}</b></div><div class="pbar"><i style="width:${k.b?Math.max(0,Math.min(100,amount/k.b*100)):0}%;background:${color}"></i></div><small>${pMoneyF(amount)} درهم</small></div>`;
   $("prDash").innerHTML=`<div class="dash">
-   <section class="panel dcard2 dn"><h3>وضعية الإنجاز <button type="button" class="btn o sm" id="prAn" style="float:left">${ic("progresults",14)}المبيانات</button></h3><div class="dnw">${pDonut(k)}<div class="dnl">${[[k.g,"green"],[k.y,"yellow"],[k.r,"red"]].map(([count,status])=>`<div class="dnk" data-ks="${status}" role="button" tabindex="0" title="عرض المشاريع"><em style="background:${PCOL[status]}"></em><span>${PST[status]}</span><b>${count}</b><small>${pPct(count/k.n)}</small></div>`).join("")}</div></div></section>
-   <section class="panel dcard2 hk"><h3>الاعتمادات المرصودة</h3><div class="hero-n">${pMoneyF(k.b)}<small> درهم</small></div><button class="btn o sm" type="button" data-pb="b">تفاصيل الاعتمادات</button></section>
-   <section class="panel dcard2 hk"><h3>الالتزام والأداء الميزانياتي</h3>${progress("الملتزم بها",k.c,"c","var(--p-500)")}${progress("المؤداة",k.p,"p","#2E9D7A")}</section>
-   <section class="panel dwide"><h3>الإنجاز حسب الوحدة</h3><div class="urows">${pDeptRows(list.length?list:PRG)}</div></section></div>`;
-  $("prResults").innerHTML=list.length?(()=>{const g=new Map();list.forEach(d=>{const a=pAxis(d);if(!g.has(a))g.set(a,[]);g.get(a).push(d)});return [...g].map(([a,L])=>`<div class="prax"><h4>${esc(a)} <span>${L.length}</span></h4><div class="prg">${L.map(pRCard).join("")}</div></div>`).join("")})():'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
-  $("prResults").querySelectorAll("[data-pid]").forEach(c=>{c.onclick=e=>{if(e.target.closest("[data-pe]"))return;pOpen(c.dataset.pid)};c.onkeydown=e=>{if(e.key=="Enter")pOpen(c.dataset.pid)}});
-  $("prResults").querySelectorAll("[data-pe]").forEach(b=>b.onclick=e=>{e.stopPropagation();pEdit(b.dataset.pe)});
-  $("prAn").onclick=()=>pAnalytics(list.length?list:PRG);$("prDash").querySelectorAll("[data-ks]").forEach(r=>r.onclick=r.onkeydown=e=>{if(e.type=="keydown"&&e.key!="Enter")return;F.st=r.dataset.ks;$("prSt").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z.dataset.s==F.st));render();$("prResults").scrollIntoView({behavior:"smooth"})});
-  $("prDash").querySelectorAll("[data-pb]").forEach(b=>b.onclick=()=>pBud(b.dataset.pb,list.length?list:PRG));
-  $("prDash").querySelectorAll("[data-dp]").forEach(r=>r.onclick=()=>{F.unit=r.dataset.dp;$("prUnit").value=F.unit;render();$("prResults").scrollIntoView({behavior:"smooth"})});
+   <section class="panel dcard2 dn pclk" data-an="1" tabindex="0" role="button" title="عرض المقاييس والمبيانات"><h3>وضعية الإنجاز</h3><div class="dnw">${pDonut(k)}<div class="dnl">${[[k.g,"green"],[k.y,"yellow"],[k.r,"red"]].map(([count,status])=>`<div class="dnk" data-ks="${status}" role="button" tabindex="0" title="عرض المشاريع"><em style="background:${PCOL[status]}"></em><span>${PST[status]}</span><b>${count}</b><small>${pPct(count/k.n)}</small></div>`).join("")}</div></div></section>
+   <section class="panel dcard2 hk pclk" data-pb="b" tabindex="0" role="button" title="عرض توزيع الاعتمادات على المشاريع"><h3>الاعتمادات المرصودة</h3><div class="hero-n">${pMoneyF(k.b)}<small> درهم</small></div><small class="sub">${base.filter(d=>+d.budget>0).length} مشروعاً مموَّلاً</small></section>
+   <section class="panel dcard2 hk"><h3>الالتزام والأداء الميزانياتي</h3><div class="pclk" data-pb="c" tabindex="0" role="button" title="تفاصيل الاعتمادات الملتزم بها">${progress("الملتزم بها",k.c,"var(--p-500)")}</div><div class="pclk" data-pb="p" tabindex="0" role="button" title="تفاصيل الاعتمادات المؤداة">${progress("المؤداة",k.p,"#2E9D7A")}</div></section>
+   <section class="panel dwide"><h3>الإنجاز حسب الوحدة</h3><div class="urows">${pDeptRows(base)}</div></section></div>`;
+  $("prResults").innerHTML=list.length?(()=>{const g=new Map();list.forEach(d=>{const a=pAxis(d);if(!g.has(a))g.set(a,[]);g.get(a).push(d)});return [...g].map(([a,L])=>`<div class="prax"><h4>${esc(pAxLab(a))} <span>${L.length}</span></h4><div class="prg">${L.map(pRCard).join("")}</div></div>`).join("")})():'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
+  $("prResults").querySelectorAll("[data-pid]").forEach(c=>{c.onclick=()=>pOpen(c.dataset.pid);c.onkeydown=e=>{if(e.key=="Enter")pOpen(c.dataset.pid)}});
+  const act=(el,fn)=>{el.onclick=e=>{e.stopPropagation();fn()};el.onkeydown=e=>{if(e.key=="Enter"){e.stopPropagation();fn()}}};
+  $("prDash").querySelectorAll("[data-ks]").forEach(r=>act(r,()=>{F.st=r.dataset.ks;$("prSt").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z.dataset.s==F.st));render();$("prResults").scrollIntoView({behavior:"smooth"})}));
+  $("prDash").querySelectorAll("[data-an]").forEach(r=>act(r,()=>pAnalytics(base)));
+  $("prDash").querySelectorAll("[data-pb]").forEach(b=>act(b,()=>pBud(b.dataset.pb,base)));
+  $("prDash").querySelectorAll("[data-dp]").forEach(r=>r.onclick=()=>{F.unit=r.dataset.dp;render();$("prResults").scrollIntoView({behavior:"smooth"})});
  };
- [["prUnit","unit"],["prAxis","axis"],["prBud","bud"]].forEach(([id,k])=>$(id).onchange=()=>{F[k]=$(id).value;render()});
+ pAxCombo("prAx",axes,F.axis,a=>{F.axis=a;render()});
+ [["prBt","bt"],["prCr","cr"]].forEach(([id,k])=>$(id).onchange=()=>{F[k]=$(id).value;render()});
  $("prQ").oninput=()=>{F.q=$("prQ").value;render()};
  $("prSt").querySelectorAll("button").forEach(b=>b.onclick=()=>{F.st=b.dataset.s;$("prSt").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z==b));render()});
- $("prClr").onclick=()=>{pResultsFilter={unit:"",axis:"",st:"",bud:"",q:""};progResultsV();afterRender("progresults")};
- $("prExcel").onclick=()=>pExcel(filtered());$("prPrint").onclick=()=>pPrint(filtered());
+ $("prClr").onclick=()=>{pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};progResultsV();afterRender("progresults")};
+ $("prExcel").onclick=()=>pExcel(pFiltered());$("prPrint").onclick=()=>pPrint(pFiltered());
  render();
 }
 function pDeptRows(projects){const by=Object.create(null);projects.forEach(d=>{const k=d.dept||"غير محدد";(by[k]=by[k]||{u:k,n:0,g:0,y:0,r:0}).n++;by[k][d.status=="green"?"g":d.status=="yellow"?"y":"r"]++});
@@ -152,8 +168,8 @@ function pOpen(id){const d=PRG.find(x=>x.id==id);if(!d)return;const t=d.detail||
  <div class="pstats">${st(pMoneyF(d.committed)+" درهم","الاعتمادات الملتزم بها")}${st(pMoneyF(d.disbursed)+" درهم","الاعتمادات المؤداة")}</div></div>
  ${ic2.unit||ic2.numerator?`<div class="psec"><h4>بطاقة المؤشر</h4><div class="pkv">${[["الوحدة",ic2.unit],["الدورية",ic2.freq],["البسط",ic2.numerator],["المقام",ic2.denominator],["القيمة المرجعية",ic2.refValue],["مرسل المعطيات",ic2.dataSender],["مصدر المعطيات",ic2.dataSource],["المصادق على المعطيات",ic2.dataApprover]].filter(x=>x[1]).map(([a,b])=>`<div><small>${a}</small><span>${esc(b)}</span></div>`).join("")}</div></div>`:""}
  ${d.note?sec("ملاحظات التتبع",d.note):""}${d.upd?`<p class="sub" style="font-size:12px">آخر تحيين: ${fmt(d.upd.slice(0,10))}</p>`:""}
- ${canProg()?`<div class="cfa" style="justify-content:flex-start"><button class="btn" type="button" id="pE">${ic("edit",15)}تحيين المعطيات</button><button class="btn o" type="button" id="pF">${ic("file",15)}تعديل البطاقة</button><button class="btn o danger-s" type="button" id="pD">${ic("trash",15)}حذف</button></div>`:""}`);
- if(canProg()){$("pE").onclick=()=>pEdit(id);$("pF").onclick=()=>pForm(id);$("pD").onclick=()=>confirmBox(`سيُحذف المشروع رقم ${d.rt} نهائياً. هل تؤكد؟`,"حذف",()=>{PRG=PRG.filter(x=>x.id!=id);savePrg();aud("حذف مشروع من برنامج العمل",d.project);closeD();show(CUR==="progresults"?"progresults":"prog")})}}
+ ${pEditable()?`<div class="cfa" style="justify-content:flex-start"><button class="btn" type="button" id="pE">${ic("edit",15)}تحيين المعطيات</button><button class="btn o" type="button" id="pF">${ic("file",15)}تعديل البطاقة</button><button class="btn o danger-s" type="button" id="pD">${ic("trash",15)}حذف</button></div>`:""}`);
+ if(pEditable()){$("pE").onclick=()=>pEdit(id);$("pF").onclick=()=>pForm(id);$("pD").onclick=()=>confirmBox(`سيُحذف المشروع رقم ${d.rt} نهائياً. هل تؤكد؟`,"حذف",()=>{PRG=PRG.filter(x=>x.id!=id);savePrg();aud("حذف مشروع من برنامج العمل",d.project);closeD();show("prog")})}}
 function pEdit(id){const d=PRG.find(x=>x.id==id);if(!d||!canProg())return;const t=d.detail||{};
  const num=(n,v,l,dis)=>`<label class="fld">${l}<input type="number" name="${n}" min="0" step="any" dir="ltr" value="${v??""}" ${dis?"disabled":""}></label>`;
  openDlg(`<div class="dhd"><div><div class="dsub">مشروع رقم ${d.rt}</div><div class="ttl">تحيين معطيات المشروع</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
@@ -165,7 +181,7 @@ function pEdit(id){const d=PRG.find(x=>x.id==id);if(!d||!canProg())return;const 
  <div class="cfa"><button class="btn" type="submit">${ic("save",15)}حفظ التعديلات</button><button class="btn o" type="button" data-close>إلغاء</button></div></form>`);
  $("peF").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),n=v=>v===""||v==null?null:Math.max(0,+v);
   t.achMidNum=n(f.achMidNum)??0;if(d.q3&&f.q3Num){d.q3.num=n(f.q3Num)??0;d.q3.den=n(f.q3Den)??d.q3.den}t.achEndNum=n(f.achEndNum);d.detail=t;if(!(t.midDen>0))d.achMid=0;
-  d.budget=n(f.budget)??0;d.committed=n(f.committed)??0;d.disbursed=n(f.disbursed)??0;d.note=f.note.trim();d.upd=now();pRecompute(d);savePrg();aud("تحيين مشروع ببرنامج العمل","رقم "+d.rt);toast("تم حفظ التحيين");closeD();show(CUR==="progresults"?"progresults":"prog")}}
+  d.budget=n(f.budget)??0;d.committed=n(f.committed)??0;d.disbursed=n(f.disbursed)??0;d.note=f.note.trim();d.upd=now();pRecompute(d);savePrg();aud("تحيين مشروع ببرنامج العمل","رقم "+d.rt);toast("تم حفظ التحيين");closeD();show("prog")}}
 function pForm(id){if(!canProg())return;const d=id?PRG.find(x=>x.id==id):null,t=(d&&d.detail)||{},ax=(PREF[0]&&PREF[0].axes)||[];
  const f=(n,l,v,o)=>`<label class="fld ${o&&o.full?"full":""}">${l}<input name="${n}" value="${esc(v??"")}" ${o&&o.num?'type="number" step="any" min="0" dir="ltr"':""} ${o&&o.req?"required":""} ${o&&o.list?`list="${o.list}"`:""}></label>`;
  const ta=(n,l,v)=>`<label class="fld full">${l}<textarea name="${n}" rows="2">${esc(v||"")}</textarea></label>`;
@@ -177,6 +193,7 @@ function pForm(id){if(!canProg())return;const d=id?PRG.find(x=>x.id==id):null,t=
  <input name="axisNew" id="pAxNew" placeholder="اكتب اسم المحور الجديد" hidden></fieldset>
  ${f("program","البرنامج",t.program,{full:1})}${ta("operations","توصيف العمليات",t.operations)}
  <div class="g2">${f("lead","رئيس المشروع",t.lead)}${f("startDate","الشروع المتوقع",d&&d.startDate)}</div>
+ <label class="fld full">صنف الميزانية<select name="support"><option value="">— غير ميزانياتي —</option>${P_BT.map(([,x])=>`<option ${d&&String(d.support||"").trim()==x?"selected":""}>${x}</option>`).join("")}${d&&d.support&&d.support!="---"&&!P_BT.some(([,x])=>x==String(d.support).trim())?`<option selected>${esc(d.support)}</option>`:""}</select></label>
  <div class="g2">${f("duration","المدة المبرمجة",t.duration)}${f("budget","الاعتمادات المرصودة (درهم)",d?d.budget:0,{num:1})}</div>
  <fieldset><legend>القيم المتوقعة</legend><div class="g2">${f("expMidN","منتصف السنة: البسط",t.midNum,{num:1})}${f("midDen","منتصف السنة: المقام",t.midDen,{num:1})}${f("endNum","نهاية السنة: البسط",t.endNum,{num:1})}${f("endDen","نهاية السنة: المقام",t.endDen,{num:1})}</div></fieldset>
  ${ta("risks","المخاطر المرتبطة بالمشروع",t.risks)}
@@ -185,15 +202,30 @@ function pForm(id){if(!canProg())return;const d=id?PRG.find(x=>x.id==id):null,t=
  $("pfF").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),n=x=>x===""?null:+x;const rt=+v.rt;v.axis=axM=="ex"?v.axisEx:v.axisNew;if(axM=="new"&&!v.axis.trim())return toast("المرجو كتابة اسم المحور الجديد");
   if(PRG.some(x=>x.rt==rt&&(!d||x.id!=d.id)))return toast("رقم المشروع مكرر");
   const x=d||{id:"p"+Date.now().toString(36),achMid:0,committed:0,disbursed:0,detail:{}};const T=x.detail||(x.detail={});
-  Object.assign(x,{rt,project:v.project.trim(),indicator:v.indicator.trim(),dept:v.dept.trim(),startDate:v.startDate.trim(),budget:n(v.budget)||0});
+  Object.assign(x,{rt,project:v.project.trim(),indicator:v.indicator.trim(),dept:v.dept.trim(),startDate:v.startDate.trim(),budget:n(v.budget)||0,support:v.support||""});
   Object.assign(T,{axis:v.axis.trim(),program:v.program.trim(),operations:v.operations.trim(),lead:v.lead.trim(),duration:v.duration.trim(),risks:v.risks.trim(),midNum:n(v.expMidN),midDen:n(v.midDen),endNum:n(v.endNum),endDen:n(v.endDen)});
   x.expMid=T.midDen>0&&T.midNum!=null?T.midNum/T.midDen:(x.expMid||0);x.expEnd=T.endDen>0&&T.endNum!=null?T.endNum/T.endDen:(x.expEnd||0);
-  x.upd=now();pRecompute(x);if(!d)PRG.push(x);savePrg();aud(d?"تعديل بطاقة مشروع ببرنامج العمل":"إضافة مشروع لبرنامج العمل",x.project);toast("تم الحفظ");closeD();show(CUR==="progresults"?"progresults":"prog")}}
+  x.upd=now();pRecompute(x);if(!d)PRG.push(x);savePrg();aud(d?"تعديل بطاقة مشروع ببرنامج العمل":"إضافة مشروع لبرنامج العمل",x.project);toast("تم الحفظ");closeD();show("prog")}}
 function pExcel(L){if(!window.XLSX)return toast("تعذر إنشاء ملف Excel");const rows=L.map(d=>({"ر.ت":d.rt,"المشروع":d.project,"الوحدة":d.dept||"","مؤشر الأداء":d.indicator||"","المحور":(d.detail||{}).axis||"","الشروع المتوقع":d.startDate||"","المتوقع منتصف السنة":pPct(d.expMid),"المنجز منتصف السنة":pPct(d.achMid),"المنجز إلى غاية آخر تحيين":d.q3?pPct(d.q3.pct):"","المتوقع نهاية السنة":pPct(d.expEnd),"وضعية الإنجاز":PST[d.status],"الاعتمادات المرصودة":+d.budget||0,"الملتزم بها":+d.committed||0,"المؤداة":+d.disbursed||0,"الوضعية المالية":PBST[d.budgetStatus||"none"],"ملاحظات":d.note||""}));
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[6,60,20,50,40,14,12,12,12,14,16,16,16,16,40].map(w=>({wch:w}));ws["!views"]=[{RTL:true}];wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"برنامج العمل");
  saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"برنامج_عمل_المديرية_"+today+".xlsx")}
-function pPrint(L){const k=pKpis(L);printDoc("برنامج عمل مديرية الشؤون الإسلامية",`<h1>برنامج عمل مديرية الشؤون الإسلامية</h1><div class="s">${L.length} مشروعاً · بلغت الهدف ${k.g} · قيد الإنجاز ${k.y} · لم تنجز شيئاً ${k.r} · الاعتمادات ${pMoneyF(k.b)} درهم · الالتزام ${pPct(k.cr)} · الأداء ${pPct(k.pr)}</div>
- <table><tr><th>ر.ت</th><th>المشروع</th><th>الوحدة</th><th>المتوقع م.س</th><th>المنجز م.س</th><th>آخر تحيين</th><th>المتوقع ن.س</th><th>الوضعية</th><th>المرصودة</th><th>الملتزم بها</th><th>المؤداة</th></tr>${L.map(d=>`<tr><td>${d.rt}</td><td>${esc(d.project)}</td><td>${esc(d.dept||"")}</td><td>${pPct(d.expMid)}</td><td>${pPct(d.achMid)}</td><td>${d.q3?pPct(d.q3.pct):"—"}</td><td>${pPct(d.expEnd)}</td><td style="color:${PCOL[d.status]};font-weight:bold">${PST[d.status]}</td><td>${pMoneyF(d.budget)}</td><td>${pMoneyF(d.committed)}</td><td>${pMoneyF(d.disbursed)}</td></tr>`).join("")}</table>`,{land:1})}
+function pPrint(L){const k=pKpis(L),bc={green:0,yellow:0,red:0,none:0};L.forEach(d=>bc[d.budgetStatus||"none"]++);
+ const box=(v,l)=>`<div class="kb"><b>${v}</b><small>${l}</small></div>`,leg=A=>A.map(([v,c,t])=>`<div><i style="background:${c}"></i>${t}: <b>${v}</b> (${pPct(v/(L.length||1))})</div>`).join("");
+ const sA=[[k.g,PCOL.green,PST.green],[k.y,PCOL.yellow,PST.yellow],[k.r,PCOL.red,PST.red]],bA=["green","yellow","red","none"].map(x=>[bc[x],PCOL[x],PBST[x]]);
+ const bar=(l,v,mx,sub,g)=>`<div class="br"><div><span>${l}</span><b>${sub}</b></div><p><em style="width:${mx?v*100/mx:0}%"></em>${g!=null?`<em class="g" style="width:${mx?g*100/mx:0}%"></em>`:""}</p></div>`;
+ const grp=f=>{const m=new Map();L.forEach(d=>{const x=f(d);if(!m.has(x))m.set(x,{n:0,g:0,b:0,c:0,p:0});const o=m.get(x);o.n++;if(d.status=="green")o.g++;o.b+=+d.budget||0;o.c+=+d.committed||0;o.p+=+d.disbursed||0});return [...m].sort((a,b)=>b[1].n-a[1].n)};
+ const U=grp(d=>d.dept||"غير محدد"),A=grp(pAxis),mu=Math.max(1,...U.map(x=>x[1].n)),ma=Math.max(1,...A.map(x=>x[1].n));
+ const BT=P_BT.map(([key,t])=>{const X=L.filter(d=>pBType(d).includes(key));return [t,X.length,X.reduce((s,d)=>s+(+d.budget||0),0),X.reduce((s,d)=>s+(+d.committed||0),0),X.reduce((s,d)=>s+(+d.disbursed||0),0)]}).filter(r=>r[1]);
+ const F=pResultsFilter,fl=[F.axis&&"المحور: "+pAxLab(F.axis),F.st&&"الوضعية: "+PST[F.st],F.bt&&(P_BT.find(x=>x[0]==F.bt)||[])[1],F.cr&&(P_CR_F.find(x=>x[0]==F.cr)||[])[1],F.unit&&"الوحدة: "+F.unit,F.q&&"بحث: "+F.q].filter(Boolean);
+ printDoc("لوحة قيادة مديرية الشؤون الإسلامية",`<style>.kp{display:flex;gap:8px;margin:10px 0}.kb{flex:1;border:1px solid #bbb;border-radius:6px;padding:8px;text-align:center}.kb b{display:block;font-size:16px}.kb small{color:#555;font-size:11px}
+ .ch{display:flex;gap:14px;margin:10px 0}.ch section{flex:1;border:1px solid #bbb;border-radius:6px;padding:10px;display:flex;align-items:center;gap:14px}.ch h3{font-size:13px;margin:0 0 6px}.lg div{font-size:11.5px;margin:3px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:5px}
+ .br{margin:5px 0;font-size:11.5px;break-inside:avoid}.br>div{display:flex;justify-content:space-between}.br p{position:relative;height:8px;background:#e6e6e6;border-radius:4px;margin:2px 0 0;overflow:hidden}.br em{position:absolute;top:0;bottom:0;right:0;background:#9fb4c8}.br em.g{background:#2E9D7A}.cols{display:flex;gap:18px}.cols>div{flex:1}</style>
+ <div class="s">برنامج عمل المديرية — ${L.length} مشروعاً${fl.length?" · التصفية: "+esc(fl.join(" · ")):""}</div>
+ <div class="kp">${box(k.n,"مشروعاً")}${box(k.g,PST.green)}${box(k.y,PST.yellow)}${box(k.r,PST.red)}${box(pMoneyF(k.b)+" درهم","الاعتمادات المرصودة")}${box(pMoneyF(k.c)+" · "+pPct(k.cr),"الملتزم بها")}${box(pMoneyF(k.p)+" · "+pPct(k.pr),"المؤداة")}</div>
+ <div class="ch"><section>${pRing(sA,130,k.n,"مشروعاً")}<div><h3>وضعية إنجاز المشاريع</h3><div class="lg">${leg(sA)}</div></div></section><section>${pRing(bA,130,k.n,"مشروعاً")}<div><h3>حالة الاعتمادات المرصودة</h3><div class="lg">${leg(bA)}</div></div></section></div>
+ ${BT.length?`<h2>الاعتمادات حسب صنف الميزانية</h2><table><tr><th>صنف الميزانية</th><th>المشاريع</th><th>المرصودة</th><th>الملتزم بها</th><th>المؤداة</th></tr>${BT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${pMoneyF(r[2])}</td><td>${pMoneyF(r[3])} (${pPct(r[2]?r[3]/r[2]:0)})</td><td>${pMoneyF(r[4])} (${pPct(r[2]?r[4]/r[2]:0)})</td></tr>`).join("")}</table>`:""}
+ <div class="cols"><div><h2>الإنجاز حسب الوحدة</h2>${U.map(([u,o])=>bar(esc(u),o.n,mu,o.n+" · "+Math.round(o.g*100/o.n)+"% بلغت الهدف",o.g)).join("")}</div><div><h2>الإنجاز حسب المحور</h2>${A.map(([a,o])=>bar(esc(pAxLab(a)),o.n,ma,o.n+" · "+Math.round(o.g*100/o.n)+"% بلغت الهدف",o.g)).join("")}</div></div>
+ <h2 style="page-break-before:always">لائحة المشاريع</h2><table><tr><th>ر.ت</th><th>المشروع</th><th>الوحدة</th><th>الشروع</th><th>المتوقع م.س</th><th>المنجز م.س</th><th>آخر تحيين</th><th>المتوقع ن.س</th><th>الوضعية</th><th>المرصودة</th><th>الملتزم بها</th><th>المؤداة</th></tr>${L.map(d=>`<tr><td>${d.rt}</td><td>${esc(d.project)}</td><td>${esc(d.dept||"")}</td><td>${esc(d.startDate||"")}</td><td>${pPct(d.expMid)}</td><td>${pPct(d.achMid)}</td><td>${d.q3?pPct(d.q3.pct):"—"}</td><td>${pPct(d.expEnd)}</td><td style="color:${PCOL[d.status]};font-weight:bold">${PST[d.status]}</td><td>${pMoneyF(d.budget)}</td><td>${pMoneyF(d.committed)}</td><td>${pMoneyF(d.disbursed)}</td></tr>`).join("")}</table>`,{land:1})}
 /* ---------- مشروع المديرية ---------- */
 const PBT=["الحسابات الخصوصية للأوقاف العامة","الميزانية الرئيسية للأوقاف العامة","الميزانية العامة للدولة"],PBY=["2025","2026","2027","2028"];
 function pdirV(){const db=(PREF[0]&&PREF[0].db)||[];
@@ -246,7 +278,7 @@ function pBud(m,projects=PRG){const T={b:"الاعتمادات المرصودة 
   $("pbt").innerHTML=l.map(d=>{const b=+d.budget||0,c=+d.committed||0,p=+d.disbursed||0,v=+d[key]||0;return `<tr data-po="${d.id}"><td>${d.rt}</td><td class="pbn">${esc(d.project)}<small>${esc(d.dept||"")}</small><div class="pbar"><i style="width:${tot?Math.max(1,v/(+(L.reduce((m,x)=>Math.max(m,+x[key]||0),0))||1)*100):0}%;background:${m=="b"?"var(--p-500)":m=="c"?"var(--p-500)":"#2E9D7A"}"></i></div></td><td>${pMoneyF(b)}</td><td>${pMoneyF(c)}<small>${b?pPct(c/b):"—"}</small></td><td>${pMoneyF(p)}<small>${b?pPct(p/b):"—"}</small></td></tr>`}).join("")||'<tr><td colspan="5">لا توجد مبالغ مسجلة للمشاريع المطابقة.</td></tr>';
   $("pbt").querySelectorAll("[data-po]").forEach(r=>r.onclick=()=>{closeD();pOpen(r.dataset.po)})};
  openDlg(`<div class="dhd"><div><div class="ttl">${T}</div><div class="pbk"><span>${L.length}<small>مشروعاً مموَّلاً</small></span><span>${pMoney(k.b)}<small>المرصودة</small></span><span>${pMoney(k.c)} · ${pPct(k.cr)}<small>الملتزم بها</small></span><span>${pMoney(k.p)} · ${pPct(k.pr)}<small>المؤداة</small></span></div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
- <div class="seg" id="pbs" style="margin:10px 0">${[["v","الأكبر مبلغاً"],["cr","الأضعف التزاماً"],["pr","الأضعف أداءً"],["rt","حسب الرقم"]].map(([v,t],i)=>`<button type="button" data-s="${v}" class="${i?"":"on"}">${t}</button>`).join("")}</div>
+ ${pBudSplit(L,key)}<div class="seg" id="pbs" style="margin:10px 0">${[["v","الأكبر مبلغاً"],["cr","الأضعف التزاماً"],["pr","الأضعف أداءً"],["rt","حسب الرقم"]].map(([v,t],i)=>`<button type="button" data-s="${v}" class="${i?"":"on"}">${t}</button>`).join("")}</div>
  <div class="pbw"><table class="pbtb"><thead><tr><th>ر.ت</th><th>المشروع</th><th>المرصودة</th><th>الملتزم بها</th><th>المؤداة</th></tr></thead><tbody id="pbt"></tbody></table></div>`);
  draw("v");$("pbs").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("pbs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x==b));draw(b.dataset.s)})}
 
@@ -298,3 +330,8 @@ function pdPreview(F,db){const R=pdRows(F,db),miss=R.filter(r=>!r[1]&&r[2]).leng
  $("pdPr").onclick=()=>printDoc("مشروع المديرية — نموذج 1",`<h1>مشروع المديرية — نموذج 1</h1><table>${R.map(r=>`<tr><th style="width:38%">${esc(r[0])}</th><td>${r[1]?esc(String(r[1])):"—"}</td></tr>`).join("")}</table>`);
  $("pdXl").onclick=()=>{if(!window.XLSX)return toast("تعذر إنشاء ملف Excel");const ws=XLSX.utils.aoa_to_sheet([["البند","القيمة"]].concat(R.map(r=>[r[0],r[1]||""])));ws["!cols"]=[{wch:40},{wch:80}];ws["!views"]=[{RTL:true}];const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"مشروع المديرية");saveBlob(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"مشروع_المديرية_"+today+".xlsx")};
  box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+function pBudSplit(L,key){const row=P_BT.map(([k,t])=>{const X=L.filter(d=>pBType(d).includes(k));return [t,X.length,X.reduce((s,d)=>s+(+d.budget||0),0),X.reduce((s,d)=>s+(+d[key]||0),0)]}).filter(r=>r[1]);
+ const st=P_CR_F.map(([k,t])=>[t,L.filter(d=>+d.budget>0&&pBudMatch(d,k)).length]);
+ return `<div class="pbsp">${row.map(r=>`<div><small>${r[0]}</small><b>${pMoneyF(key=="budget"?r[2]:r[3])} درهم</b><span>${r[1]} مشروعاً${key!="budget"&&r[2]?" · "+pPct(r[3]/r[2]):""}</span></div>`).join("")}</div>
+ <div class="pbst">${st.map(([t,n])=>`<span>${t}: <b>${n}</b></span>`).join("")}</div>`}
