@@ -117,11 +117,11 @@ function pAxCombo(id,axes,sel,onPick){const w=$(id);
 let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};
 function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,d.dept].join(" ")).includes(q))).sort(pSort)}
 function progResultsV(){
- const btns=PRG.length?`<span class="hbtns"><button class="btn" type="button" id="prRep">${ic("file",16)}تقرير للسيد المدير</button>${ME.role=="ctrl"?`<button class="btn o" type="button" id="prShare">${ic("users",16)}مشاركة العرض مع السيد المدير</button>`:""}<button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
+ const btns=PRG.length?`<span class="hbtns"><button class="btn" type="button" id="prRep">${ic("file",16)}تقرير للسيد المدير</button><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
  $("main").innerHTML=head("لوحة قيادة المديرية","وضعية إنجاز مشاريع برنامج عمل المديرية وتنفيذ الاعتمادات",btns);
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
  const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
- $("main").insertAdjacentHTML("beforeend",`<div id="prShB"></div><div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button></div>
+ $("main").insertAdjacentHTML("beforeend",`<div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button></div>
  <div class="tools p-result-filters"><input id="prQ" type="search" placeholder="ابحث برقم المشروع أو اسمه أو المؤشر" value="${esc(F.q)}" aria-label="بحث"><div class="axc" id="prAx"></div>
   <select id="prUn" aria-label="الوحدة الإدارية">${pOption("","جميع الوحدات الإدارية",F.unit)}${pDepts().sort((a,b)=>a.localeCompare(b,"ar")).map(u=>pOption(u,u,F.unit)).join("")}</select>
   <select id="prSs" aria-label="وضعية الإنجاز">${pOption("","جميع وضعيات الإنجاز",F.st)}${["green","yellow","red"].map(k=>pOption(k,PST[k]+" ("+PRG.filter(d=>(d.status||"red")==k).length+")",F.st)).join("")}</select>
@@ -149,7 +149,7 @@ function progResultsV(){
  $("prQ").oninput=()=>{F.q=$("prQ").value;render()};
  $("prUn").onchange=()=>{F.unit=$("prUn").value;render()};$("prSs").onchange=()=>{F.st=$("prSs").value;render()};
  $("prClr").onclick=()=>{pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};progResultsV();afterRender("progresults")};
- $("prExcel").onclick=()=>pExcel(pFiltered());$("prRep").onclick=()=>pReport(pFiltered());if($("prShare"))$("prShare").onclick=pShare;pShareBanner();$("prPrint").onclick=()=>pPrint(pFiltered());
+ $("prExcel").onclick=()=>pExcel(pFiltered());$("prRep").onclick=()=>pReport(pFiltered());$("prPrint").onclick=()=>pPrint(pFiltered());
  render();
 }
 function pDeptRows(projects){const by=Object.create(null);projects.forEach(d=>{const k=d.dept||"غير محدد";(by[k]=by[k]||{u:k,n:0,g:0,y:0,r:0}).n++;by[k][d.status=="green"?"g":d.status=="yellow"?"y":"r"]++});
@@ -377,14 +377,7 @@ function pQuick(){if(!canProg())return;const L=[...PRG].sort(pSort);
    return {d,apply:()=>{const t=d.detail||(d.detail={});if(d.q3&&d.q3.den>0)d.q3.num=n(g("num"))??0;else t.achMidNum=n(g("num"))??0;d.budget=n(g("budget"))??0;d.committed=n(g("committed"))??0;d.disbursed=n(g("disbursed"))??0;d.upd=now()}}});
   pCommit(list,()=>{aud("تحيين سريع لبرنامج العمل",list.length+" مشروعاً");toast("تم حفظ "+list.length+" مشروعاً");closeD();show("prog")})}}
 
-/* ---------- مشاركة العرض مع السيد المدير ---------- */
-function pShare(){const F=pResultsFilter;CFG=(Array.isArray(CFG)?CFG:[]).filter(c=>c&&c.id!="pshare").concat({id:"pshare",f:{...F},by:ME.name,at:now()});KV.set("dt_cfg",CFG);aud("مشاركة عرض لوحة القيادة مع السيد المدير");toast("تمت مشاركة العرض الحالي مع السيد المدير")}
 function pShareDesc(f){return [f.q&&"بحث: "+f.q,f.axis&&pAxLab(f.axis),f.unit&&"الوحدة: "+f.unit,f.st&&PST[f.st],f.bt&&(P_BT.find(x=>x[0]==f.bt)||[])[1],f.cr&&(P_CR_F.find(x=>x[0]==f.cr)||[])[1]].filter(Boolean).join(" · ")||"جميع المشاريع"}
-function pShareBanner(){if(!ME||ME.role!="mgr"||!$("prShB"))return;const s=(Array.isArray(CFG)?CFG:[]).find(c=>c&&c.id=="pshare");if(!s||!s.f)return;
- const same=JSON.stringify(s.f)==JSON.stringify(pResultsFilter);
- $("prShB").innerHTML=`<div class="bkb pshb" role="status">${ic("users",18)}<span><b>عرض مُشارَك من ${esc(s.by||"المكلف بمراقبة التدبير")}</b><small>${esc(pShareDesc(s.f))} · ${fmtT?fmtT(s.at):""}</small></span>${same?`<small class="sub">معروض حالياً</small>`:`<button class="btn sm" type="button" id="pShA">عرض</button>`}</div>`;
- if($("pShA"))$("pShA").onclick=()=>{pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:"",...s.f};progResultsV();afterRender("progresults")}}
-
 /* ---------- طباعة بطاقة المشروع (A4 عمودي) ---------- */
 const P_PCSS=`<style>.pc{font-family:Arial,sans-serif;color:#1d2b3a}.pc h1{font-size:18px;margin:6px 0 2px;text-align:right}.pc .rt{display:inline-block;background:#123F73;color:#fff;border-radius:8px;padding:2px 10px;font-weight:bold;font-size:12px}
 .pc .sb{color:#5b6b7c;font-size:12px;margin-bottom:10px}.pl{display:inline-block;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:bold;margin-left:6px;color:#fff}
