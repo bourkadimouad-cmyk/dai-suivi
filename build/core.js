@@ -835,6 +835,7 @@ function pushPlan(){if(ME&&ME.role=="ctrl")return [];const c=NT(),now=Date.now()
   Object.entries(byD).forEach(([d,n])=>{const f=(k,txt)=>add("due"+k+"-"+d+"-"+n,at(shift(d,-k),c.ft),k?"أجل قريب":"أجل اليوم",txt,"list");const nn=n==1?"ملف واحد":n+" ملفات";
    if(c.f3)f(3,"ينتهي بعد 3 أيام أجل "+nn);if(c.f1)f(1,"ينتهي غداً أجل "+nn);if(c.f0)f(0,"ينتهي اليوم أجل "+nn)});
   const late=D.filter(isLate).length;if(c.fl8&&late){const td=nowMA().slice(0,10);for(let k=0;k<7;k++)add("late-"+shift(td,k),at(shift(td,k),c.ft),"ملفات متأخرة",late==1?"ملف واحد تجاوز الأجل":late+" ملفات تجاوزت الأجل","list")}}
+ try{tdPlan(add)}catch(e){}
  return out.sort((a,b)=>a.at-b.at)}
 let PPH="",PSUBT=0;async function pushSync(){if(!ME||localStorage.getItem("dt_push")!="1")return;const items=pushPlan(),h=JSON.stringify(items);if(h==PPH)return;
  try{if((await fetch("/api/push/plan",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({items})})).ok)PPH=h}catch(e){}}
