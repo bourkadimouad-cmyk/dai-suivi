@@ -500,3 +500,8 @@ body.tdblur{overflow:hidden}
 @media print{#tdW,#tdOv{display:none!important}}
 
 @media(max-width:760px){.smb b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.5}}
+#ldOv{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(10,25,45,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:tdIn .2s;direction:rtl}
+.ldbx{background:var(--card,#fff);color:var(--ink,#222);border-radius:16px;padding:26px 30px;min-width:260px;max-width:88vw;text-align:center;box-shadow:0 16px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:10px}
+.ldbx b{font-size:16px}.ldbx small{opacity:.65;font-size:12px}
+.ldsp{width:42px;height:42px;border-radius:50%;border:4px solid rgba(0,0,0,.1);border-top-color:var(--pri,#1a4f8b);animation:ldR .8s linear infinite}
+@keyframes ldR{to{transform:rotate(360deg)}}

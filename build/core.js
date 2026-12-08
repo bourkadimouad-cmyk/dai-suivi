@@ -185,19 +185,21 @@ mq&&mq.addEventListener&&mq.addEventListener("change",()=>ME&&applyPrefs());
 $("thm").onclick=()=>setP("theme",isDark()?"light":"dark");
 
 $("lu").innerHTML=ACCOUNTS.map(a=>`<option value="${a.id}">${a.name}</option>`).join("");$("lu").value="sec";
+function ldOn(m){let o=$("ldOv");if(!o){o=document.createElement("div");o.id="ldOv";o.setAttribute("role","status");o.innerHTML='<div class="ldbx"><div class="ldsp"></div><b id="ldM"></b><small>يرجى الانتظار، قد يستغرق ذلك بضع ثوانٍ</small></div>';document.body.appendChild(o)}$("ldM").textContent=m}
+function ldOff(){const o=$("ldOv");if(o)o.remove()}
 $("lf").onsubmit=async e=>{e.preventDefault();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
  const L=LOCK.get();if(L.until>Date.now()){$("lerr").textContent="تم إيقاف الدخول مؤقتاً بعد محاولات خاطئة متكررة. أعد المحاولة بعد "+Math.ceil((L.until-Date.now())/60000)+" دقيقة";return}
- await DBREADY;const id=$("lu").value,pw=$("lp").value;$("lerr").textContent="";const btn=$("lf").querySelector("button[type=submit]");btn&&(btn.disabled=true);
- let r=await SEC.unlock(id,pw);btn&&(btn.disabled=false);
+ ldOn("جارٍ تسجيل الدخول…");try{await DBREADY}catch(_){}const id=$("lu").value,pw=$("lp").value;$("lerr").textContent="";const btn=$("lf").querySelector("button[type=submit]");btn&&(btn.disabled=true);
+ ldOn("جارٍ التحقق من كلمة المرور…");let r;try{r=await SEC.unlock(id,pw)}finally{btn&&(btn.disabled=false)}if(!r||r=="default"||r=="must")ldOff();
  if(!r){const l=LOCK.fail();$("lerr").textContent=l.until>Date.now()?"تم إيقاف الدخول لمدة 15 دقيقة بعد 5 محاولات خاطئة":"كلمة المرور غير صحيحة (المحاولات المتبقية: "+(5-l.n)+")";return}
  LOCK.reset();$("lp").value="";
  if(r=="default"){if(!DK){const others=Object.keys(SEC.get().acc);if(others.length){$("lerr").textContent="كلمة المرور غير صحيحة";return}DK=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"])}}
- if(r=="default"||r=="must"){forcePw(id);return}await loadData();login(id);saveSess(id)};
+ if(r=="default"||r=="must"){ldOff();forcePw(id);return}ldOn("جارٍ تحميل المعطيات…");try{await loadData();login(id);saveSess(id)}finally{ldOff()}};
 const endOfDay=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime()};
 async function saveSess(id){try{localStorage.removeItem("dt_sess");if(!$("lrem")||!$("lrem").checked){KV.put("_sess",null);return}const raw=await crypto.subtle.exportKey("raw",DK);const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);KV.put("_sess",{id,k,exp:endOfDay()})}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem("dt_sess");KV.put("_sess",null)}catch(e){}};
 async function resumeSess(){try{localStorage.removeItem("dt_sess")}catch(e){}await KV.open();const s=await KV.raw("_sess");if(!s||!s.k||!s.exp||s.exp<Date.now()||!ACCOUNTS.some(a=>a.id==s.id)){clearSess();return}
- try{await DBREADY;DK=s.k;await loadData();login(s.id,true)}catch(e){clearSess();DK=null}}
+ ldOn("جارٍ استرجاع الجلسة…");try{await DBREADY;DK=s.k;await loadData();login(s.id,true)}catch(e){clearSess();DK=null}finally{ldOff()}}
 function genTmp(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(v=>A[v%A.length]).join("")}
 function showTmp(on,tp){const m=document.createElement("div");m.className="cfm";
  m.innerHTML=`<div class="cfb"><h3>كلمة المرور المؤقتة</h3><p>كلمة المرور المؤقتة لحساب ${esc(on)}. سلّموها للمعني بالأمر يداً بيد؛ لن تظهر مرة أخرى، وسيُطلب منه تعيين كلمة مرور جديدة عند أول دخول.</p><div class="reccode" dir="ltr">${tp}</div><div class="cfa"><button type="button" class="btn o" id="tpC">${ic("save",15)}نسخ</button><button type="button" class="btn" id="tpX">إغلاق</button></div></div>`;
