@@ -53,9 +53,9 @@ function progV(){
    if(!remaining)return "";
    const visible=list.slice(0,remaining);
    remaining-=visible.length;
-   return `<section class="p-axis-group"><h3>${esc(pAxLab(axis))}</h3><div class="pgrid">${visible.map(pCard).join("")}</div></section>`;
+   return visible.map(pCard).join("");
   }).join("");
-  $("pres").innerHTML=sections||'<div class="panel empty">لا توجد مشاريع مطابقة للبحث.</div>';
+  $("pres").innerHTML=sections?`<div class="pgrid">${sections}</div>`:'<div class="panel empty">لا توجد مشاريع مطابقة للبحث.</div>';
   if(total>PF.n)$("pres").insertAdjacentHTML("beforeend",`<button type="button" class="btn o" id="pMore">عرض المزيد (${total-PF.n})</button>`);
   $("pres").querySelectorAll("[data-pid]").forEach(btn=>btn.onclick=()=>pOpen(btn.dataset.pid));
   $("pres").querySelectorAll("[data-pe]").forEach(btn=>btn.onclick=()=>pEdit(btn.dataset.pe));

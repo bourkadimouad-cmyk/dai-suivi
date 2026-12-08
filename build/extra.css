@@ -602,3 +602,16 @@ body.dark .prc,body.dark .pcard{background:var(--surface-2)!important}
  .pcard{padding:10px 12px!important;gap:6px!important}.pcard .pch b{font-size:13.5px}.pmid small{font-size:10.5px}
  .p-axis-group{padding:8px!important}.p-axis-group>h3{font-size:13.5px}
 }
+/* الهاتف: كتابة أكبر قليلاً وفصل أوضح بين الخانات */
+@media(max-width:600px){
+ .dash{gap:14px!important;margin:12px 0 16px!important}.prl{margin-top:4px}
+ #main .head .sub{font-size:13px}#main .head .hbtns .btn{font-size:13px!important}
+ .dash h3{font-size:14.5px!important}.dnl div{font-size:13.5px}.dnl b{font-size:15px!important}.dnl small{font-size:12px!important}
+ .hk .hero-n{font-size:28px!important}.hk .pgr>div:first-child{font-size:13px}.hk .pgr>div:first-child b{font-size:15px}.hk .pgr small{font-size:11.5px!important}
+ .urow .uhd{font-size:13.5px}.urow .uhd b{font-size:14px}.urow .uhd small{font-size:11.5px}
+ .prl .p-result-filters input,.prl .p-result-filters select,.prl .axc-i{font-size:13.5px!important;height:38px}
+ .prax h4{font-size:13.5px!important}
+ .prc-t{font-size:14.5px!important}.prc-i{font-size:12.5px!important}.prc-s{font-size:13px}.prc-bs{font-size:12px!important}
+ .prc-b>div{font-size:12.5px}.prc-f{font-size:12px!important}.prc-f small{font-size:11.5px!important}
+ .pcard .pch b{font-size:14.5px}.pcard .pch small{font-size:12.5px}.pmid{font-size:12.5px}.pmid small{font-size:11.5px}
+}
