@@ -505,3 +505,7 @@ body.tdblur{overflow:hidden}
 .ldbx b{font-size:16px}.ldbx small{opacity:.65;font-size:12px}
 .ldsp{width:42px;height:42px;border-radius:50%;border:4px solid rgba(0,0,0,.1);border-top-color:var(--pri,#1a4f8b);animation:ldR .8s linear infinite}
 @keyframes ldR{to{transform:rotate(360deg)}}
+.tdbx{position:relative}
+.tdcl{position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:15px;cursor:pointer}.tdcl:hover{background:rgba(192,57,43,.15);color:#c0392b}
+.tdok{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:12px;border:0;border-radius:12px;background:#1e8449;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 6px 16px rgba(30,132,73,.3)}.tdok:hover{background:#196f3d}
+.tdsn{display:flex;gap:6px;margin-top:8px}.tdsn button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 4px;border:1px solid #f0c27b;border-radius:10px;background:#fff7e9;color:#9a5b00;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.tdsn button:hover{background:#fdebc8}
