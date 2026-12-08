@@ -520,3 +520,11 @@ body.tdblur{overflow:hidden}
 body.dark #tdT,[data-theme=dark] #tdT{background:rgba(30,40,55,.85)!important;color:#eef!important;border-color:rgba(255,255,255,.1)!important}
 @keyframes tdPop{from{transform:translateY(10px);opacity:0}}
 @media(max-width:900px){#tdNx{max-width:140px}}
+#tdW::before{content:"";position:fixed;inset:0;background:rgba(10,25,45,.25);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .25s}
+#tdW.open::before{opacity:1;pointer-events:auto}
+#tdP{width:420px!important;background:rgba(255,255,255,.82)!important;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-right:1px solid rgba(255,255,255,.6)!important}
+#tdP .tdfm{background:rgba(255,255,255,.55)}#tdP .tdl li{background:rgba(255,255,255,.6)}
+.tdic{width:46px!important;height:46px!important;border-radius:12px!important}.tdic svg{width:26px;height:26px}
+#tdT>span b{font-size:15px}
+@media(max-width:900px){#tdP{width:100vw!important}}
+#tdP{height:100vh;height:100dvh;bottom:auto!important}
