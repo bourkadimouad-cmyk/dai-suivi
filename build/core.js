@@ -269,7 +269,7 @@ setTimeout(()=>{$("boot").classList.add("out");setTimeout(()=>$("boot").remove()
 (function(){const a=document.querySelector("img.arms");if(a)document.querySelectorAll("img.armsI").forEach(i=>i.src=a.src)})();
 
 /* ---------- notifications ---------- */
-function bellR(){if(!ME||!$("bell"))return;const dd=P().dueDays;const late=D.filter(isLate),soon=D.filter(x=>isOpen(x)&&x.due&&daysTo(x.due)>=0&&daysTo(x.due)<=dd);
+function bellR(){if(!ME||!$("bell"))return;if(ME.role=="ctrl")return pBell();const dd=P().dueDays;const late=D.filter(isLate),soon=D.filter(x=>isOpen(x)&&x.due&&daysTo(x.due)>=0&&daysTo(x.due)<=dd);
  const as=agSoon().sort(agSort);const n=late.length+soon.length+as.length;if(REMOTE&&!$("syncB")){const s=document.createElement("span");s.id="syncB";s.className="syncb on";s.title="متصل بالخادم";$("bell").before(s)}
  $("bell").innerHTML=ic("bell",19)+(n?`<span class="bdot">${n>99?"99+":n}</span>`:"");
  $("bell").onclick=e=>{e.stopPropagation();const p=$("npop");if(!p.hidden){p.hidden=true;return}

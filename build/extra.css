@@ -528,3 +528,14 @@ body.dark #tdT,[data-theme=dark] #tdT{background:rgba(30,40,55,.85)!important;co
 #tdT>span b{font-size:15px}
 @media(max-width:900px){#tdP{width:100vw!important}}
 #tdP{height:100vh;height:100dvh;bottom:auto!important}
+/* برنامج العمل: الشروع والمنجز، المبيانات، معاينة مشروع المديرية */
+.pmid{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.pmid>div{display:flex;justify-content:space-between;align-items:center;gap:8px}.pmid>div span{display:inline-flex;align-items:center;gap:5px}.pmid b{color:var(--ink);font-size:13px}
+.pmid i{display:block;height:7px;border-radius:6px;background:var(--line,#e6ebf1);overflow:hidden}.pmid em{display:block;height:100%;border-radius:6px}
+.dnk{cursor:pointer;border-radius:8px;padding:3px 4px;margin:-3px -4px}.dnk:hover,.dnk:focus-visible{background:var(--p-50,rgba(0,0,0,.04))}
+.pan-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.pan-g section{border:1px solid var(--line);border-radius:12px;padding:12px}.pan-g h4{margin:0 0 10px;text-align:center}
+.pan-r{margin-bottom:12px;font-size:13px}.pan-r>div{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.pan-r>div small{color:var(--muted);font-weight:400}.pan-r>small{color:var(--muted);font-size:11.5px}
+.pan-r i{display:block;position:relative;height:10px;border-radius:6px;background:var(--line,#e6ebf1);overflow:hidden}.pan-r em{position:absolute;inset-block:0;right:0;background:var(--p-200,#c9d6e3);border-radius:6px}.pan-r em.g{background:#2E9D7A}
+@media(max-width:640px){.pan-g{grid-template-columns:1fr}}
+.pbagg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}.pbagg b{color:var(--ink)}
+.pdpv{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.pdpv h4{margin:0 0 8px;text-align:center}.pdmiss{color:#D64545;font-weight:700;text-align:center;margin:0 0 8px}.pdpv .miss{color:#D64545;font-weight:700}
