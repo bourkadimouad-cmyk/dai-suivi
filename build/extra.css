@@ -561,3 +561,14 @@ body.dark #tdT,[data-theme=dark] #tdT{background:rgba(30,40,55,.85)!important;co
  .pan-g{grid-template-columns:1fr}.pbw{overflow-x:auto}.pbtb{min-width:520px}.pqk input{width:84px}.pqn{min-width:160px}
  .axc-l{max-height:50vh}.dhd .hbtns{flex-shrink:0}
 }
+/* تباين بطاقات المشاريع مع الخلفية */
+.prl{background:var(--bg-2)!important;border-color:var(--line)!important}
+.prl .p-result-filters input,.prl .p-result-filters select,.prl .axc-i{background:var(--surface)}
+.prc,.pcard{background:var(--surface)!important;border:1px solid var(--line)!important;border-inline-start:4px solid var(--p-500)!important;box-shadow:0 1px 2px rgba(19,35,58,.06),0 4px 12px rgba(19,35,58,.05)}
+.prc:hover,.pcard:hover{box-shadow:0 6px 20px rgba(19,35,58,.12)!important;border-color:var(--p-500)!important}
+.prc.st-green{border-inline-start-color:#2E9D7A!important}.prc.st-yellow{border-inline-start-color:#D9A21B!important}.prc.st-red{border-inline-start-color:#D64545!important}
+.prax h4{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink)!important;font-size:14px}
+.p-axis-group{background:var(--bg-2);border-radius:14px;padding:12px;margin-bottom:14px}.p-axis-group>h3{margin:0 0 10px}
+body.dark .prc,body.dark .pcard{background:var(--surface-2)!important}
+.hk .pgr{margin-bottom:10px}.hk .pgr small{display:block}
+@media(min-width:901px){.dash{grid-template-columns:1.25fr .85fr 1.3fr}}.hk .pgr>div span{white-space:nowrap}
