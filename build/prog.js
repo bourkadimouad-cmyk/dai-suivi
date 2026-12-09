@@ -227,7 +227,7 @@ function pPrint(L){const k=pKpis(L),bc={green:0,yellow:0,red:0,none:0};L.forEach
  .br{margin:5px 0;font-size:11.5px;break-inside:avoid}.br>div{display:flex;justify-content:space-between}.br p{position:relative;height:8px;background:#e6e6e6;border-radius:4px;margin:2px 0 0;overflow:hidden}.br em{position:absolute;top:0;bottom:0;right:0;background:#9fb4c8}.br em.g{background:#2E9D7A}.cols{display:flex;gap:18px}.cols>div{flex:1}</style>
  <div class="s">برنامج عمل المديرية — ${L.length} مشروعاً${fl.length?" · التصفية: "+esc(fl.join(" · ")):""}</div>
  <style>${[...document.styleSheets].map(x=>{try{return [...x.cssRules].map(r=>r.cssText).join("")}catch(e){return ""}}).join("")}
- @page{size:A4 landscape;margin:0}html{zoom:.72!important}body{background:#fff!important;padding:8mm 12mm!important;margin:0!important}
+ @page{size:A4 landscape;margin:0 0 9mm 0;@bottom-center{content:"الصفحة " counter(page) " من " counter(pages);font-size:10px;color:#5b6b80;font-family:Arial,sans-serif}}html{zoom:.72!important}body{background:#fff!important;padding:8mm 12mm!important;margin:0!important}
  .lh{margin-bottom:2px!important}.lhc img{height:84px!important}h1{margin:-6px 0 2px!important;font-size:19px!important}.s{margin-bottom:8px!important}
  .cw{width:100%;border-collapse:separate;border-spacing:12px 0;margin:0 -12px;width:calc(100% + 24px)}.cw>tbody>tr>td{width:50%;vertical-align:top;border:0!important;padding:0!important;height:1px}.cw>tbody>tr>td>.panel{height:100%;box-sizing:border-box;margin:0!important}
  .dash2 *,.cw *{animation:none!important;transition:none!important}.panel{opacity:1!important;transform:none!important;cursor:default!important}
