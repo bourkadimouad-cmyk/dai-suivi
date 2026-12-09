@@ -156,7 +156,7 @@ function progResultsV(){
 }
 function pDeptRows(projects){const by=Object.create(null);projects.forEach(d=>{const k=d.dept||"غير محدد";(by[k]=by[k]||{u:k,n:0,g:0,y:0,r:0}).n++;by[k][d.status=="green"?"g":d.status=="yellow"?"y":"r"]++});
  const A=Object.values(by).sort((a,b)=>b.n-a.n),mx=Math.max(1,...A.map(a=>a.n));
- return A.map(a=>{const seg=(v,s)=>v>0?`<i style="flex:${v};background:${PCOL[s]}" title="${PST[s]}: ${v}"></i>`:"";return `<div class="urow pdr" data-dp="${esc(a.u)}"><div class="uhd"><span>${esc(a.u)}</span><b>${a.n}<small> مشروعاً · ${a.n?Math.round(a.g*100/a.n):0}% بلغت الهدف</small></b></div><div class="utrack"><div class="ufill" style="width:${a.n*100/mx}%">${seg(a.g,"green")}${seg(a.y,"yellow")}${seg(a.r,"red")}</div></div></div>`}).join("")}
+ return A.map(a=>{const seg=(v,s)=>v>0?`<i style="flex:${v};background:${PCOL[s]}" title="${PST[s]}: ${v}"></i>`:"";return `<div class="urow pdr" data-dp="${esc(a.u)}"><div class="uhd"><span>${esc(a.u)}</span><b><small>${a.n} مشروعاً · بلغت الهدف </small><span style="font-size:1.35em;font-weight:800;color:${PCOL.green}">${a.n?Math.round(a.g*100/a.n):0}%</span></b></div><div class="utrack"><div class="ufill" style="width:${a.n*100/mx}%">${seg(a.g,"green")}${seg(a.y,"yellow")}${seg(a.r,"red")}</div></div></div>`}).join("")}
 function pOpen(id){const d=PRG.find(x=>x.id==id);if(!d)return;const t=d.detail||{},ic2=t.indicatorCard||{},bs=d.budgetStatus||"none";
  const sec=(h,v)=>v?`<div class="psec"><h4>${h}</h4><p>${esc(String(v)).replace(/\n/g,"<br>")}</p></div>`:"";
  const st=(v,l)=>`<div class="pst"><b>${v}</b><small>${l}</small></div>`;
