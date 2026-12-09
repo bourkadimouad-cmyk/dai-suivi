@@ -132,10 +132,10 @@ function progResultsV(){
   const progress=(label,amount,color,n)=>`<div class="pgr"><div><span>${label}</span><b>${pBudgetRatio(amount,k.b)}</b></div><div class="pbar"><i style="width:${k.b?Math.max(0,Math.min(100,amount/k.b*100)):0}%;background:${color}"></i></div><small>${pMoneyF(amount)} درهم · ${n} مشروعاً</small></div>`;
   const BL=base.filter(d=>+d.budget>0),nC=BL.filter(d=>+d.committed>0).length,nP=BL.filter(d=>+d.disbursed>0).length,nNC=BL.filter(d=>(+d.committed||0)<+d.budget).length,nNP=BL.filter(d=>(+d.disbursed||0)<+d.budget).length;
   $("prDash").innerHTML=`<div class="dash">
-   <section class="panel dcard2 dn"><h3>وضعية الإنجاز</h3><div class="dnw">${pDonut(k)}<div class="dnl">${[[k.g,"green"],[k.y,"yellow"],[k.r,"red"]].map(([count,status])=>`<div><em style="background:${PCOL[status]}"></em><span>${PST[status]}</span><b>${count}</b><small>${pPct(count/k.n)}</small></div>`).join("")}</div></div></section>
-   <section class="panel dcard2 hk"><h3>الاعتمادات المرصودة</h3><div class="hero-n">${pMoneyF(k.b)}<small> درهم</small></div><small class="sub">${base.filter(d=>+d.budget>0).length} مشروعاً مموَّلاً</small></section>
-   <section class="panel dcard2 hk pca"><h3>الالتزام والأداء الميزانياتي</h3>${progress("نسبة الالتزام",k.c,"var(--p-500)",nC)}${progress("نسبة الأداء",k.p,"#2E9D7A",nP)}</section>
-   <section class="panel dwide"><h3>الإنجاز حسب الوحدة</h3><div class="urows">${pDeptRows(base)}</div></section></div>`;
+   <section class="panel dcard2 dn"><h3>وضعية الإنجاز</h3><div class="dnw">${pDonut(k,124)}<div class="dnl">${[[k.g,"green"],[k.y,"yellow"],[k.r,"red"]].map(([count,status])=>`<div><em style="background:${PCOL[status]}"></em><span>${PST[status]}</span><b>${count}</b><small>${pPct(count/k.n)}</small></div>`).join("")}</div></div></section>
+   <section class="panel dcard2 hk"><h3>الاعتمادات المرصودة بالدرهم</h3><div class="hero-n">${pMoneyF(k.b)}</div><small class="sub">${base.filter(d=>+d.budget>0).length} مشروعاً مموَّلاً</small></section>
+   <section class="panel dcard2 hk pca"><h3>وضعية الالتزام والأداء</h3>${progress("نسبة الالتزام",k.c,"var(--p-500)",nC)}${progress("نسبة الأداء",k.p,"#2E9D7A",nP)}</section>
+   <section class="panel dwide pdu"><h3>الإنجاز حسب الوحدة</h3><div class="urows">${pDeptRows(base)}</div></section></div>`;
   $("prResults").innerHTML=list.length?`<div class="prrl">${list.map(pRCard).join("")}</div>`:'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
   $("prResults").querySelectorAll("[data-pid]").forEach(c=>{c.onclick=()=>pOpen(c.dataset.pid);c.onkeydown=e=>{if(e.key=="Enter")pOpen(c.dataset.pid)}});
   const act=(el,fn)=>{el.onclick=e=>{e.stopPropagation();fn()};el.onkeydown=e=>{if(e.key=="Enter"){e.stopPropagation();fn()}}};
