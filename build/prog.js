@@ -90,13 +90,12 @@ const P_BUD_F=[["c_full","التزام كلي"],["c_part","التزام جزئي
 function pBudMatch(d,k){if(!k)return true;const c=pBudgetStage(d,"committed"),p=pBudgetStage(d,"disbursed");
  return k=="c_full"?c=="full":k=="c_part"?c=="partial":k=="c_zero"?c=="zero":k=="p_full"?p=="full":k=="p_part"?p=="partial":k=="p_zero"?p=="zero":k=="cnp"?(c=="partial"||c=="full")&&p=="zero":k=="nobud"?c=="none"||c=="missing":true}
 function pBudLab(d){const c=pBudgetStage(d,"committed");return c=="none"||c=="missing"?["غير ميزانياتي","nb"]:c=="full"?["التزام كلي","ok"]:c=="partial"?["التزام جزئي","pt"]:["لم يتم الالتزام بعد","zr"]}
-function pRCard(d){const st=d.status||"red",B=pHasAmount(d.budget)&&+d.budget>0,cr=B?Math.max(0,Math.min(100,(+d.committed||0)/d.budget*100)):0,pr=B?Math.max(0,Math.min(100,(+d.disbursed||0)/d.budget*100)):0,[bl,bk]=pBudLab(d),idle=B&&!(+d.committed>0)&&!(+d.disbursed>0);
- const upd=[d.q3&&d.q3.lab?esc(d.q3.lab):"",d.upd?"آخر تحيين "+fmt(d.upd):""].filter(Boolean).join(" · ");
- return `<article class="prc st-${st}" data-pid="${esc(d.id)}" tabindex="0" role="button">
- <div class="prc-h"><span class="prt">${esc(d.rt)}</span><div class="prc-tt"><b class="prc-t">${esc(d.project)}</b>${d.indicator?`<small class="prc-i">${esc(d.indicator)}</small>`:""}</div></div>
- <div class="prc-s"><span class="prc-st"><i style="background:${PCOL[st]}"></i>${PST[st]}</span><span class="prc-bs ${bk}">${bl}</span></div>
- ${B?`<div class="prc-b${idle?" idle":""}"><div><span>الالتزام</span><i><em style="width:${cr}%"></em></i><b>${pBudgetRatio(d.committed,d.budget)}</b></div><div><span>الأداء</span><i><em class="p" style="width:${pr}%"></em></i><b>${pBudgetRatio(d.disbursed,d.budget)}</b></div></div>`:""}
- <div class="prc-f"><span>${esc(d.dept||"")}${d.startDate?` · الشروع: ${esc(d.startDate)}`:""}${B?` · <span class="num">${pMoneyF(d.budget)}</span> درهم`:""}</span>${upd?`<small>${upd}</small>`:""}</div></article>`}
+function pRCard(d){const st=d.status||"red",B=pHasAmount(d.budget)&&+d.budget>0,[bl,bk]=pBudLab(d),cur=d.q3&&d.q3.pct!=null?Math.max(d.q3.pct,d.achMid||0):d.achMid;
+ const kp=(v,l)=>`<div><b dir="ltr">${v}</b><small>${l}</small></div>`;
+ return `<article class="prr" data-pid="${esc(d.id)}" tabindex="0" role="button" style="--c:${PCOL[st]}"><div class="prr-n">${esc(d.rt)}</div>
+ <div class="prr-b"><h4>${esc(d.project)}</h4><div class="prr-m">${esc(d.dept||"")}${B?` · <span class="num">${pMoneyF(d.budget)}</span> درهم`:""}</div>
+ <div class="prr-t"><span class="st">${PST[st]}</span><span class="${bk}">${bl}</span>${d.startDate?`<span>الشروع: ${esc(d.startDate)}</span>`:""}</div></div>
+ <div class="prr-k">${kp(pPct(cur),"الإنجاز")}${kp(B?pBudgetRatio(d.committed,d.budget):"—","الالتزام")}${kp(B?pBudgetRatio(d.disbursed,d.budget):"—","الأداء")}</div></article>`}
 /* ---------- لوحة قيادة المديرية (عرض فقط) ---------- */
 const pEditable=()=>canProg()&&CUR=="prog";
 const P_BT=[["state","الميزانية العامة للدولة"],["awqaf","الميزانية الرئيسية للأوقاف العامة"],["segma","ميزانية مرافق الدولة المسيرة بصورة مستقلة"]];
@@ -137,7 +136,7 @@ function progResultsV(){
    <section class="panel dcard2 hk"><h3>الاعتمادات المرصودة</h3><div class="hero-n">${pMoneyF(k.b)}<small> درهم</small></div><small class="sub">${base.filter(d=>+d.budget>0).length} مشروعاً مموَّلاً</small></section>
    <section class="panel dcard2 hk pca"><h3>الالتزام والأداء الميزانياتي</h3>${progress("نسبة الالتزام",k.c,"var(--p-500)",nC)}${progress("نسبة الأداء",k.p,"#2E9D7A",nP)}</section>
    <section class="panel dwide"><h3>الإنجاز حسب الوحدة</h3><div class="urows">${pDeptRows(base)}</div></section></div>`;
-  $("prResults").innerHTML=list.length?`<div class="prg">${list.map(pRCard).join("")}</div>`:'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
+  $("prResults").innerHTML=list.length?`<div class="prrl">${list.map(pRCard).join("")}</div>`:'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
   $("prResults").querySelectorAll("[data-pid]").forEach(c=>{c.onclick=()=>pOpen(c.dataset.pid);c.onkeydown=e=>{if(e.key=="Enter")pOpen(c.dataset.pid)}});
   const act=(el,fn)=>{el.onclick=e=>{e.stopPropagation();fn()};el.onkeydown=e=>{if(e.key=="Enter"){e.stopPropagation();fn()}}};
   $("prDash").querySelectorAll("[data-ks]").forEach(r=>act(r,()=>{F.st=r.dataset.ks;render();$("prResults").scrollIntoView({behavior:"smooth"})}));
