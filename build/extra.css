@@ -665,3 +665,7 @@ main:has(#prDash),main:has(#pres){max-width:none}
 @media(min-width:1700px){main:has(#prDash),main:has(#pres){padding-inline:40px}}
 @media(max-width:600px){.pgr2>div:first-child{flex-wrap:wrap}.pbud{flex-wrap:wrap}}
 #prDash .dash2 .dnl{max-width:320px}#prDash .dash2 .dnw{justify-content:flex-start}
+.pach{display:flex;align-items:center;gap:22px}.pach svg{flex-shrink:0}.pach-r{flex:1;min-width:0}
+.pach-r .pgr2 span{display:inline-flex;align-items:center;gap:7px}.pach-r em{width:10px;height:10px;border-radius:3px;display:inline-block}
+.pavg{margin:10px 0 0!important}
+@media(max-width:600px){.pach{gap:12px}.pach svg{width:96px;height:96px}}
