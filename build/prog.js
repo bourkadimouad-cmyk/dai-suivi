@@ -232,11 +232,46 @@ function pPrint(L){const k=pKpis(L),bc={green:0,yellow:0,red:0,none:0};L.forEach
  <h2 style="page-break-before:always">لائحة المشاريع</h2><table><tr><th>ر.ت</th><th>المشروع</th><th>الوحدة</th><th>الشروع</th><th>المتوقع م.س</th><th>المنجز م.س</th><th>آخر تحيين</th><th>المتوقع ن.س</th><th>الوضعية</th><th>المرصودة</th><th>الملتزم بها</th><th>المؤداة</th></tr>${L.map(d=>`<tr><td>${d.rt}</td><td>${esc(d.project)}</td><td>${esc(d.dept||"")}</td><td>${esc(d.startDate||"")}</td><td>${pPct(d.expMid)}</td><td>${pPct(d.achMid)}</td><td>${d.q3?pPct(d.q3.pct):"—"}</td><td>${pPct(d.expEnd)}</td><td style="color:${PCOL[d.status]};font-weight:bold">${PST[d.status]}</td><td>${pMoneyF(d.budget)}</td><td>${pMoneyF(d.committed)}</td><td>${pMoneyF(d.disbursed)}</td></tr>`).join("")}</table>`,{land:1})}
 /* ---------- مشروع المديرية ---------- */
 const PBT=["الحسابات الخصوصية للأوقاف العامة","الميزانية الرئيسية للأوقاف العامة","الميزانية العامة للدولة"],PBY=["2025","2026","2027","2028"];
-function pdirV(){const db=(PREF[0]&&PREF[0].db)||[];
- $("main").innerHTML=head("مشروع المديرية",`المحاور المدرجة بمشروع المديرية — ${PDIR.length} محوراً`,canProg()?`<button class="btn" type="button" id="dAddP">${ic("add",16)}إضافة محور لمشروع المديرية</button>`:"")+
- (PDIR.length?`<div class="pgrid">${PDIR.map((p,i)=>{const tot=(p.budgets||[]).reduce((s,b)=>s+(+b.amount||0),0);return `<div class="pcard" data-di="${p.id}" tabindex="0"><div class="pch"><span class="prt">${esc(p.code||"—")}</span><div class="pcb"><b>${esc(p.axis)}</b><small>${esc(p.indicator||"")}</small></div></div>
-  <div class="pstats sm">${[["المستهدف",esc(p.target||"—")+(p.year?" · "+esc(p.year):"")],["منتصف السنة",p.midDen?pPct(p.midNum/p.midDen):"—"],["نهاية السنة",p.endDen?pPct(p.endNum/p.endDen):"—"],["الميزانية",pMoneyF(tot)+" درهم"]].map(([l,v])=>`<div class="pst"><b>${v}</b><small>${l}</small></div>`).join("")}</div></div>`}).join("")}</div>`:`<div class="panel" style="text-align:center;padding:40px"><p>لا توجد محاور مدرجة بعد في مشروع المديرية.</p>${db.length?"":`<p class="sub">يلزم استيراد مرجع خارطة الطريق من الإعدادات لاقتراح المحاور والمؤشرات.</p>`}</div>`);
- $("dAddP")&&($("dAddP").onclick=()=>pdForm());$("main").querySelectorAll("[data-di]").forEach(c=>c.onclick=()=>pdOpen(c.dataset.di))}
+let pdF={q:"",axis:"",bt:"",yr:""};
+const pdTot=p=>(p.budgets||[]).reduce((s,b)=>s+(+b.amount||0),0);
+const pdCode=p=>String(p.code||pAxCode(p.axis)||"");
+function pdirV(){const btn=`<span class="hbtns">${canProg()?`<button class="btn" type="button" id="dAddP">${ic("add",16)}إضافة محور لمشروع المديرية</button>`:""}${PDIR.length?`<button class="btn o" type="button" id="pdPrA">${ic("print",16)}طباعة</button>`:""}</span>`;
+ $("main").innerHTML=head("مشروع المديرية","المحاور والمؤشرات المدرجة بمشروع المديرية وميزانيتها",btn);
+ $("dAddP")&&($("dAddP").onclick=()=>pdForm());
+ if(!PDIR.length){$("main").insertAdjacentHTML("beforeend",`<div class="panel empty" style="text-align:center;padding:40px">لم تتم بعد إضافة أي محور لمشروع المديرية.</div>`);return}
+ const F=pdF,yrs=[...new Set(PDIR.flatMap(p=>(p.budgets||[]).map(b=>b.year)).filter(Boolean))].sort();
+ $("main").insertAdjacentHTML("beforeend",`<div id="pdDash"></div><section class="panel prl"><div class="prl-h"><h3>المحاور <span class="cntb" id="pdN"></span></h3><button type="button" class="btn o sm" id="pdClr">إلغاء التصفية</button></div>
+ <div class="tools p-result-filters"><input id="pdQ" type="search" placeholder="ابحث في المحاور والمؤشرات" value="${esc(F.q)}" aria-label="بحث"><div class="axc" id="pdAx"></div>
+ <select id="pdBt" aria-label="نوع الميزانية">${pOption("","جميع أنواع الميزانية",F.bt)}${PBT.map(t=>pOption(t,t,F.bt)).join("")}</select>
+ <select id="pdYr" aria-label="السنة">${pOption("","جميع السنوات",F.yr)}${yrs.map(y=>pOption(y,y,F.yr)).join("")}</select></div><div id="pdRes"></div></section>`);
+ const list=()=>{const q=nz(F.q).trim();return PDIR.filter(p=>(!F.axis||p.axis==F.axis)&&(!F.bt||(p.budgets||[]).some(b=>b.type==F.bt))&&(!F.yr||(p.budgets||[]).some(b=>b.year==F.yr))&&(!q||nz([pdCode(p),p.axis,p.indicator,p.target].join(" ")).includes(q))).sort((a,b)=>(+pdCode(a)||999)-(+pdCode(b)||999))};
+ const render=()=>{const L=list(),B=L.length?L:PDIR;$("pdN").textContent=L.length+" / "+PDIR.length;
+  const tot=B.reduce((s,p)=>s+pdTot(p),0),byT=PBT.map(t=>[t,B.reduce((s,p)=>s+(p.budgets||[]).filter(b=>b.type==t&&(!F.yr||b.year==F.yr)).reduce((a,b)=>a+(+b.amount||0),0),0)]),byY=yrs.map(y=>[y,B.reduce((s,p)=>s+(p.budgets||[]).filter(b=>b.year==y&&(!F.bt||b.type==F.bt)).reduce((a,b)=>a+(+b.amount||0),0),0)]);
+  const nAx=new Set(B.map(p=>p.axis)).size,nInd=B.filter(p=>p.indicator).length,nB=B.filter(p=>pdTot(p)>0).length;
+  const avg=k=>{const X=B.filter(p=>+p[k+"Den"]>0);return X.length?X.reduce((s,p)=>s+p[k+"Num"]/p[k+"Den"],0)/X.length:null};
+  const row=(l,v,mx,c)=>`<div class="pgr"><div><span>${esc(l)}</span><b>${tot?pPct(v/tot):"—"}</b></div><div class="pbar"><i style="width:${mx?v*100/mx:0}%;background:${c}"></i></div><small>${pMoneyF(v)} درهم</small></div>`;
+  const C=["var(--p-500)","#2E9D7A","#D9A21B","#D64545"],mT=Math.max(1,...byT.map(x=>x[1])),mY=Math.max(1,...byY.map(x=>x[1]));
+  $("pdDash").innerHTML=`<div class="dash">
+   <section class="panel dcard2 dn"><h3>محاور مشروع المديرية</h3><div class="pdk">${[[nAx,"محوراً"],[nInd,"مؤشراً"],[nB,"محوراً بميزانية"]].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>
+    <div class="pdk2">${[["المتوقع منتصف السنة",avg("mid")],["المتوقع نهاية السنة",avg("end")]].map(([l,v])=>`<div class="pgr"><div><span>${l} (المعدل)</span><b>${v==null?"—":pPct(v)}</b></div><div class="pbar"><i style="width:${Math.min(100,(v||0)*100)}%;background:var(--p-500)"></i></div></div>`).join("")}</div></section>
+   <section class="panel dcard2 hk"><h3>الميزانية الإجمالية</h3><div class="hero-n">${pMoneyF(tot)}<small> درهم</small></div><small class="sub">${nB} محوراً ممولاً</small></section>
+   <section class="panel dcard2 hk pdbt"><h3>الميزانية حسب النوع</h3>${byT.filter(x=>x[1]).map((x,i)=>row(x[0],x[1],mT,C[i%4])).join("")||'<small class="sub">—</small>'}</section>
+   ${byY.length?`<section class="panel dwide"><h3>الميزانية حسب السنة</h3><div class="urows">${byY.map(([y,v])=>`<div class="urow"><div class="uhd"><span>${esc(y)}</span><b>${pMoneyF(v)}<small> درهم · ${tot?pPct(v/tot):"—"}</small></b></div><div class="utrack"><div class="ufill" style="width:${v*100/mY}%"><i style="flex:1;background:var(--p-500)"></i></div></div></div>`).join("")}</div></section>`:""}</div>`;
+  $("pdRes").innerHTML=L.length?`<div class="prg">${L.map(pdCard).join("")}</div>`:'<div class="empty">لا توجد محاور تطابق التصفية المحددة.</div>';
+  $("pdRes").querySelectorAll("[data-di]").forEach(c=>{c.onclick=()=>pdOpen(c.dataset.di);c.onkeydown=e=>{if(e.key=="Enter")pdOpen(c.dataset.di)}})};
+ pAxCombo("pdAx",[...new Set(PDIR.map(p=>p.axis))],F.axis,a=>{F.axis=a;render()});
+ $("pdQ").oninput=()=>{F.q=$("pdQ").value;render()};$("pdBt").onchange=()=>{F.bt=$("pdBt").value;render()};$("pdYr").onchange=()=>{F.yr=$("pdYr").value;render()};
+ $("pdClr").onclick=()=>{pdF={q:"",axis:"",bt:"",yr:""};pdirV();afterRender("pdir")};$("pdPrA").onclick=()=>pdPrint(list());
+ render()}
+function pdCard(p){const t=pdTot(p),m=p.midDen>0?p.midNum/p.midDen:null,e=p.endDen>0?p.endNum/p.endDen:null,c=pdCode(p);
+ const bar=(l,v,col)=>`<div><span>${l}</span><i><em style="width:${Math.max(0,Math.min(100,(v||0)*100))}%;background:${col}"></em></i><b>${v==null?"—":pPct(v)}</b></div>`;
+ return `<article class="prc pdc" data-di="${esc(p.id)}" tabindex="0" role="button">
+ <div class="prc-h"><span class="prt">${esc(c||"—")}</span><div class="prc-tt"><b class="prc-t">${esc(p.axis)}</b>${p.indicator?`<small class="prc-i">${esc(p.indicator)}</small>`:""}</div></div>
+ <div class="prc-s">${p.target?`<span class="prc-bs pt">المستهدف: ${esc(p.target)}${p.year?" · "+esc(p.year):""}</span>`:""}${t?`<span class="prc-bs ok">ميزانية: ${pMoneyF(t)} درهم</span>`:`<span class="prc-bs nb">بدون ميزانية</span>`}</div>
+ <div class="prc-b">${bar("منتصف السنة",m,"var(--p-500)")}${bar("نهاية السنة",e,"#2E9D7A")}</div>
+ <div class="prc-f"><span>${[...new Set((p.budgets||[]).map(b=>b.type))].map(esc).join(" · ")||"—"}</span>${p.upd?`<small>آخر تحيين ${fmt(String(p.upd).slice(0,10))}</small>`:""}</div></article>`}
+function pdPrint(L){const tot=L.reduce((s,p)=>s+pdTot(p),0);
+ printDoc("مشروع المديرية",`<div class="s">${L.length} محوراً · الميزانية الإجمالية ${pMoneyF(tot)} درهم</div><table><tr><th>رقم المحور</th><th>المحور</th><th>المؤشر</th><th>المستهدف</th><th>السنة</th><th>منتصف السنة</th><th>نهاية السنة</th><th>الميزانية (درهم)</th><th>تفاصيل الميزانية</th></tr>${L.map(p=>`<tr><td>${esc(pdCode(p))}</td><td>${esc(p.axis)}</td><td>${esc(p.indicator||"")}</td><td>${esc(p.target||"")}</td><td>${esc(p.year||"")}</td><td>${p.midDen?pPct(p.midNum/p.midDen):"—"}</td><td>${p.endDen?pPct(p.endNum/p.endDen):"—"}</td><td>${pMoneyF(pdTot(p))}</td><td>${(p.budgets||[]).map(b=>esc(b.type)+" "+esc(b.year||"")+": "+pMoneyF(b.amount)).join("<br>")}</td></tr>`).join("")}</table>`,{land:1})}
 function pdHit(axis){const db=(PREF[0]&&PREF[0].db)||[];return db.find(x=>x.axis==axis)}
 function pdOpen(id){const p=PDIR.find(x=>x.id==id);if(!p)return;const h=pdHit(p.axis)||{};const agg={};(p.budgets||[]).forEach(b=>agg[b.type]=(agg[b.type]||0)+(+b.amount||0));
  const row=(a,b)=>b?`<div><small>${a}</small><span>${esc(String(b))}</span></div>`:"";
