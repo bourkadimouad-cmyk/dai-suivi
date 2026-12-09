@@ -227,11 +227,11 @@ function pPrint(L){const k=pKpis(L),bc={green:0,yellow:0,red:0,none:0};L.forEach
  .br{margin:5px 0;font-size:11.5px;break-inside:avoid}.br>div{display:flex;justify-content:space-between}.br p{position:relative;height:8px;background:#e6e6e6;border-radius:4px;margin:2px 0 0;overflow:hidden}.br em{position:absolute;top:0;bottom:0;right:0;background:#9fb4c8}.br em.g{background:#2E9D7A}.cols{display:flex;gap:18px}.cols>div{flex:1}</style>
  <div class="s">برنامج عمل المديرية — ${L.length} مشروعاً${fl.length?" · التصفية: "+esc(fl.join(" · ")):""}</div>
  <style>${[...document.styleSheets].map(x=>{try{return [...x.cssRules].map(r=>r.cssText).join("")}catch(e){return ""}}).join("")}
- @page{size:A4 landscape;margin:0}html{zoom:.8!important}body{background:#fff!important;padding:9mm 12mm!important;margin:0!important}
+ @page{size:A4 landscape;margin:0}html{zoom:.72!important}body{background:#fff!important;padding:8mm 12mm!important;margin:0!important}
  .lh{margin-bottom:2px!important}.lhc img{height:84px!important}h1{margin:-6px 0 2px!important;font-size:19px!important}.s{margin-bottom:8px!important}
  .cw{width:100%;border-collapse:separate;border-spacing:12px 0;margin:0 -12px;width:calc(100% + 24px)}.cw>tbody>tr>td{width:50%;vertical-align:top;border:0!important;padding:0!important;height:1px}.cw>tbody>tr>td>.panel{height:100%;box-sizing:border-box;margin:0!important}
  .dash2 *,.cw *{animation:none!important;transition:none!important}.panel{opacity:1!important;transform:none!important;cursor:default!important}
- .pt{margin-top:14px;border:1px solid var(--line,#dfe5ee);border-radius:16px;padding:12px 16px;background:#fff}.pt h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px}
+ .pt{break-inside:avoid;margin-top:10px;border:1px solid var(--line,#dfe5ee);border-radius:16px;padding:12px 16px;background:#fff}.pt h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px}
  .pt table{width:100%;border-collapse:separate!important;border-spacing:0 5px;font-size:13px!important}.pt th{background:none!important;border:0!important;color:#5b6b80;font-weight:600;font-size:12px;padding:2px 10px!important;text-align:right}
  .pt td{border:0!important;background:#eef3f9;padding:8px 10px!important}.pt td:first-child{border-radius:0 10px 10px 0;font-weight:700}.pt td:last-child{border-radius:10px 0 0 10px}
  .pt .mb{display:flex;align-items:center;gap:8px}.pt .mb i{flex:1;height:7px;border-radius:4px;background:#dbe4ef;overflow:hidden;display:block;min-width:60px}.pt .mb i em{display:block;height:100%;border-radius:4px}.pt .mb b{min-width:44px;font-size:12.5px}
@@ -240,7 +240,9 @@ function pPrint(L){const k=pKpis(L),bc={green:0,yellow:0,red:0,none:0};L.forEach
  ${(()=>{const mb=(v,c)=>`<div class="mb"><b>${pPct(v)}</b><i><em style="width:${Math.min(100,Math.max(0,v*100))}%;background:${c}"></em></i></div>`;
  const bt=BT.length?`<div class="pt"><h3>${ic("base",16)}الاعتمادات حسب صنف الميزانية</h3><table><tr><th>صنف الميزانية</th><th>المشاريع</th><th>المرصودة (درهم)</th><th>الملتزم بها</th><th>نسبة الالتزام</th><th>المؤداة</th><th>نسبة الأداء</th></tr>${BT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${pMoneyF(r[2])}</td><td>${pMoneyF(r[3])}</td><td>${mb(r[2]?r[3]/r[2]:0,"#3b82c4")}</td><td>${pMoneyF(r[4])}</td><td>${mb(r[2]?r[4]/r[2]:0,"#2E9D7A")}</td></tr>`).join("")}</table></div>`:"";
  const un=U.length?`<div class="pt"><h3>${ic("building",16)}الإنجاز حسب الوحدة الإدارية</h3><table><tr><th>الوحدة</th><th>المشاريع</th><th>بلغت الهدف</th><th>نسبة بلوغ الهدف</th><th>المرصودة (درهم)</th><th>نسبة الالتزام</th><th>نسبة الأداء</th></tr>${U.map(([u,o])=>`<tr><td>${esc(u)}</td><td>${o.n}</td><td>${o.g}</td><td>${mb(o.n?o.g/o.n:0,PCOL.green)}</td><td>${pMoneyF(o.b)}</td><td>${mb(o.b?o.c/o.b:0,"#3b82c4")}</td><td>${mb(o.b?o.p/o.b:0,"#2E9D7A")}</td></tr>`).join("")}</table></div>`:"";
- return bt+un})()}
+ const R=L.filter(d=>(d.status||"red")=="red"),RU=[...R.reduce((m,d)=>{const u=d.dept||"غير محدد";m.set(u,[...(m.get(u)||[]),d]);return m},new Map())].sort((a,b)=>b[1].length-a[1].length);
+ const st=RU.length?`<div class="pt"><h3>${ic("alert",16)}المشاريع العالقة (لم تنجز شيئاً) حسب الوحدة الإدارية — ${R.length} من ${L.length}</h3><table><tr><th>الوحدة</th><th>العدد</th><th>النسبة من مشاريع الوحدة</th><th>المشاريع</th></tr>${RU.map(([u,A])=>{const n=L.filter(d=>(d.dept||"غير محدد")==u).length;return `<tr><td>${esc(u)}</td><td>${A.length}</td><td>${mb(n?A.length/n:0,PCOL.red)}</td><td style="font-size:12px">${A.map(d=>esc((d.rt?d.rt+". ":"")+(d.project||""))).join("، ")}</td></tr>`}).join("")}</table></div>`:"";
+ return bt+un+st})()}
  `,{land:1})}
 /* ---------- مشروع المديرية ---------- */
 const PBT=["الحسابات الخصوصية للأوقاف العامة","الميزانية الرئيسية للأوقاف العامة","الميزانية العامة للدولة"],PBY=["2025","2026","2027","2028"];
