@@ -117,7 +117,7 @@ let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};
 function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,(d.detail||{}).program,(d.detail||{}).operations].join(" ")).includes(q))).sort(pSort)}
 function progResultsV(){
  const btns=PRG.length?`<span class="hbtns"><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
- $("main").innerHTML=head("لوحة قيادة المديرية","وضعية إنجاز مشاريع برنامج عمل المديرية وتنفيذ الاعتمادات",btns);
+ $("main").innerHTML=btns?`<div class="head" style="justify-content:flex-end;margin-bottom:10px">${btns}</div>`:"";
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
  const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
  $("main").insertAdjacentHTML("beforeend",`<div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button></div>
