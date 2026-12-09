@@ -116,7 +116,7 @@ function pAxCombo(id,axes,sel,onPick){const w=$(id);
 let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};
 function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,(d.detail||{}).program,(d.detail||{}).operations].join(" ")).includes(q))).sort(pSort)}
 function progResultsV(){
- const btns=PRG.length?`<span class="hbtns"><button class="btn" type="button" id="prRep">${ic("file",16)}تقرير للسيد المدير</button><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
+ const btns=PRG.length?`<span class="hbtns"><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
  $("main").innerHTML=head("لوحة قيادة المديرية","وضعية إنجاز مشاريع برنامج عمل المديرية وتنفيذ الاعتمادات",btns);
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
  const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
@@ -152,7 +152,7 @@ function progResultsV(){
  $("prQ").oninput=()=>{F.q=$("prQ").value;render()};
  $("prUn").onchange=()=>{F.unit=$("prUn").value;render()};$("prSs").onchange=()=>{F.st=$("prSs").value;render()};
  $("prClr").onclick=()=>{pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};progResultsV();afterRender("progresults")};
- $("prExcel").onclick=()=>pExcel(pFiltered());$("prRep").onclick=()=>pReport(pFiltered());$("prPrint").onclick=()=>pPrint(pFiltered());
+ $("prExcel").onclick=()=>pExcel(pFiltered());$("prPrint").onclick=()=>pPrint(pFiltered());
  render();
 }
 function pDeptRows(projects){const by=Object.create(null);projects.forEach(d=>{const k=d.dept||"غير محدد";(by[k]=by[k]||{u:k,n:0,g:0,y:0,r:0}).n++;by[k][d.status=="green"?"g":d.status=="yellow"?"y":"r"]++});
