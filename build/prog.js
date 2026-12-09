@@ -132,7 +132,7 @@ function progResultsV(){
   $("prUn").value=F.unit;$("prSs").value=F.st;
   const progress=(label,amount,color,n)=>`<div class="pgr"><div><span>${label}</span><b>${pBudgetRatio(amount,k.b)}</b></div><div class="pbar"><i style="width:${k.b?Math.max(0,Math.min(100,amount/k.b*100)):0}%;background:${color}"></i></div><small>${pMoneyF(amount)} درهم · ${n} مشروعاً</small></div>`;
   const BL=base.filter(d=>+d.budget>0),nC=BL.filter(d=>+d.committed>0).length,nP=BL.filter(d=>+d.disbursed>0).length,nNC=BL.filter(d=>(+d.committed||0)<+d.budget).length,nNP=BL.filter(d=>(+d.disbursed||0)<+d.budget).length;
-  $("prDash").innerHTML=`<div class="dash">
+  $("prDash").innerHTML=`<div class="pkpi">${[["g",k.g+"/"+k.n,"بلغت الهدف",PCOL.green],["b",pMoney(k.b),"الميزانية المرصودة (درهم)","var(--p-600,#1A56A0)"],["c",pPct(k.cr),"نسبة الالتزام","var(--p-500)"],["p",pPct(k.pr),"نسبة الأداء","#2E9D7A"]].map(([t,v,l,c])=>`<button type="button" class="pkt" data-kl="${t}" style="--c:${c}"><b dir="ltr">${v}</b><small>${l}</small></button>`).join("")}</div><div class="dash">
    <section class="panel dcard2 dn"><h3>وضعية الإنجاز</h3><div class="dnw">${pDonut(k)}<div class="dnl">${[[k.g,"green"],[k.y,"yellow"],[k.r,"red"]].map(([count,status])=>`<div><em style="background:${PCOL[status]}"></em><span>${PST[status]}</span><b>${count}</b><small>${pPct(count/k.n)}</small></div>`).join("")}</div></div></section>
    <section class="panel dcard2 hk"><h3>الاعتمادات المرصودة</h3><div class="hero-n">${pMoneyF(k.b)}<small> درهم</small></div><small class="sub">${base.filter(d=>+d.budget>0).length} مشروعاً مموَّلاً</small></section>
    <section class="panel dcard2 hk"><h3>الالتزام والأداء الميزانياتي</h3>${progress("الملتزم بها",k.c,"var(--p-500)",nC)}${progress("غير الملتزم بها",Math.max(0,k.b-k.c),"#D9A21B",nNC)}${progress("المؤداة",k.p,"#2E9D7A",nP)}${progress("غير المؤداة",Math.max(0,k.b-k.p),"#D64545",nNP)}</section>
@@ -140,6 +140,7 @@ function progResultsV(){
   $("prResults").innerHTML=list.length?`<div class="prg">${list.map(pRCard).join("")}</div>`:'<div class="empty">لا توجد مشاريع تطابق التصفية المحددة.</div>';
   $("prResults").querySelectorAll("[data-pid]").forEach(c=>{c.onclick=()=>pOpen(c.dataset.pid);c.onkeydown=e=>{if(e.key=="Enter")pOpen(c.dataset.pid)}});
   const act=(el,fn)=>{el.onclick=e=>{e.stopPropagation();fn()};el.onkeydown=e=>{if(e.key=="Enter"){e.stopPropagation();fn()}}};
+  $("prDash").querySelectorAll("[data-kl]").forEach(x=>x.onclick=()=>pKpiList(x.dataset.kl,base));
   $("prDash").querySelectorAll("[data-ks]").forEach(r=>act(r,()=>{F.st=r.dataset.ks;render();$("prResults").scrollIntoView({behavior:"smooth"})}));
   $("prDash").querySelectorAll("[data-an]").forEach(r=>act(r,()=>pAnalytics(base)));
   $("prDash").querySelectorAll("[data-pb]").forEach(b=>act(b,()=>pBud(b.dataset.pb,base)));
@@ -462,3 +463,12 @@ function pReport(L){if(!L.length)return;const k=pKpis(L),bc={green:0,yellow:0,re
  <div class="ok"><h2 class="t">أحسن المشاريع أداءً</h2>${best.length?tb(best,[["ر.ت",d=>d.rt],["المشروع",d=>esc(d.project)],["الوحدة",d=>esc(d.dept||"")],["المنجز / المتوقع",d=>`<span dir="ltr">${pPct(cur(d))} / ${pPct(d.expMid)}</span>`],["الوضعية",pill]]):"<p>—</p>"}</div>
  <div class="ko"><h2 class="t">أضعف المشاريع إنجازاً</h2>${worst.length?tb(worst,[["ر.ت",d=>d.rt],["المشروع",d=>esc(d.project)],["الوحدة",d=>esc(d.dept||"")],["المنجز / المتوقع",d=>`<span dir="ltr">${pPct(cur(d))} / ${pPct(d.expMid)}</span>`],["الوضعية",pill]]):"<p>—</p>"}</div>
  ${lowBud.length?`<div class="ko"><h2 class="t">أضعف المشاريع التزاماً بالاعتمادات</h2>${tb(lowBud,[["ر.ت",d=>d.rt],["المشروع",d=>esc(d.project)],["المرصودة",d=>pMoneyF(d.budget)],["الملتزم بها",d=>pMoneyF(d.committed)+` <b dir="ltr">${pPct((+d.committed||0)/d.budget)}</b>`],["المؤداة",d=>pMoneyF(d.disbursed)+` <b dir="ltr">${pPct((+d.disbursed||0)/d.budget)}</b>`]])}</div>`:""}`,{portrait:1})}
+
+/* ---------- قوائم المؤشرات الكبرى ---------- */
+function pKpiList(t,L){const B=L.filter(d=>+d.budget>0),r=x=>(+x||0);let T,R,tot=L.reduce((s,d)=>s+r(d.budget),0);
+ const row=(d,v,sub)=>`<button type="button" class="pkr" data-po="${esc(d.id)}"><span class="prt">${esc(d.rt)}</span><span class="pkn"><b>${esc(d.project)}</b><small>${esc(d.dept||"")}</small></span><span class="pkv"><b>${v}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
+ if(t=="g"){const X=L.filter(d=>d.status=="green");T=`المشاريع التي بلغت الهدف (${X.length}/${L.length})`;R=X.map(d=>row(d,pPct(Math.max(d.achMid||0,d.q3&&d.q3.pct||0)),"المتوقع "+pPct(d.expMid)))}
+ else if(t=="b"){T=`الميزانية المرصودة حسب المشروع (${pMoneyF(tot)} درهم)`;R=[...B].sort((a,b)=>r(b.budget)-r(a.budget)).map(d=>row(d,pMoneyF(d.budget),tot?pPct(r(d.budget)/tot)+" من المجموع":""))}
+ else{const f=t=="c"?"committed":"disbursed";T=t=="c"?"تفاصيل الاعتمادات الملتزم بها":"تفاصيل الاعتمادات المؤداة";R=[...B].sort((a,b)=>r(b[f])/b.budget-r(a[f])/a.budget).map(d=>row(d,pPct(r(d[f])/d.budget),pMoneyF(d[f])+" / "+pMoneyF(d.budget)+" درهم"))}
+ openDlg(`<div class="dhd"><div><div class="ttl">${T}</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div><div class="pkl">${R.join("")||'<div class="empty">لا توجد مشاريع</div>'}</div>`);
+ $("dIn").querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{closeD();pOpen(b.dataset.po)})}
