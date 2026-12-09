@@ -116,11 +116,10 @@ function pAxCombo(id,axes,sel,onPick){const w=$(id);
 let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""};
 function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,(d.detail||{}).program,(d.detail||{}).operations].join(" ")).includes(q))).sort(pSort)}
 function progResultsV(){
- const btns=PRG.length?`<span class="hbtns"><button class="btn o" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn o" type="button" id="prPrint">${ic("print",16)}طباعة</button></span>`:"";
- $("main").innerHTML=btns?`<div class="head" style="justify-content:flex-end;margin-bottom:10px">${btns}</div>`:"";
+ $("main").innerHTML="";
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
  const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
- $("main").insertAdjacentHTML("beforeend",`<div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button></div>
+ $("main").insertAdjacentHTML("beforeend",`<div id="prDash"></div><section class="panel prl"><div class="prl-h"><h3>المشاريع <span class="cntb" id="prN"></span></h3><span class="hbtns" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn o sm" id="prClr">إلغاء التصفية</button><button class="btn o sm" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn sm" type="button" id="prPrint">${ic("print",16)}طباعة</button></span></div>
  <div class="pfr">
   <label class="pfi pfq">${ic("search",16)}<input id="prQ" type="search" placeholder="ابحث بكلمة مفتاحية" value="${esc(F.q)}" aria-label="بحث"></label>
   <label class="pfi" title="المحور">${ic("pdir",16)}<select id="prAxS" aria-label="المحور">${pOption("","المحور: الكل",F.axis)}${axes.map(a=>[a,pAxCode(a)]).sort((x,y)=>(+x[1]||999)-(+y[1]||999)).map(([a])=>pOption(a,pAxLab(a),F.axis)).join("")}</select></label>
