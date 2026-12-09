@@ -240,8 +240,8 @@ function pwWeak(p){if(p.length<10)return "يجب ألا تقل كلمة المر
 function login(id,silent){ME=ACCOUNTS.find(a=>a.id==id);if(!ME)return;setTimeout(()=>{try{tdLoad()}catch(e){}},50);applyPrefs();if(!silent)aud("تسجيل الدخول");idleReset();
  $("loginV").hidden=true;$("appV").hidden=false;$("userName").textContent=ME.name;{let t=$("acctTag");if(!t){t=document.createElement("div");t.id="acctTag";const sd=$("side");sd.insertBefore(t,sd.firstChild)}t.className="acct "+ME.role;t.innerHTML=ic(ME.role=="sec"?"users":"user",15)+"<span>"+({mgr:"حساب السيد مدير الشؤون الإسلامية",sec:"حساب كتابة مديرية الشؤون الإسلامية",ctrl:"حساب السيد المكلف بمراقبة التدبير"})[ME.role]+"</span>"}$("uAv").textContent=({mgr:"م",sec:"ك",ctrl:"ر"})[ME.role];
  VIEWS=ME.role=="sec"?[["home","الرئيسية"],["list","جميع الملفات"],["add","تسجيل ملف وارد"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["week","الملخص الأسبوعي"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["audit","سجل العمليات"],["settings","الإعدادات"]]
-  :ME.role=="ctrl"?[["progresults","لوحة قيادة المديرية"],["prog","إعداد وتحيين برنامج عمل المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["progresults","لوحة قيادة المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["settings","الإعدادات"]];
- show(ME.role=="ctrl"?"progresults":"home");setTimeout(agRing,600);setTimeout(()=>purgeDefault().catch(()=>{}),1500);if(REMOTE&&ME.role=="sec")fetch("/api/bk",{cache:"no-store"}).then(r=>r.json()).then(j=>{BKSRV=j.last||0;if(BKSRV&&CUR=="home"&&document.querySelector(".bkb #bkNow"))document.querySelector("#bkNow").closest(".bkb").remove()}).catch(()=>{})}
+  :ME.role=="ctrl"?[["progresults","لوحة قيادة المديرية"],["prog","إعداد وتحيين برنامج عمل المديرية"],["pdir","مشروع المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["progresults","لوحة قيادة المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["settings","الإعدادات"]];
+ $("gsB").hidden=ME.role=="ctrl";show(ME.role=="ctrl"?"progresults":"home");setTimeout(agRing,600);setTimeout(()=>purgeDefault().catch(()=>{}),1500);if(REMOTE&&ME.role=="sec")fetch("/api/bk",{cache:"no-store"}).then(r=>r.json()).then(j=>{BKSRV=j.last||0;if(BKSRV&&CUR=="home"&&document.querySelector(".bkb #bkNow"))document.querySelector("#bkNow").closest(".bkb").remove()}).catch(()=>{})}
 $("logout").onclick=(e,auto)=>{clearSess();if(ME)aud(auto?"تسجيل خروج تلقائي بسبب عدم النشاط":"تسجيل الخروج");ME=null;clearTimeout(idleT);setTimeout(()=>{DK=null;D=[];BANK=[];AG=[];AUD=[];for(const k in MEM)delete MEM[k]},50);$("appV").hidden=true;$("loginV").hidden=false;closeD()};
 const NAVHIDE=new Set(["week"]);
 const NAVORD=["home","list","add","units","agenda","progresults","prog","pdir","base","dir","report","audit","settings"];
@@ -250,12 +250,13 @@ function navR(){bellR();const late=D.filter(isLate).length;const NV=VIEWS.filter
  $("nav").innerHTML=NV.map(([v,t])=>`${NAVGRP[v]&&NV.length>5?`<div class="navgrp${gi++?"":" first"}">${NAVGRP[v]}</div>`:""}<button data-v="${v}" class="${v==CUR?'on':''}"><span class="nl">${ic(v)}<span class="lb">${t}</span>${hp(v)}</span>${v=="list"&&late?`<span class="badge" title="ملفات تجاوزت الأجل">${late}</span>`:""}${v=="agenda"&&agAlert()?`<span class="badge agb" title="${ME&&ME.role=="mgr"?"مواعيد اليوم":agSoon().length?"موعد قريب خلال 24 ساعة":"مواعيد جديدة"}">${agAlert()}</span>`:""}</button>`).join("")+`<button data-out class="mout" aria-label="خروج">${ic("out")}</button>`;$("navL")&&($("navL").hidden=NV.length>5);
  $("nav").querySelectorAll("[data-v]").forEach(b=>{b.onclick=()=>show(b.dataset.v);b.title=b.querySelector(".lb").textContent});
  $("nav").querySelector("[data-out]").onclick=()=>$("logout").click()}
-function show(v,arg){if(!VIEWS.some(x=>x[0]==v))v="home";CUR=v;navR();if(v=="week"){const b=$("nav").querySelector('[data-v="report"]');b&&b.classList.add("on")}window.scrollTo({top:0,behavior:"instant"});const sa=document.querySelector("aside");sa&&sa.classList.remove("open");
+const homeV=()=>VIEWS.some(x=>x[0]=="home")?"home":(VIEWS[0]||["home"])[0];
+function show(v,arg){if(!VIEWS.some(x=>x[0]==v))v=homeV();CUR=v;navR();if(v=="week"){const b=$("nav").querySelector('[data-v="report"]');b&&b.classList.add("on")}window.scrollTo({top:0,behavior:"instant"});const sa=document.querySelector("aside");sa&&sa.classList.remove("open");
  ({home,week:weekV,agenda:agendaV,list:()=>listV(arg),add:()=>formV(),units:unitsV,base:baseV,dir:dirV,report:reportV,prog:progV,progresults:progResultsV,pdir:pdirV,import:importV,audit:auditV,settings:settingsV})[v]();afterRender(v)}
 function head(t,s,btn,k){return `<div class="head"><div><h2>${t}${k?hp(k):""}</h2><div class="sub">${s}</div></div>${btn||""}</div>`}
 const VT=v=>(VIEWS.find(x=>x[0]==v)||[0,""])[1];
 function afterRender(v){const m=$("main");
- if(v!="home"){const c=document.createElement("nav");c.className="crumbs";c.setAttribute("aria-label","مسار التنقل");c.innerHTML=`<a>${ic("home",15)}الرئيسية</a><span class="sep">‹</span><b>${esc(VT(v))}</b>`;m.prepend(c);c.querySelector("a").onclick=()=>show("home")}
+ if(v!=homeV()){const c=document.createElement("nav");c.className="crumbs";c.setAttribute("aria-label","مسار التنقل");c.innerHTML=`<a>${ic("home",15)}${homeV()=="home"?"الرئيسية":esc(VT(homeV()))}</a><span class="sep">‹</span><b>${esc(VT(v))}</b>`;m.prepend(c);c.querySelector("a").onclick=()=>show(homeV())}
  [...m.querySelectorAll(".hero,.stats,.kpis,.panel,.tools,.tbl,.cards,.bitem,.setg>section,.legend")].forEach((el,i)=>{el.classList.add("reveal");el.style.transitionDelay=Math.min(i,8)*45+"ms"});
  if(false){const t=document.createElement("div");t.className="seg rtabs";t.setAttribute("role","tablist");t.innerHTML=`<button type="button" data-rt="week" class="${v=="week"?"on":""}">${ic("calendar",15)}الملخص الأسبوعي</button><button type="button" data-rt="report" class="${v=="report"?"on":""}">${ic("report",15)}تقرير حسب المدة</button>`;const h=m.querySelector(".head");(h||m.firstChild).after(t);t.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>show(b.dataset.rt))}
  revealObs();countUp(m)}
@@ -264,7 +265,7 @@ document.addEventListener("click",e=>{const a=document.querySelector("aside");if
 addEventListener("scroll",()=>{const t=$("topbar");t&&t.classList.toggle("scrolled",scrollY>8)},{passive:true});
 $("sideC").onclick=()=>setP("sidec",!P().sidec);
 $("sideOv").onclick=()=>{document.querySelector("aside").classList.remove("open");$("menuB").setAttribute("aria-expanded","false")};
-$("brandB").onclick=()=>ME&&show("home");
+$("brandB").onclick=()=>ME&&show(homeV());
 setTimeout(()=>{$("boot").classList.add("out");setTimeout(()=>$("boot").remove(),600)},650);
 (function(){const a=document.querySelector("img.arms");if(a)document.querySelectorAll("img.armsI").forEach(i=>i.src=a.src)})();
 
@@ -280,7 +281,7 @@ document.addEventListener("click",e=>{const p=$("npop");if(p&&!p.hidden&&!e.targ
 
 /* ---------- global search ---------- */
 let gsSel=0;
-function gsOpen(){if(!ME)return;$("gs").classList.add("open");$("gsI").value="";gsR();setTimeout(()=>$("gsI").focus(),50)}
+function gsOpen(){if(!ME||ME.role=="ctrl")return;$("gs").classList.add("open");$("gsI").value="";gsR();setTimeout(()=>$("gsI").focus(),50)}
 function gsClose(){$("gs").classList.remove("open")}
 const match=(x,q)=>{const w=nz(q).split(/\s+/).filter(Boolean);const h=nz([x.ref,x.subject,x.source,x.kw].join(" "));return w.every(t=>h.includes(t))};
 function gsR(){const q=$("gsI").value.trim();const L=(q?D.filter(x=>match(x,q)):D.slice().sort((a,b)=>fDate(b).localeCompare(fDate(a)))).slice(0,8);gsSel=0;
