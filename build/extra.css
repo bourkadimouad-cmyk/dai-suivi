@@ -620,3 +620,4 @@ body.dark .prc,body.dark .pcard{background:var(--surface-2)!important}
 .prc-b>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}.prc-b i{display:block;height:6px;background:var(--line);border-radius:6px;overflow:hidden}.prc-b em{display:block;height:100%;border-radius:6px}
 @media(max-width:600px){.pdk b{font-size:20px}.pdk div{padding:8px 4px}}
 @media(max-width:600px){.prl .p-result-filters>#pdQ{grid-column:1/-1}.dash .hk.pdbt{display:block!important}.hk.pdbt .pgr{margin-bottom:8px!important}.hk.pdbt .pgr>div:first-child span{white-space:normal}}
+.hk.pca .pgr{margin-bottom:14px}.hk.pca .pgr>div:first-child b{font-size:22px}@media(max-width:600px){.dash .hk.pca{display:block!important}.hk.pca .pgr{margin-bottom:10px!important}}
