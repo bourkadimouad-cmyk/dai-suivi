@@ -678,18 +678,18 @@ main:has(#prDash),main:has(#pres){max-width:none}
 @media(max-width:700px){.hero.big.hcomp.hmgr{padding:16px!important}}
 /* mgr home: fit one phone screen */
 @media(max-width:700px){
- main:has(.hmgr) .hero.big.hcomp.hmgr{padding:12px 14px!important;margin-bottom:10px}
+ main:has(.hmgr) .hero.big.hcomp.hmgr{padding:12px 14px!important}
  main:has(.hmgr) .hero.hmgr h2{font-size:18px!important;margin:2px 0 8px!important}
  main:has(.hmgr) .hero.hmgr .eyebrow{font-size:11.5px}
  main:has(.hmgr) .hero.hmgr .cta{gap:6px;flex-wrap:nowrap}
  main:has(.hmgr) .hero.hmgr .cta .btn{padding:7px 10px;font-size:12.5px;flex:1;justify-content:center;white-space:nowrap}
- main:has(.hmgr) .stats.st5{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
+ main:has(.hmgr) .stats.st5{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
  main:has(.hmgr) .stats.st5 .stat{grid-column:span 2;padding:10px 6px;min-height:0;text-align:center}
  main:has(.hmgr) .stats.st5 .stat:nth-child(-n+2){grid-column:span 3}
  main:has(.hmgr) .stats.st5 .stat .si{margin:0 auto 4px;width:30px;height:30px}
  main:has(.hmgr) .stats.st5 .stat b{font-size:20px;line-height:1.1}
  main:has(.hmgr) .stats.st5 .stat small{font-size:11px;line-height:1.3;display:block}
- main:has(.hmgr) .phome{padding:12px 14px;margin:0}
+ main:has(.hmgr) .phome,main:has(.hmgr) .agtd{padding:12px 14px}
  main:has(.hmgr) .phome h3{font-size:14px}
  main:has(.hmgr) .phbar{margin:10px 0 8px}
  main:has(.hmgr) .phl{font-size:12px;gap:6px 12px}
@@ -702,3 +702,22 @@ main:has(#prDash),main:has(#pres){max-width:none}
  .prl .dash2 .pach{justify-content:center;gap:18px}
  .prl .dash2 .pbud{font-size:14px}
 }
+/* mgr home: uniform rhythm between blocks */
+main:has(.hmgr){--hg:clamp(12px,2.2vw,20px)}
+main:has(.hmgr)>.hero.hmgr,main:has(.hmgr)>.stats,main:has(.hmgr)>.phome,main:has(.hmgr)>.agtd,main:has(.hmgr)>.bkb{margin:0 0 var(--hg)!important}
+main:has(.hmgr)>:last-child{margin-bottom:0!important}
+/* today's appointments */
+.agtd{cursor:pointer;transition:box-shadow .2s,transform .2s,border-color .2s}
+.agtd:hover,.agtd:focus-visible{box-shadow:0 8px 24px rgba(15,40,80,.10);transform:translateY(-1px);border-color:var(--gold,#c9a54a);outline:none}
+.agtd .phh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.agtd .phh h3{margin:0;display:flex;align-items:center;gap:8px}
+.agtl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.agtl li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;background:var(--bg2,rgba(15,40,80,.04));border-inline-start:3px solid var(--gold,#c9a54a)}
+.agtl li.past{opacity:.55;border-inline-start-color:var(--line,#d5dbe5)}
+.agtl time{font-weight:700;font-variant-numeric:tabular-nums;min-width:46px;text-align:center;color:var(--brand,#0f5132)}
+.agtl span{display:flex;flex-direction:column;min-width:0}
+.agtl b{font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.agtl small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agte{margin:12px 0 0;color:var(--muted);font-size:13.5px;text-align:center;padding:10px;border:1px dashed var(--line,#d5dbe5);border-radius:10px}
+@media(max-width:700px){.agtd h3{font-size:14px}.agtl li{padding:8px 10px;gap:10px}.agtl b{font-size:13px}.agtl time{min-width:40px;font-size:13px}}
+@media(max-width:360px){main:has(.hmgr) .hero.hmgr .cta .btn{font-size:11.5px;padding:6px 7px}main:has(.hmgr) .stats.st5 .stat small{font-size:10px}.phgo{font-size:12px}}
