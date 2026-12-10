@@ -844,3 +844,43 @@ main:has(.hmgr)>:last-child{margin-bottom:0!important}
 }
 @media(max-width:900px){.pfs .pfi{min-width:0!important;width:auto!important;flex:0 0 auto!important;padding-inline:8px!important}.pfs .pfi select{width:auto!important;max-width:150px;padding-inline-end:20px!important}}
 @media(max-width:700px){.prr-t span{white-space:nowrap}.prr-t svg{display:none}}
+/* ctrl: my appointments on dashboard; fill the screen */
+main:has(#prDash)>.agtd{margin:0 0 12px}
+.agtl time small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1}
+@media(max-width:700px){
+ main:has(.hmgr),main:has(#prDash){min-height:calc(100svh - var(--hdr,64px) - 44px);display:flex;flex-direction:column}
+ main:has(.hmgr)>.agtd{flex:1 1 auto}
+ main:has(#prDash)>#prSum{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+ main:has(#prDash)>#prSum[hidden]{display:none}
+ main:has(#prDash)>.agtd{padding:10px 12px!important}
+}
+/* filters in one row, no horizontal scrolling */
+.pclr{flex:0 0 auto;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--muted);cursor:pointer}
+.pclr:hover{color:#D64545;border-color:#D64545}
+@media(max-width:900px){
+ .pfs{overflow:visible!important;gap:4px!important}
+ .pfs .pfi{flex:1 1 0!important;min-width:0!important;padding-inline:4px!important}
+ .pfs .pfi svg{display:none}
+ .pfs .pfi select{width:100%!important;max-width:none!important;font-size:11px!important;padding-inline:4px 14px!important;height:34px!important;text-overflow:ellipsis}
+ .pclr{width:32px;height:34px}
+}
+/* tasks: header icon everywhere */
+#tdHd{display:inline-flex!important;align-items:center;justify-content:center}
+#tdT{display:none!important}
+@media(min-width:901px){.pfr{grid-template-columns:1.3fr repeat(5,1fr) auto!important}}
+@media(max-width:900px){
+ .pfs .pfi{padding:0!important;border:0!important;background:none!important}
+ .pfs .pfi select{-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center;padding:0 3px!important;font-size:11.5px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--surface,#fff) linear-gradient(transparent,transparent)!important;color:var(--ink-2,inherit)}
+ .pfs .pfi select:has(option:checked:not([value=""])){border-color:var(--p-500,#2a6fc0)!important;color:var(--p-500,#2a6fc0);font-weight:600}
+}
+@media(max-width:700px){
+ main:has(#prDash)>.agtd .agtl{margin-top:6px}
+ main:has(#prDash)>.agtd .agtl li{padding:5px 10px}
+ main:has(#prDash)>.agtd .agtl small{display:none}
+ main:has(#prDash)>.agtd .agtl li:nth-child(n+3){display:none}
+ main:has(#prDash)>.agtd .phh h3{font-size:13.5px!important}
+ main:has(#prDash)>.agtd .cntb{font-size:11px;padding:1px 7px}
+ main:has(#prDash):has(>.agtd) .prl .dash2 .pavg{display:none!important}
+ main:has(#prDash):has(>.agtd) .prl .dash2 .pach svg{width:72px!important;height:72px!important}
+}
+@media(max-width:700px){main:has(#prDash):has(>.agtd) .prsc{display:none}main:has(#prDash)>.agtd{margin-bottom:10px!important}main:has(#prDash):has(>.agtd)>.prl:first-of-type .dash2{gap:6px!important}}
