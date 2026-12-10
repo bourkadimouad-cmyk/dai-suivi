@@ -270,7 +270,7 @@ setTimeout(()=>{$("boot").classList.add("out");setTimeout(()=>$("boot").remove()
 (function(){const a=document.querySelector("img.arms");if(a)document.querySelectorAll("img.armsI").forEach(i=>i.src=a.src)})();
 
 /* ---------- notifications ---------- */
-function bellR(){if(!ME||!$("bell"))return;if(ME.role=="ctrl")return pBell();const dd=P().dueDays;const M=ME.role=="mgr",late=M?[]:D.filter(isLate),soon=M?[]:D.filter(x=>isOpen(x)&&x.due&&daysTo(x.due)>=0&&daysTo(x.due)<=dd);
+function bellR(){if(!ME||!$("bell"))return;if(ME.role=="ctrl")return pBell();const dd=P().dueDays;const late=D.filter(isLate),soon=D.filter(x=>isOpen(x)&&x.due&&daysTo(x.due)>=0&&daysTo(x.due)<=dd);
  const as=agSoon().sort(agSort);const n=late.length+soon.length+as.length;if(REMOTE&&!$("syncB")){const s=document.createElement("span");s.id="syncB";s.className="syncb on";s.title="متصل بالخادم";$("bell").before(s)}
  $("bell").innerHTML=ic("bell",19)+(n?`<span class="bdot">${n>99?"99+":n}</span>`:"");
  $("bell").onclick=e=>{e.stopPropagation();const p=$("npop");if(!p.hidden){p.hidden=true;return}
@@ -826,7 +826,7 @@ async function pushSub(){try{if(!("PushManager" in window)||!ntOn())return false
  const ok=(await fetch("/api/push/sub",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:s.toJSON()})})).ok;if(ok)localStorage.setItem("dt_push","1");return ok}catch(e){return false}}
 function ntPanel(){if(ME&&ME.role=="ctrl")return "";const c=NT(),T=(k)=>`<select class="ntt" data-nk="${k}">${Array.from({length:48},(_,i)=>String(Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00")).map(v=>`<option ${c[k]==v?"selected":""}>${v}</option>`).join("")}</select>`,C=(k,t)=>`<label class="ntc"><input type="checkbox" data-nk="${k}" ${c[k]?"checked":""}><span>${t}</span></label>`;
  return `<div class="ntbox"><div class="ntg"><b>${ic("calendar",15)}إشعارات المواعيد ${C("ag","مفعّلة")}</b><div class="ntl ${c.ag?"":"off"}">${C("ag1","يوماً قبل الموعد على الساعة")}${T("ag1t")}<br>${C("ag0","يوم الموعد على الساعة")}${T("ag0t")}<br>${C("agh","قبل الموعد بـ")}<select class="ntt" data-nk="aghm">${[[30,"30 دقيقة"],[60,"ساعة"],[120,"ساعتين"]].map(([v,t])=>`<option value="${v}" ${+c.aghm==v?"selected":""}>${t}</option>`).join("")}</select></div></div>
- ${ME.role=="mgr"?"":`<div class="ntg"><b>${ic("list",15)}إشعارات آجال الملفات ${C("fl","مفعّلة")}</b><div class="ntl ${c.fl?"":"off"}">${C("f3","قبل الأجل بـ 3 أيام")}${C("f1","قبل الأجل بيوم")}${C("f0","يوم انتهاء الأجل")}<br>${C("fl8","تذكير يومي بالملفات المتأخرة")}<br><span class="ntlb">على الساعة</span>${T("ft")}</div></div>`}</div>`}
+ <div class="ntg"><b>${ic("list",15)}إشعارات آجال الملفات ${C("fl","مفعّلة")}</b><div class="ntl ${c.fl?"":"off"}">${C("f3","قبل الأجل بـ 3 أيام")}${C("f1","قبل الأجل بيوم")}${C("f0","يوم انتهاء الأجل")}<br>${C("fl8","تذكير يومي بالملفات المتأخرة")}<br><span class="ntlb">على الساعة</span>${T("ft")}</div></div></div>`}
 const NT=()=>Object.assign({},NTD,P().nt||{});
 function pushPlan(){if(ME&&ME.role=="ctrl")return [];const c=NT(),now=Date.now(),lim=now+35*864e5,out=[],at=(d,hm)=>Date.parse(d+"T"+hm+":00Z"),add=(id,t,title,body,view)=>{if(t>now&&t<lim)out.push({id,at:t,title,body,view})};
  const shift=(d,n)=>new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
@@ -834,7 +834,7 @@ function pushPlan(){if(ME&&ME.role=="ctrl")return [];const c=NT(),now=Date.now()
   if(c.ag1)add("ag1-"+a.id+"-"+a.date,at(shift(a.date,-1),c.ag1t),"موعد غداً","لدى السيد المدير موعد غداً"+tm,"agenda");
   if(c.ag0)add("ag0-"+a.id+"-"+a.date,at(a.date,c.ag0t),"موعد اليوم","لدى السيد المدير موعد اليوم"+tm,"agenda");
   if(c.agh&&a.time){const m=+c.aghm||60;add("agh-"+a.id+"-"+a.date+a.time,at(a.date,a.time)-m*6e4,"موعد قريب","موعد السيد المدير بعد "+(m<60?m+" دقيقة":m==60?"ساعة":m==120?"ساعتين":m/60+" ساعات")+tm,"agenda")}});
- if(c.fl&&ME.role!="mgr"){const byD={};D.filter(x=>isOpen(x)&&x.due).forEach(x=>byD[x.due]=(byD[x.due]||0)+1);
+ if(c.fl){const byD={};D.filter(x=>isOpen(x)&&x.due).forEach(x=>byD[x.due]=(byD[x.due]||0)+1);
   Object.entries(byD).forEach(([d,n])=>{const f=(k,txt)=>add("due"+k+"-"+d+"-"+n,at(shift(d,-k),c.ft),k?"أجل قريب":"أجل اليوم",txt,"list");const nn=n==1?"ملف واحد":n+" ملفات";
    if(c.f3)f(3,"ينتهي بعد 3 أيام أجل "+nn);if(c.f1)f(1,"ينتهي غداً أجل "+nn);if(c.f0)f(0,"ينتهي اليوم أجل "+nn)});
   const late=D.filter(isLate).length;if(c.fl8&&late){const td=nowMA().slice(0,10);for(let k=0;k<7;k++)add("late-"+shift(td,k),at(shift(td,k),c.ft),"ملفات متأخرة",late==1?"ملف واحد تجاوز الأجل":late+" ملفات تجاوزت الأجل","list")}}
