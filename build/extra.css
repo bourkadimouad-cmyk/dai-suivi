@@ -991,3 +991,4 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
  main:has(.hmgr):has(#prDash)>#prSum{padding:7px 12px!important}
  main:has(.hmgr):has(#prDash)>.agtd{padding:7px 12px!important}
 }
+@media(max-width:700px){main:has(.hmgr):has(#prDash) .hero.hmgr .cta [data-hv="progresults"]{display:none!important}}
