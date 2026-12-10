@@ -669,3 +669,10 @@ main:has(#prDash),main:has(#pres){max-width:none}
 .pach-r .pgr2 span{display:inline-flex;align-items:center;gap:7px}.pach-r em{width:10px;height:10px;border-radius:3px;display:inline-block}
 .pavg{margin:10px 0 0!important}
 @media(max-width:600px){.pach{gap:12px}.pach svg{width:96px;height:96px}}
+/* mgr home */
+.hero.big.hcomp.hmgr{padding:18px 26px!important}
+.hero.hmgr h2{margin:4px 0 12px!important;font-size:clamp(20px,2vw,26px)!important}
+.phome[role=button]{cursor:pointer;transition:box-shadow .2s,transform .2s,border-color .2s}
+.phome[role=button]:hover,.phome[role=button]:focus-visible{box-shadow:0 8px 24px rgba(15,40,80,.10);transform:translateY(-1px);border-color:var(--gold,#c9a54a);outline:none}
+.phgo{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--brand,#0f5132);white-space:nowrap}
+@media(max-width:700px){.hero.big.hcomp.hmgr{padding:16px!important}}
