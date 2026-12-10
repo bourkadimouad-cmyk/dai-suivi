@@ -115,8 +115,8 @@ function pAxCombo(id,axes,sel,onPick){const w=$(id);
  I.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();const b=L.querySelector("[data-a]:not([data-a=''])");if(b)b.dispatchEvent(new MouseEvent("mousedown"))}if(e.key=="Escape")I.blur()}}
 let pResultsFilter={axis:"",st:"",bt:"",cr:"",q:"",unit:""},PRLOPEN=false;const pFAct=()=>Object.values(pResultsFilter).some(Boolean);
 function pFiltered(){const F=pResultsFilter,q=nz(F.q).trim();return PRG.filter(d=>(!F.unit||d.dept===F.unit)&&(!F.axis||pAxis(d)===F.axis)&&(!F.st||(d.status||"red")==F.st)&&(!F.bt||pBType(d).includes(F.bt))&&(!F.cr||(+d.budget>0&&pBudMatch(d,F.cr)))&&(!q||nz([d.rt,d.project,d.indicator,(d.detail||{}).program,(d.detail||{}).operations].join(" ")).includes(q))).sort(pSort)}
-function progResultsV(){
- $("main").innerHTML="";
+function progResultsV(keep){
+ if(!keep)$("main").innerHTML="";
  if(!PRG.length){$("main").insertAdjacentHTML("beforeend",pEmpty());return}
  const axes=[...new Set(PRG.map(pAxis))],F=pResultsFilter;if(F.axis&&!axes.includes(F.axis))F.axis="";
  $("main").insertAdjacentHTML("beforeend",`<section class="panel prl"><div id="prDash"></div><div class="hbtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px"><button class="btn o sm" type="button" id="prExcel">${ic("excel",16)}Excel</button><button class="btn sm" type="button" id="prPrint">${ic("print",16)}طباعة</button></div></section><section class="panel prsum phome" id="prSum" role="button" tabindex="0" title="عرض المشاريع مع أدوات التصفية">${(()=>{const c={green:0,yellow:0,red:0};PRG.forEach(d=>{c[d.status||"red"]++});const B=PRG.reduce((a,d)=>a+(+d.budget||0),0),pc=k=>B?Math.round(PRG.reduce((a,d)=>a+(+d[k]||0),0)*100/B):0,L=[["green","بلغت الهدف"],["yellow","قيد الإنجاز"],["red","لم تنجز بعد"]];
