@@ -1020,3 +1020,56 @@ main:has(.hmgr) .bkb b{font-size:13.5px}
  main:has(.hmgr):not(:has(#prDash)) .stats.st5 .stat{padding-top:10px!important;padding-bottom:10px!important}
  main:has(.hmgr):not(:has(#prDash)) .stats.st5 .stat .si{margin-bottom:4px!important}
 }
+/* sec list: phone compact */
+@media(max-width:700px){
+ main:has(#res)>.crumb,main:has(#res)>nav.crumb{margin-bottom:4px!important}
+ main:has(#res)>.head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:8px;margin-bottom:8px!important}
+ main:has(#res)>.head h2{font-size:20px!important;margin:0!important}
+ main:has(#res)>.head .sub{font-size:12px!important;margin:0!important}
+ main:has(#res)>.head>.btn{width:auto!important;flex:none;height:34px!important;padding:0 12px!important;font-size:12.5px!important;margin:0!important}
+ main:has(#res) .tools{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-bottom:8px!important}
+ main:has(#res) .tools #fq{flex:1 1 0;min-width:0;height:38px!important;order:0}
+ main:has(#res) .tools .ftog{flex:none;width:auto!important;height:38px!important;padding:0 12px!important;order:1;margin:0!important}
+ main:has(#res) .tools:not(.fopen) .ftog{font-size:0!important;gap:0!important}
+ main:has(#res) .tools:not(.fopen) .ftog svg{width:17px;height:17px}
+ main:has(#res) .tools>select,main:has(#res) .tools>.seg{order:2;flex-basis:100%}
+ main:has(#res) .cards{gap:8px!important}
+ main:has(#res) .qcard{position:relative;padding:10px 12px!important;border-radius:12px!important}
+ main:has(#res) .qcard p{margin:4px 0!important;font-size:14.5px!important;line-height:1.45;padding-left:64px}
+ main:has(#res) .qcard .top{font-size:12px!important;gap:6px;margin:0!important}
+ main:has(#res) .qcard .top:first-child{padding-left:64px}
+ main:has(#res) .qcard .chip,main:has(#res) .qcard .st{font-size:11.5px!important;padding:2px 8px!important}
+ main:has(#res) .qcard .qabm{position:absolute;top:8px;width:28px!important;height:28px!important;padding:0!important;font-size:0!important;gap:0!important;justify-content:center;border-radius:8px!important;margin:0!important;min-width:0!important}
+ main:has(#res) .qcard .qabm svg{width:14px;height:14px}
+ main:has(#res) .qcard .qabm[data-q]{left:44px}
+ main:has(#res) .qcard .qabm.qdel{left:10px}
+}
+@media(max-width:700px){
+ html body main:has(#res) .tools{display:grid!important;grid-template-columns:1fr 46px!important}
+ html body main:has(#res) .tools>select,html body main:has(#res) .tools>.seg{grid-column:1/-1}
+ html body main:has(#res) .tools .ftog{width:46px!important;padding:0!important;justify-content:center}
+ html body main:has(#res) .tools.fopen .ftog{font-size:0!important}
+ main:has(#res) .qcard>*{margin-top:0!important;margin-bottom:0!important}
+ main:has(#res) .qcard{display:flex!important;flex-direction:column;gap:6px!important}
+}
+/* sec add form: phone compact */
+@media(max-width:700px){
+ main:has(#frm) #frm{padding:12px!important}
+ main:has(#frm) #frm .f{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px 8px!important}
+ main:has(#frm) #frm .f>.full,main:has(#frm) #frm .f>.sec{grid-column:1/-1}
+ main:has(#frm) #frm .fld{font-size:12.5px!important;gap:3px!important;margin:0!important;min-width:0}
+ main:has(#frm) #frm .fld input,main:has(#frm) #frm .fld select{height:40px!important;min-height:0!important;font-size:14px!important;padding-top:0!important;padding-bottom:0!important;min-width:0;width:100%}
+ main:has(#frm) #frm .f>.sec{margin:6px 0 0!important}
+ main:has(#frm) #frm .fh{font-size:10.5px!important}
+ main:has(#frm) #frm .actions{margin-top:10px!important}
+ main:has(#frm)>.head .sub{font-size:12px!important}
+}
+/* week/report: phone compact tiles */
+@media(max-width:700px){
+ main:not(:has(.hero)) .stats{gap:8px!important;grid-template-columns:1fr 1fr!important}
+ main:not(:has(.hero)) .stats .stat{display:grid!important;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px!important;min-height:0!important;text-align:start}
+ main:not(:has(.hero)) .stats .stat .si{grid-row:1/3;width:34px!important;height:34px!important;margin:0!important}
+ main:not(:has(.hero)) .stats .stat .si svg{width:17px;height:17px}
+ main:not(:has(.hero)) .stats .stat b{font-size:22px!important;line-height:1.1;margin:0!important}
+ main:not(:has(.hero)) .stats .stat small,main:not(:has(.hero)) .stats .stat span{font-size:11.5px!important;line-height:1.3;margin:0!important}
+}
