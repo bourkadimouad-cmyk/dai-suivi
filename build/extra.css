@@ -952,3 +952,8 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
  main:has(.hmgr):has(#prDash)>.agtd .agtl li:nth-child(n+2){display:none}
 }
 @media(min-width:901px){main:has(.hmgr):has(#prDash)>.agtd .agtl li:nth-child(2){display:flex!important}}
+/* bold account name in header; bold file stat tiles */
+#brandB .subT{font-weight:700!important}
+.stats.st5 .stat b{font-weight:800!important}
+.stats.st5 .stat small{font-weight:700!important}
+@media(max-width:480px){#brandB .subT{font-size:10px!important;letter-spacing:-.1px}.topbar .tbar{gap:0!important}.topbar .bell,.topbar .tb-search{width:33px!important}}
