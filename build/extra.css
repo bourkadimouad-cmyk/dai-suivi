@@ -721,3 +721,4 @@ main:has(.hmgr)>:last-child{margin-bottom:0!important}
 .agte{margin:12px 0 0;color:var(--muted);font-size:13.5px;text-align:center;padding:10px;border:1px dashed var(--line,#d5dbe5);border-radius:10px}
 @media(max-width:700px){.agtd h3{font-size:14px}.agtl li{padding:8px 10px;gap:10px}.agtl b{font-size:13px}.agtl time{min-width:40px;font-size:13px}}
 @media(max-width:360px){main:has(.hmgr) .hero.hmgr .cta .btn{font-size:11.5px;padding:6px 7px}main:has(.hmgr) .stats.st5 .stat small{font-size:10px}.phgo{font-size:12px}}
+.agtm{display:flex;justify-content:center;margin-top:10px}.agtm .btn{pointer-events:none}
