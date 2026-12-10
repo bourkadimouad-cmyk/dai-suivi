@@ -676,3 +676,21 @@ main:has(#prDash),main:has(#pres){max-width:none}
 .phome[role=button]:hover,.phome[role=button]:focus-visible{box-shadow:0 8px 24px rgba(15,40,80,.10);transform:translateY(-1px);border-color:var(--gold,#c9a54a);outline:none}
 .phgo{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--brand,#0f5132);white-space:nowrap}
 @media(max-width:700px){.hero.big.hcomp.hmgr{padding:16px!important}}
+/* mgr home: fit one phone screen */
+@media(max-width:700px){
+ main:has(.hmgr) .hero.big.hcomp.hmgr{padding:12px 14px!important;margin-bottom:10px}
+ main:has(.hmgr) .hero.hmgr h2{font-size:18px!important;margin:2px 0 8px!important}
+ main:has(.hmgr) .hero.hmgr .eyebrow{font-size:11.5px}
+ main:has(.hmgr) .hero.hmgr .cta{gap:6px;flex-wrap:nowrap}
+ main:has(.hmgr) .hero.hmgr .cta .btn{padding:7px 10px;font-size:12.5px;flex:1;justify-content:center;white-space:nowrap}
+ main:has(.hmgr) .stats.st5{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 10px}
+ main:has(.hmgr) .stats.st5 .stat{grid-column:span 2;padding:10px 6px;min-height:0;text-align:center}
+ main:has(.hmgr) .stats.st5 .stat:nth-child(-n+2){grid-column:span 3}
+ main:has(.hmgr) .stats.st5 .stat .si{margin:0 auto 4px;width:30px;height:30px}
+ main:has(.hmgr) .stats.st5 .stat b{font-size:20px;line-height:1.1}
+ main:has(.hmgr) .stats.st5 .stat small{font-size:11px;line-height:1.3;display:block}
+ main:has(.hmgr) .phome{padding:12px 14px;margin:0}
+ main:has(.hmgr) .phome h3{font-size:14px}
+ main:has(.hmgr) .phbar{margin:10px 0 8px}
+ main:has(.hmgr) .phl{font-size:12px;gap:6px 12px}
+}
