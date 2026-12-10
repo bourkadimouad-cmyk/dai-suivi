@@ -49,7 +49,7 @@ const ACCOUNTS=[{id:"mgr",name:"السيد مدير الشؤون الإسلام�
 const canEdit=()=>ME&&ME.role=="sec";
 
 /* ---------- data ---------- */
-let D=[],BANK=[],AG=[],AUD=[],DIR=[];
+let D=[],BANK=[],AG=[],AUD=[],DIR=[],AGD=[],CAG=[];const isC=()=>ME&&ME.role=="ctrl",agOwn=()=>isC()?"السيد المكلف بمراقبة التدبير":"السيد المدير";
 /* data store: IndexedDB (large, survives growth) with one-time migration from localStorage */
 /* ---------- security: password-derived encryption (AES-GCM, PBKDF2) ---------- */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -79,7 +79,7 @@ const KV={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open("dt
  async set(k,v){if(REMOTE&&k.startsWith("dt_")){RS.queue(k);return}if(!DK||!KV.db)return;KV.put(k,{enc:1,...(await aesEnc(DK,enc.encode(JSON.stringify(v))))})}};
 /* ---------- remote sync (Cloudflare D1) — encrypted, zero-knowledge ---------- */
 const RS={ver:{},base:{},pend:{},busy:{},
- vars:{dt_files:[()=>D,v=>D=v],dt_bank:[()=>BANK,v=>BANK=v],dt_agenda:[()=>AG,v=>AG=v],dt_aud:[()=>AUD,v=>AUD=v],dt_dir:[()=>DIR,v=>DIR=v],dt_prog:[()=>PRG,v=>PRG=v],dt_pdir:[()=>PDIR,v=>PDIR=v],dt_pref:[()=>PREF,v=>PREF=v],dt_cfg:[()=>CFG,v=>{CFG=v;try{ME&&applyPrefs()}catch(e){}}]},
+ vars:{dt_files:[()=>D,v=>D=v],dt_bank:[()=>BANK,v=>BANK=v],dt_agenda:[()=>AGD,v=>{AGD=v;if(!isC())AG=v}],dt_cag:[()=>CAG,v=>{CAG=v;if(isC())AG=v}],dt_aud:[()=>AUD,v=>AUD=v],dt_dir:[()=>DIR,v=>DIR=v],dt_prog:[()=>PRG,v=>PRG=v],dt_pdir:[()=>PDIR,v=>PDIR=v],dt_pref:[()=>PREF,v=>PREF=v],dt_cfg:[()=>CFG,v=>{CFG=v;try{ME&&applyPrefs()}catch(e){}}]},
  async get(k){try{const r=await fetch("/api/kv/"+encodeURIComponent(k),{cache:"no-store"});if(!r.ok)return null;return await r.json()}catch(e){return null}},
  queue(k){clearTimeout(RS.pend[k]);RS.pend[k]=setTimeout(()=>RS.push(k),350)},
  async push(k,tries){if(!DK||!RS.vars[k])return;if(RS.busy[k]){RS.queue(k);return}RS.busy[k]=1;delete RS.pend[k];
@@ -126,7 +126,7 @@ const DBREADY=(async()=>{await KV.open();if(!/^https?:/.test(location.protocol))
  {const cw=document.createElement("div");cw.className="capsw";cw.hidden=true;cw.textContent="تنبيه: زر الأحرف الكبيرة (Caps Lock) مفعّل";$("lerr").before(cw);const ck=e=>{if(e.getModifierState)cw.hidden=!e.getModifierState("CapsLock")};$("lp").addEventListener("keyup",ck);$("lp").addEventListener("keydown",ck)}
  const fg=document.createElement("button");fg.type="button";fg.className="lnk forgot";fg.textContent="نسيت كلمة المرور؟";btn.after(fg);fg.onclick=forgotPw})();
 (function(){const h=document.querySelector(".login .hint");if(!h)return;const n=Object.keys(SEC.get().acc).length;if(n)h.remove();else h.remove()})();
-async function loadData(){AUD=[];for(const [k,setter] of [["dt_files",v=>D=v],["dt_bank",v=>BANK=v],["dt_agenda",v=>AG=v],["dt_aud",v=>AUD=v],["dt_dir",v=>DIR=v],["dt_prog",v=>PRG=v],["dt_pdir",v=>PDIR=v],["dt_pref",v=>PREF=v],["dt_cfg",v=>CFG=v]]){let v=await KV.get(k);
+async function loadData(){AUD=[];for(const [k,setter] of [["dt_files",v=>D=v],["dt_bank",v=>BANK=v],["dt_agenda",v=>{AGD=v;AG=v}],["dt_cag",v=>CAG=v],["dt_aud",v=>AUD=v],["dt_dir",v=>DIR=v],["dt_prog",v=>PRG=v],["dt_pdir",v=>PDIR=v],["dt_pref",v=>PREF=v],["dt_cfg",v=>CFG=v]]){let v=await KV.get(k);
   if(v===undefined||(v&&v.enc)){const ls=LS.get(k,null);v=ls||[];}
   setter(Array.isArray(v)?v:[]);await KV.set(k,Array.isArray(v)?v:[]);try{localStorage.removeItem(k)}catch(e){}}
  D.forEach(x=>{if(x.units)x.units=x.units.map(u=>UREN[u]||u)});
@@ -237,10 +237,10 @@ function forcePw(id,viaRec){const acc=ACCOUNTS.find(a=>a.id==id);const m=documen
  $("fpF").onsubmit=async e=>{e.preventDefault();const p=$("fp1").value;const err=pwWeak(p);if(err){$("fpE").textContent=err;return}if(p!==$("fp2").value){$("fpE").textContent="كلمتا المرور غير متطابقتين";return}
   await SEC.wrap(id,p,false);m.remove();await loadData();const go=()=>{login(id);saveSess(id);aud(viaRec?"استرجاع الدخول برمز الاسترجاع":"تعيين كلمة مرور جديدة");toast("تم تعيين كلمة المرور")};if(!SEC.get().rec||viaRec)showRec(go);else go()}}
 function pwWeak(p){if(p.length<10)return "يجب ألا تقل كلمة المرور عن 10 أحرف";if(!/[0-9]/.test(p)||!/[^0-9]/.test(p))return "يجب أن تتضمن كلمة المرور حروفاً وأرقاماً";if(/^(.)\1+$/.test(p)||p=="1234567890")return "كلمة المرور سهلة التخمين";return ""}
-function login(id,silent){ME=ACCOUNTS.find(a=>a.id==id);if(!ME)return;setTimeout(()=>{try{tdLoad()}catch(e){}},50);applyPrefs();if(!silent)aud("تسجيل الدخول");idleReset();
+function login(id,silent){ME=ACCOUNTS.find(a=>a.id==id);if(!ME)return;AG=isC()?CAG:AGD;setTimeout(()=>{try{tdLoad()}catch(e){}},50);applyPrefs();if(!silent)aud("تسجيل الدخول");idleReset();
  $("loginV").hidden=true;$("appV").hidden=false;$("userName").textContent=ME.name;{let t=$("acctTag");if(!t){t=document.createElement("div");t.id="acctTag";const sd=$("side");sd.insertBefore(t,sd.firstChild)}t.className="acct "+ME.role;t.innerHTML=ic(ME.role=="sec"?"users":"user",15)+"<span>"+({mgr:"حساب السيد مدير الشؤون الإسلامية",sec:"حساب كتابة مديرية الشؤون الإسلامية",ctrl:"حساب السيد المكلف بمراقبة التدبير"})[ME.role]+"</span>"}$("uAv").textContent=({mgr:"م",sec:"ك",ctrl:"ر"})[ME.role];
  VIEWS=ME.role=="sec"?[["home","الرئيسية"],["list","جميع الملفات"],["add","تسجيل ملف وارد"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["week","الملخص الأسبوعي"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["audit","سجل العمليات"],["settings","الإعدادات"]]
-  :ME.role=="ctrl"?[["progresults","لوحة قيادة المديرية"],["prog","إعداد وتحيين برنامج عمل المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["progresults","لوحة قيادة المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["settings","الإعدادات"]];
+  :ME.role=="ctrl"?[["progresults","لوحة قيادة المديرية"],["agenda","مواعيد السيد المكلف بمراقبة التدبير"],["prog","إعداد وتحيين برنامج عمل المديرية"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["progresults","لوحة قيادة المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["settings","الإعدادات"]];
  $("gsB").hidden=false;{const t=ME.role=="ctrl"?"ابحث في مشاريع برنامج العمل":"ابحث بالمرجع أو بكلمات الموضوع",sp=$("gsB").querySelector("span");$("gsI").placeholder=t;if(sp)sp.textContent=t}show(ME.role=="ctrl"?"progresults":"home");setTimeout(agRing,600);setTimeout(()=>purgeDefault().catch(()=>{}),1500);if(REMOTE&&ME.role=="sec")fetch("/api/bk",{cache:"no-store"}).then(r=>r.json()).then(j=>{BKSRV=j.last||0;if(BKSRV&&CUR=="home"&&document.querySelector(".bkb #bkNow"))document.querySelector("#bkNow").closest(".bkb").remove()}).catch(()=>{})}
 $("logout").onclick=(e,auto)=>{clearSess();if(ME)aud(auto?"تسجيل خروج تلقائي بسبب عدم النشاط":"تسجيل الخروج");ME=null;clearTimeout(idleT);setTimeout(()=>{DK=null;D=[];BANK=[];AG=[];AUD=[];for(const k in MEM)delete MEM[k]},50);$("appV").hidden=true;$("loginV").hidden=false;closeD()};
 const NAVHIDE=new Set(["week"]);
@@ -727,7 +727,7 @@ function auditV(){const L=AUD;const un=id=>(ACCOUNTS.find(a=>a.id==id)||{}).name
 
 
 /* ---------- director's agenda ---------- */
-const saveAg=()=>KV.set("dt_agenda",AG);
+const saveAg=()=>{if(isC()){CAG=AG;KV.set("dt_cag",AG)}else{AGD=AG;KV.set("dt_agenda",AG)}};
 const AGW=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const AGM=["يناير","فبراير","مارس","أبريل","ماي","يونيو","يوليوز","غشت","شتنبر","أكتوبر","نونبر","دجنبر"];
 const agDay=d=>{const t=new Date(d+"T12:00:00");return `${AGW[t.getDay()]} ${t.getDate()} ${AGM[t.getMonth()]} ${t.getFullYear()}`};
@@ -756,7 +756,7 @@ let AGF="today";
 function agIn(a,v){if(v=="past")return agPast(a);if(agPast(a))return false;if(v=="today")return a.date==today;if(v=="tmr")return a.date==addD(today,1);if(v=="wk"){const wd=(new Date(today+"T12:00:00").getDay()+6)%7;return a.date>=today&&a.date<=addD(today,6-wd)}
  if(v=="nwk"){const wd=(new Date(today+"T12:00:00").getDay()+6)%7,mon=addD(today,7-wd);return a.date>=mon&&a.date<=addD(mon,6)}return true}
 function agendaV(){
- $("main").innerHTML=head("مواعيد السيد المدير","تُضاف من حساب الكتابة أو من حساب السيد المدير، وتظهر للحسابين معاً",`<button class="btn" type="button" id="agAdd">${ic("add",16)}إضافة موعد</button>`,"agenda")+
+ $("main").innerHTML=head("مواعيد "+agOwn(),isC()?"خاصة بحسابك ولا تظهر لباقي الحسابات":"تُضاف من حساب الكتابة أو من حساب السيد المدير، وتظهر للحسابين معاً",`<button class="btn" type="button" id="agAdd">${ic("add",16)}إضافة موعد</button>`,"agenda")+
  `<div class="tools"><div class="seg" id="agS">${[["today","مواعيد اليوم"],["tmr","مواعيد الغد"],["wk","مواعيد هذا الأسبوع"],["nwk","الأسبوع المقبل"],["up","جميع المواعيد القادمة"],["past","الأرشيف"]].map(([v,t])=>`<button type="button" data-v="${v}" class="${AGF==v?"on":""}">${t}${v!="past"?` <b class="agc">${AG.filter(a=>agIn(a,v)).length}</b>`:""}</button>`).join("")}</div><input id="agQ" type="search" placeholder="ابحث في المواعيد ومخرجاتها" aria-label="بحث في المواعيد"></div><div id="agR"></div>`;
  const r=()=>{const wk=addD(today,7);const q=nz(($("agQ")||{}).value||"").trim();const L=AG.filter(a=>agIn(a,AGF)).filter(a=>!q||q.split(/\s+/).every(w=>nz([a.subject,a.place,a.note,...(a.out||[]).map(o=>o.t)].join(" ")).includes(w))).sort(agSort);if(AGF=="past")L.reverse();
   const g={};L.forEach(a=>(g[a.date]=g[a.date]||[]).push(a));
@@ -824,17 +824,17 @@ const u8k=b=>{const p=(b+"====".slice(b.length%4||4)).replace(/-/g,"+").replace(
 async function pushSub(){try{if(!("PushManager" in window)||!ntOn())return false;const reg=SWR||await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
  if(!s){const k=await fetch("/api/push/key").then(r=>r.json());if(!k.pub)return false;s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(k.pub)})}
  const ok=(await fetch("/api/push/sub",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:s.toJSON()})})).ok;if(ok)localStorage.setItem("dt_push","1");return ok}catch(e){return false}}
-function ntPanel(){if(ME&&ME.role=="ctrl")return "";const c=NT(),T=(k)=>`<select class="ntt" data-nk="${k}">${Array.from({length:48},(_,i)=>String(Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00")).map(v=>`<option ${c[k]==v?"selected":""}>${v}</option>`).join("")}</select>`,C=(k,t)=>`<label class="ntc"><input type="checkbox" data-nk="${k}" ${c[k]?"checked":""}><span>${t}</span></label>`;
+function ntPanel(){const c=NT(),T=(k)=>`<select class="ntt" data-nk="${k}">${Array.from({length:48},(_,i)=>String(Math.floor(i/2)).padStart(2,"0")+":"+(i%2?"30":"00")).map(v=>`<option ${c[k]==v?"selected":""}>${v}</option>`).join("")}</select>`,C=(k,t)=>`<label class="ntc"><input type="checkbox" data-nk="${k}" ${c[k]?"checked":""}><span>${t}</span></label>`;
  return `<div class="ntbox"><div class="ntg"><b>${ic("calendar",15)}إشعارات المواعيد ${C("ag","مفعّلة")}</b><div class="ntl ${c.ag?"":"off"}">${C("ag1","يوماً قبل الموعد على الساعة")}${T("ag1t")}<br>${C("ag0","يوم الموعد على الساعة")}${T("ag0t")}<br>${C("agh","قبل الموعد بـ")}<select class="ntt" data-nk="aghm">${[[30,"30 دقيقة"],[60,"ساعة"],[120,"ساعتين"]].map(([v,t])=>`<option value="${v}" ${+c.aghm==v?"selected":""}>${t}</option>`).join("")}</select></div></div>
- <div class="ntg"><b>${ic("list",15)}إشعارات آجال الملفات ${C("fl","مفعّلة")}</b><div class="ntl ${c.fl?"":"off"}">${C("f3","قبل الأجل بـ 3 أيام")}${C("f1","قبل الأجل بيوم")}${C("f0","يوم انتهاء الأجل")}<br>${C("fl8","تذكير يومي بالملفات المتأخرة")}<br><span class="ntlb">على الساعة</span>${T("ft")}</div></div></div>`}
+ ${isC()?"":`<div class="ntg"><b>${ic("list",15)}إشعارات آجال الملفات ${C("fl","مفعّلة")}</b><div class="ntl ${c.fl?"":"off"}">${C("f3","قبل الأجل بـ 3 أيام")}${C("f1","قبل الأجل بيوم")}${C("f0","يوم انتهاء الأجل")}<br>${C("fl8","تذكير يومي بالملفات المتأخرة")}<br><span class="ntlb">على الساعة</span>${T("ft")}</div></div>`}</div>`}
 const NT=()=>Object.assign({},NTD,P().nt||{});
-function pushPlan(){if(ME&&ME.role=="ctrl")return [];const c=NT(),now=Date.now(),lim=now+35*864e5,out=[],at=(d,hm)=>Date.parse(d+"T"+hm+":00Z"),add=(id,t,title,body,view)=>{if(t>now&&t<lim)out.push({id,at:t,title,body,view})};
+function pushPlan(){const c=NT(),now=Date.now(),lim=now+35*864e5,out=[],at=(d,hm)=>Date.parse(d+"T"+hm+":00Z"),add=(id,t,title,body,view)=>{if(t>now&&t<lim)out.push({id,at:t,title,body,view})};
  const shift=(d,n)=>new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toISOString().slice(0,10);
  if(c.ag)AG.forEach(a=>{if(!a.date)return;const tm=a.time?" على الساعة "+a.time:"";
-  if(c.ag1)add("ag1-"+a.id+"-"+a.date,at(shift(a.date,-1),c.ag1t),"موعد غداً","لدى السيد المدير موعد غداً"+tm,"agenda");
-  if(c.ag0)add("ag0-"+a.id+"-"+a.date,at(a.date,c.ag0t),"موعد اليوم","لدى السيد المدير موعد اليوم"+tm,"agenda");
+  if(c.ag1)add("ag1-"+a.id+"-"+a.date,at(shift(a.date,-1),c.ag1t),"موعد غداً","لديكم موعد غداً"+tm,"agenda");
+  if(c.ag0)add("ag0-"+a.id+"-"+a.date,at(a.date,c.ag0t),"موعد اليوم","لديكم موعد اليوم"+tm,"agenda");
   if(c.agh&&a.time){const m=+c.aghm||60;add("agh-"+a.id+"-"+a.date+a.time,at(a.date,a.time)-m*6e4,"موعد قريب","موعد السيد المدير بعد "+(m<60?m+" دقيقة":m==60?"ساعة":m==120?"ساعتين":m/60+" ساعات")+tm,"agenda")}});
- if(c.fl){const byD={};D.filter(x=>isOpen(x)&&x.due).forEach(x=>byD[x.due]=(byD[x.due]||0)+1);
+ if(c.fl&&!isC()){const byD={};D.filter(x=>isOpen(x)&&x.due).forEach(x=>byD[x.due]=(byD[x.due]||0)+1);
   Object.entries(byD).forEach(([d,n])=>{const f=(k,txt)=>add("due"+k+"-"+d+"-"+n,at(shift(d,-k),c.ft),k?"أجل قريب":"أجل اليوم",txt,"list");const nn=n==1?"ملف واحد":n+" ملفات";
    if(c.f3)f(3,"ينتهي بعد 3 أيام أجل "+nn);if(c.f1)f(1,"ينتهي غداً أجل "+nn);if(c.f0)f(0,"ينتهي اليوم أجل "+nn)});
   const late=D.filter(isLate).length;if(c.fl8&&late){const td=nowMA().slice(0,10);for(let k=0;k<7;k++)add("late-"+shift(td,k),at(shift(td,k),c.ft),"ملفات متأخرة",late==1?"ملف واحد تجاوز الأجل":late+" ملفات تجاوزت الأجل","list")}}
@@ -851,7 +851,7 @@ function ntCheck(){if(ME&&ntOn()&&localStorage.getItem("dt_push")!="1"&&Date.now
  const late=D.filter(isLate).length;if(late)ntSend("late"+today,"ملفات تجاوزت الأجل",late+" ملف تجاوز الأجل","list")}
 async function ntAsk(){if(!("Notification" in window))return toast("هذا المتصفح لا يدعم الإشعارات. على آيفون: ثبّت المنصة في الشاشة الرئيسية أولاً");
  const p=await Notification.requestPermission();if(p=="granted"){setP("ntf",true);await pushSub();await ntSend("test"+Date.now(),"منصة تتبع الملفات","تم تفعيل الإشعارات بنجاح","home");toast("تم تفعيل الإشعارات")}else toast("لم يُسمح بالإشعارات من إعدادات المتصفح")}
-function agRing(){if(ME&&ME.role=="ctrl")return;ntCheck();if(!ME||P().sound===false)return;const se=agSeen(),s=agNear().filter(a=>!CHIMED.has(ME.id+a.id));if(s.length){s.forEach(a=>CHIMED.add(ME.id+a.id));softChime()}}
+function agRing(){ntCheck();if(!ME||P().sound===false)return;const se=agSeen(),s=agNear().filter(a=>!CHIMED.has(ME.id+a.id));if(s.length){s.forEach(a=>CHIMED.add(ME.id+a.id));softChime()}}
 document.addEventListener("pointerdown",()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
 /* ---------- weekly backup ---------- */
 function bkPw(title,note){return new Promise(res=>{const m=document.createElement("div");m.className="cfm";m.innerHTML=`<form class="cfb" role="dialog" aria-modal="true"><h3>${title}</h3><p>${note}</p><label class="fld">كلمة المرور<input type="password" id="bkP" dir="ltr" autocomplete="current-password" required></label><div class="cfa"><button class="btn" type="submit">متابعة</button><button type="button" class="btn o" id="bkX">إلغاء</button></div></form>`;document.body.appendChild(m);const f=m.querySelector("form");m.querySelector("#bkX").onclick=()=>{m.remove();res(null)};f.onsubmit=e=>{e.preventDefault();const v=m.querySelector("#bkP").value;m.remove();res(v)};setTimeout(()=>m.querySelector("#bkP").focus(),30)})}
@@ -923,7 +923,7 @@ function settingsV(){const p=P();
  <section class="panel"><h3>${ic("sun",16)}المظهر${hp("look")}</h3>
   <div class="row"><span>الوضع</span>${seg("theme",[["light","عادي","sun"],["dark","ليلي","moon"],["auto","حسب الجهاز","settings"],["time","حسب الوقت","clock"]])}</div>
   <div class="row"><span>لوحة الألوان</span><div class="pals" role="radiogroup">${PALS.map(([k,t,c1,c2])=>`<button type="button" role="radio" aria-checked="${P().pal==k}" class="pal${P().pal==k?" on":""}" data-pal="${k}" title="${t}"><i style="background:linear-gradient(135deg,${c1},${c2})"></i><span>${t}</span></button>`).join("")}</div></div><div class="row"><span>حجم الخط</span>${seg("font",[["s","صغير"],["m","متوسط"],["l","كبير"]])}</div>
-  ${ME.role=="ctrl"?"":`<div class="row"><span>صوت تذكير المواعيد</span><div class="seg" role="radiogroup"><button type="button" class="${P().sound!==false?"on":""}" data-snd="1">مفعّل</button><button type="button" class="${P().sound===false?"on":""}" data-snd="0">معطّل</button><button type="button" data-sndt="1">${ic("bell",15)}تجربة</button></div></div>`}<div class="row"><span>إشعارات الهاتف والحاسوب</span><div class="seg">${"Notification" in window&&Notification.permission=="granted"?`<button type="button" class="${P().ntf!==false?"on":""}" data-ntf="1">مفعّلة</button><button type="button" class="${P().ntf===false?"on":""}" data-ntf="0">معطّلة</button><button type="button" data-ntft="1">${ic("bell",15)}تجربة</button>`:`<button type="button" data-ntfa="1">${ic("bell",15)}تفعيل الإشعارات</button>`}</div></div>${ntPanel()}<div class="row"><span>بدء رنين تذكير الاجتماع قبل موعده بـ</span><div class="seg" role="radiogroup">${[[1,"ساعة"],[2,"ساعتين"],[3,"3 ساعات"],[4,"4 ساعات"],[6,"6 ساعات"]].map(([v,t])=>`<button type="button" role="radio" aria-checked="${+P().ringH==v}" class="${+P().ringH==v?"on":""}" data-k="ringH" data-v="${v}">${t}</button>`).join("")}</div></div><div class="row"><span>التنبيه قبل الأجل بـ</span>${seg("dueDays",[[3,"3 أيام"],[5,"5 أيام"],[7,"أسبوع"]])}</div></section>
+  ${false?"":`<div class="row"><span>صوت تذكير المواعيد</span><div class="seg" role="radiogroup"><button type="button" class="${P().sound!==false?"on":""}" data-snd="1">مفعّل</button><button type="button" class="${P().sound===false?"on":""}" data-snd="0">معطّل</button><button type="button" data-sndt="1">${ic("bell",15)}تجربة</button></div></div>`}<div class="row"><span>إشعارات الهاتف والحاسوب</span><div class="seg">${"Notification" in window&&Notification.permission=="granted"?`<button type="button" class="${P().ntf!==false?"on":""}" data-ntf="1">مفعّلة</button><button type="button" class="${P().ntf===false?"on":""}" data-ntf="0">معطّلة</button><button type="button" data-ntft="1">${ic("bell",15)}تجربة</button>`:`<button type="button" data-ntfa="1">${ic("bell",15)}تفعيل الإشعارات</button>`}</div></div>${ntPanel()}<div class="row"><span>بدء رنين تذكير الاجتماع قبل موعده بـ</span><div class="seg" role="radiogroup">${[[1,"ساعة"],[2,"ساعتين"],[3,"3 ساعات"],[4,"4 ساعات"],[6,"6 ساعات"]].map(([v,t])=>`<button type="button" role="radio" aria-checked="${+P().ringH==v}" class="${+P().ringH==v?"on":""}" data-k="ringH" data-v="${v}">${t}</button>`).join("")}</div></div><div class="row"><span>التنبيه قبل الأجل بـ</span>${seg("dueDays",[[3,"3 أيام"],[5,"5 أيام"],[7,"أسبوع"]])}</div></section>
  <section class="panel"><h3>${ic("lock",16)}الحساب${hp("account")}</h3>
   <div class="row"><span>الحساب</span><b>${esc(ME.name)}</b></div>
   <div class="row"><span>الخروج التلقائي عند عدم النشاط</span>${seg("idle",[[30,"30 دقيقة"],[60,"ساعة"],[120,"ساعتان"],[180,"3 ساعات"],[0,"معطّل"]])}</div>

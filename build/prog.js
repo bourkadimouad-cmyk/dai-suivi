@@ -347,13 +347,13 @@ function pAlerts(){const t0=Date.parse(today+"T00:00:00Z"),soon=[],late=[];
  PRG.forEach(d=>{const dt=pStart(d.startDate);if(!dt)return;const n=Math.round((dt-t0)/864e5);
   if(n>=0&&n<=P_WIN&&d.status!="green")soon.push({d,n});else if(n<0&&d.status=="red")late.push({d,n:-n})});
  soon.sort((a,b)=>a.n-b.n);late.sort((a,b)=>a.n-b.n);return {soon,late}}
-function pBell(){const A=pAlerts(),n=A.soon.length+A.late.length;
+function pBell(){const A=pAlerts(),as=agSoon().sort(agSort),n=A.soon.length+A.late.length+as.length;
  $("bell").innerHTML=ic("bell",19)+(n?`<span class="bdot">${n>99?"99+":n}</span>`:"");
  $("bell").onclick=e=>{e.stopPropagation();const p=$("npop");if(!p.hidden){p.hidden=true;return}
   const it=(x,t,c)=>`<button type="button" class="nit" data-po="${esc(x.d.id)}"><span class="ndot ${c}"></span><span><b>${esc(x.d.rt)}. ${esc(x.d.project)}</b><small>${t}${x.d.dept?" · "+esc(x.d.dept):""}</small></span></button>`;
-  p.innerHTML=`<div class="nhd"><b>تنبيهات تنزيل برنامج العمل</b></div>${n?(A.soon.length?`<div class="navlbl" style="padding:6px 12px">مشاريع اقترب موعد الشروع في تنفيذها (${P_WIN} يوماً)</div>`:"")+A.soon.map(x=>it(x,"الشروع "+(x.n==0?"اليوم":"بعد "+dN(x.n))+" ("+esc(x.d.startDate)+")","o")).join("")
+  p.innerHTML=`<div class="nhd"><b>التنبيهات</b></div>${n?as.map(a=>`<button type="button" class="nit" data-agn="1"><span class="ndot b"></span><span><b>${esc(a.subject)}</b><small>موعد ${a.date==today?"اليوم":"غداً"} على الساعة ${esc(a.time||"")}${a.place?" · "+esc(a.place):""}</small></span></button>`).join("")+(A.soon.length?`<div class="navlbl" style="padding:6px 12px">مشاريع اقترب موعد الشروع في تنفيذها (${P_WIN} يوماً)</div>`:"")+A.soon.map(x=>it(x,"الشروع "+(x.n==0?"اليوم":"بعد "+dN(x.n))+" ("+esc(x.d.startDate)+")","o")).join("")
    +(A.late.length?`<div class="navlbl" style="padding:6px 12px">حلّ موعد الشروع دون إنجاز</div>`:"")+A.late.map(x=>it(x,"منذ "+dN(x.n)+" ("+esc(x.d.startDate)+")","r")).join(""):'<div class="gs-empty">لا توجد تنبيهات</div>'}`;
-  p.hidden=false;p.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{p.hidden=true;pOpen(b.dataset.po)})}}
+  p.hidden=false;p.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{p.hidden=true;pOpen(b.dataset.po)});p.querySelectorAll("[data-agn]").forEach(b=>b.onclick=()=>{p.hidden=true;show("agenda")})}}
 
 /* ---------- المقاييس والمبيانات ---------- */
 function pRing(segs,sz,center,sub){const r=sz/2-12,c=2*Math.PI*r,tot=segs.reduce((s,x)=>s+x[0],0)||1;let off=0;const C=rpColors(),S=segs.filter(x=>x[0]>0);

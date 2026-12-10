@@ -694,3 +694,11 @@ main:has(#prDash),main:has(#pres){max-width:none}
  main:has(.hmgr) .phbar{margin:10px 0 8px}
  main:has(.hmgr) .phl{font-size:12px;gap:6px 12px}
 }
+/* dashboard: two cards fill the phone screen */
+@media(max-width:700px){
+ .prl .dash2{display:flex;flex-direction:column;gap:12px}
+ .prl .dash2 .dcard2{min-height:calc(50svh - 78px);display:flex;flex-direction:column;justify-content:space-around;margin:0;padding:16px}
+ .prl .dash2 .dcard2 h3{font-size:16px}
+ .prl .dash2 .pach{justify-content:center;gap:18px}
+ .prl .dash2 .pbud{font-size:14px}
+}

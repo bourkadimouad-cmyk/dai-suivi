@@ -37,7 +37,7 @@ Push to `main` → GitHub Actions (`.github/workflows/deploy.yml`) runs `build/b
 Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@3 pages dev dist --d1 DB=local-db`.
 
 ## Data notes
-- Sync keys: dt_files, dt_bank, dt_agenda, dt_aud, dt_dir, dt_prog, dt_pdir, dt_pref.
+- Sync keys: dt_files, dt_bank, dt_agenda, dt_cag (ctrl private agenda), dt_aud, dt_dir, dt_prog, dt_pdir, dt_pref.
 - Programme project: `{rt, project, indicator, expMid, achMid, expEnd, budget, committed, disbursed, status, budgetStatus, dept, note, detail{midNum/midDen = EXPECTED mid-year, achMidNum = achieved mid-year, endNum/endDen, achEndNum,...}, q3{num,den,pct,lab}}`.
 - Status = green if best achieved (q3 or mid) ≥ expMid; yellow if >0; else red.
 - Latest data update: «إلى غاية متم شتنبر 2026» (147 projects), applied with `progUpdate(obj, label)` from the logged-in ctrl session.
