@@ -883,4 +883,27 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
  main:has(#prDash):has(>.agtd) .prl .dash2 .pavg{display:none!important}
  main:has(#prDash):has(>.agtd) .prl .dash2 .pach svg{width:72px!important;height:72px!important}
 }
-@media(max-width:700px){main:has(#prDash):has(>.agtd) .prsc{display:none}main:has(#prDash)>.agtd{margin-bottom:10px!important}main:has(#prDash):has(>.agtd)>.prl:first-of-type .dash2{gap:6px!important}}
+@media(max-width:700px) and (max-height:760px){main:has(#prDash):has(>.agtd) .prsc{display:none}}@media(max-width:700px){main:has(#prDash)>.agtd{margin-bottom:10px!important}main:has(#prDash):has(>.agtd)>.prl:first-of-type .dash2{gap:6px!important}}
+@media(max-width:700px){
+ main:has(#prDash)>#prSum{justify-content:flex-start!important}
+ main:has(#prDash)>#prSum .prsc{flex:1 1 auto;align-items:stretch}
+ main:has(#prDash)>#prSum .prsc span{justify-content:center;gap:4px}
+ main:has(#prDash)>#prSum .prsc b{font-size:18px!important;font-weight:600}
+}
+@media(max-width:700px){
+ main:has(#prDash)>#prSum{flex:0 0 auto!important}
+ main:has(#prDash)>#prSum .prsc{flex:0 0 auto}
+ main:has(#prDash)>#prSum .prsc span{flex-direction:row;justify-content:center;gap:6px;padding:8px 4px!important}
+ main:has(#prDash)>#prSum .prsc i{margin:0}
+ main:has(#prDash)>#prSum .prsc b{font-size:15px!important}
+ main:has(#prDash):not(:has(#prList:not([hidden]))){justify-content:space-between}
+ main:has(#prDash)>.agtd,main:has(#prDash)>.prl:first-of-type{margin-bottom:0!important}
+ main:has(#prDash)>#prSum{margin-top:0!important}
+}
+@media(max-width:700px){
+ main:has(#prDash):not(:has(#prList:not([hidden]))){justify-content:flex-start;gap:12px}
+ main:has(#prDash):not(:has(#prList:not([hidden])))>.prl:has(#prDash){flex:1 1 auto;display:flex;flex-direction:column}
+ main:has(#prDash):not(:has(#prList:not([hidden]))) #prDash{flex:1 1 auto;display:flex;flex-direction:column}
+ main:has(#prDash):not(:has(#prList:not([hidden]))) .dash2{flex:1 1 auto}
+ main:has(#prDash):not(:has(#prList:not([hidden]))) .dash2 .dcard2{flex:1 1 auto;display:flex!important;flex-direction:column;justify-content:space-evenly!important}
+}
