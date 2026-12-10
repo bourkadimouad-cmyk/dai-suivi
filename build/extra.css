@@ -715,10 +715,9 @@ main:has(#prDash),main:has(#pres){max-width:none}
  main:has(#prDash)>.prl:first-child .hbtns{margin-top:10px!important}
  .prsum{padding:12px 14px}.prsum h3{font-size:14px}.prsc b{font-size:16px}.prsc span{font-size:11px;padding:6px 2px}
 }
-}
 /* mgr home: uniform rhythm between blocks */
-main:has(.hmgr){--hg:clamp(12px,2.2vw,20px)}
-main:has(.hmgr)>.hero.hmgr,main:has(.hmgr)>.stats,main:has(.hmgr)>.phome,main:has(.hmgr)>.agtd,main:has(.hmgr)>.bkb{margin:0 0 var(--hg)!important}
+main:has(.hmgr){--hg:clamp(14px,3.5vw,20px);display:flex;flex-direction:column;gap:var(--hg)}
+main:has(.hmgr)>*{margin:0!important}
 main:has(.hmgr)>:last-child{margin-bottom:0!important}
 /* today's appointments */
 .agtd{cursor:pointer;transition:box-shadow .2s,transform .2s,border-color .2s}
@@ -743,3 +742,77 @@ main:has(.hmgr)>:last-child{margin-bottom:0!important}
 #tdHd{display:none;position:relative}
 @media(max-width:900px){#tdHd{display:inline-flex;align-items:center;justify-content:center}#tdT{display:none!important}}
 #tdHn:not(.late){background:var(--pri,#0b5d50)}
+/* phone: one-screen compaction (home + dashboard) */
+@media(max-width:700px){
+ main:has(.hmgr){--hg:12px;padding-top:12px!important;padding-bottom:12px!important}
+ main:has(.hmgr) .hero.big.hcomp.hmgr{padding:12px 14px!important;border-radius:16px}
+ main:has(.hmgr) .hero.hmgr .eyebrow{font-size:11px;margin:0}
+ main:has(.hmgr) .hero.hmgr h2{font-size:17px!important;margin:2px 0 8px!important}
+ main:has(.hmgr) .hero.hmgr .cta .btn{padding:6px 8px!important;font-size:12px!important;min-height:0}
+ main:has(.hmgr) .stats.st5{gap:8px!important}
+ main:has(.hmgr) .stats.st5 .stat{padding:8px 4px!important;border-radius:12px}
+ main:has(.hmgr) .stats.st5 .stat .si{width:24px!important;height:24px!important;margin:0 auto 2px!important}
+ main:has(.hmgr) .stats.st5 .stat .si svg{width:15px;height:15px}
+ main:has(.hmgr) .stats.st5 .stat b{font-size:17px!important}
+ main:has(.hmgr) .stats.st5 .stat small{font-size:10.5px!important}
+ main:has(.hmgr) .phome,main:has(.hmgr) .agtd{padding:10px 12px!important;border-radius:14px}
+ main:has(.hmgr) .phbar{margin:8px 0 6px!important;height:8px}
+ main:has(.hmgr) .phl{font-size:11.5px!important;gap:4px 10px!important}
+ main:has(.hmgr) .agtl{margin-top:8px;gap:6px}main:has(.hmgr) .agtl li{padding:6px 10px}
+ main:has(.hmgr) .agte{margin-top:8px;padding:8px}
+ main:has(#prDash){padding-top:8px!important}
+ main:has(#prDash) .crumbs{margin-bottom:8px!important}
+ main:has(#prDash)>.prl:first-child{padding:8px!important}
+ .prl .dash2 .dcard2{padding:10px 12px!important}
+ .prl .dash2 .dcard2 h3{font-size:14px!important;margin:0 0 6px!important}
+ .prl .dash2 .pach svg{width:84px!important;height:84px!important}
+ .prl .dash2 .pgr2{margin:2px 0!important}.prl .dash2 .pgr2 b{font-size:15px!important}.prl .dash2 .pgr2 span{font-size:12px}
+ .prl .dash2 .pbar{height:5px!important;margin-top:2px}
+ .prl .dash2 .pbud{padding:6px 10px!important;margin:6px 0 4px!important;font-size:12px!important}.prl .dash2 .pbud b{font-size:14px!important}
+ .prl .dash2 .pca .pgr2 b{font-size:15px!important}
+ main:has(#prDash)>.prl:first-child .hbtns{margin-top:8px!important}
+ main:has(#prDash)>.prl:first-child .hbtns .btn{padding:6px 12px!important;font-size:12.5px}
+ .prsum{margin-top:10px!important;padding:10px 12px!important}.prsc{margin-top:8px}
+}
+@media(max-width:700px){
+ main:has(.hmgr) .stats.st5 .stat{min-height:0!important;height:auto!important}
+ main:has(.hmgr) .stats.st5 .stat .si{display:none!important}
+ main:has(.hmgr) .hero.hmgr .cta{margin-top:0!important}
+ main:has(.hmgr) .phl .phm{margin-top:0}
+ main:has(.hmgr) .agtd .phh h3,main:has(.hmgr) .phome .phh h3{font-size:13.5px!important}
+ main:has(#prDash) .crumbs{display:none!important}
+ .prl .dash2{gap:8px!important}
+ .prl .dash2 .pgr2>div:first-child{line-height:1.25}
+ .prl .dash2 .pach{gap:10px!important}
+ .prl .dash2 .pca .pbud small{display:none}
+ .prsum .phh h3{font-size:13.5px!important}.prsc span{padding:5px 2px!important}.prsc b{font-size:15px!important}
+}
+@media(max-width:400px){
+ main:has(.hmgr) .hero.hmgr h2{font-size:15px!important}
+ main:has(.hmgr) .hero.hmgr .cta .btn{font-size:11px!important;padding:5px 6px!important;gap:4px}
+ main:has(.hmgr) .hero.hmgr .cta .btn svg{width:14px;height:14px}
+ main:has(.hmgr) .hero.hmgr .hbadge{min-width:16px;height:16px;font-size:10px;padding:0 4px}
+ .phome .phh h3,.agtd .phh h3,.prsum .phh h3{white-space:nowrap;font-size:12.5px!important}
+ .phome .cntb,.agtd .cntb,.prsum .cntb{white-space:nowrap;font-size:11px;padding:1px 7px}
+ .phgo{font-size:11.5px!important}
+ main:has(.hmgr) .stats.st5 .stat small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:700px) and (max-width:700px){
+ main:has(.hmgr) .hero.hmgr .eyebrow{display:none}
+ main:has(.hmgr) .phl .phm{display:none}
+ main:has(.hmgr){--hg:9px}
+ main:has(.hmgr) .agtl li{padding:4px 8px}
+ .prl .dash2 .pavg{display:none!important}
+ .prl .dash2 .pach svg{width:70px!important;height:70px!important}
+}
+/* phone header: keep all icons on screen */
+@media(max-width:480px){
+ .topbar{gap:4px!important;padding-inline:8px!important}
+ .topbar .brand{gap:6px!important;min-width:0;overflow:hidden}
+ .topbar .brand .mark img,.topbar .brand .mark{width:34px!important;height:34px!important}
+ .topbar .brand b,.topbar .brand strong{font-size:14px!important;white-space:nowrap}
+ .topbar .brand small,.topbar .brand span span{font-size:10.5px!important;white-space:nowrap}
+ .topbar .tbar{gap:2px!important;flex-shrink:0}
+ .topbar .bell,.topbar .tb-search{width:36px!important;height:36px!important;flex-shrink:0}
+}
+@media(max-width:360px){.topbar .brand span:not(.mark){display:none}}
