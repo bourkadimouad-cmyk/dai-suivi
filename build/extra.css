@@ -957,3 +957,37 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
 .stats.st5 .stat b{font-weight:800!important}
 .stats.st5 .stat small{font-weight:700!important}
 @media(max-width:480px){#brandB .subT{font-size:10px!important;letter-spacing:-.1px}.topbar .tbar{gap:0!important}.topbar .bell,.topbar .tb-search{width:33px!important}}
+@media(max-width:700px){
+ main:has(.hmgr):has(#prDash) .hero.hmgr .cta{display:flex!important;gap:6px;margin-top:8px!important}
+ main:has(.hmgr):has(#prDash) .hero.hmgr .cta .btn{padding:5px 8px!important;font-size:12px!important;min-height:0}
+ main:has(.hmgr):has(#prDash) .hero.hmgr h2{font-size:15.5px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .dcard2.dn{padding:12px 14px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .dn .pach svg{width:92px!important;height:92px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .dn .pgr2{margin:3px 0!important}
+ main:has(.hmgr):has(#prDash) .dash2 .dn .pgr2 b{font-size:16px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .dn h3{font-size:14.5px!important;margin-bottom:8px!important}
+}
+@media(max-width:700px){
+ main:has(.hmgr):has(#prDash) .hero.hmgr .cta .btn{height:30px!important;padding:0 8px!important}
+ main:has(.hmgr):has(#prDash) .hero.big.hcomp.hmgr{padding:10px 12px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .pca h3{margin-bottom:2px!important}
+ main:has(.hmgr):has(#prDash) .dash2 .pca .pbud{padding:3px 10px!important;margin:2px 0!important}
+ main:has(.hmgr):has(#prDash) .dash2 .pca .pgr2{margin:0!important}
+ main:has(.hmgr):has(#prDash) .prl .hbtns .btn{height:30px;padding:0 10px!important}
+ main:has(.hmgr):has(#prDash)>#prSum .phh h3{font-size:13px!important}
+ main:has(.hmgr):has(#prDash){gap:8px!important}
+}
+@media(max-width:700px){
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash){position:relative}
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash)>.hbtns{position:absolute;top:18px;left:20px;margin:0!important;z-index:2}
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash)>.hbtns .btn{height:26px!important;padding:0 8px!important;font-size:11.5px!important;border-radius:8px}
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash)>.hbtns .btn svg{width:13px;height:13px}
+}
+@media(max-width:700px){
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash){padding:6px!important}
+ main:has(.hmgr):has(#prDash)>.prl:has(#prDash)>.hbtns{top:14px;left:16px}
+ main:has(.hmgr):has(#prDash){gap:7px!important}
+ main:has(.hmgr):has(#prDash) .hero.hmgr .cta{margin-top:6px!important}
+ main:has(.hmgr):has(#prDash)>#prSum{padding:7px 12px!important}
+ main:has(.hmgr):has(#prDash)>.agtd{padding:7px 12px!important}
+}
