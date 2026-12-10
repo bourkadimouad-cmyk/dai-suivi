@@ -880,3 +880,5 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
  main:has(#prDash):has(>.agtd) .prl .dash2 .pach svg{width:72px!important;height:72px!important}
 }
 @media(max-width:700px){main:has(#prDash)>.agtd{margin-bottom:10px!important}main:has(#prDash):has(>.agtd)>.prl:first-of-type .dash2{gap:6px!important}}
+@media(max-width:700px){main:has(.hmgr) .stats.st5 .stat{padding:16px 4px!important;min-height:86px!important;display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:480px){#brandB{min-width:0!important;flex:1 1 auto!important;overflow:hidden!important}#brandB>span:last-child{min-width:0;overflow:hidden}#brandB .subT{display:block;font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
