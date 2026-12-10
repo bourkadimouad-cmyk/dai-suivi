@@ -992,3 +992,31 @@ main:has(#prDash)>.agtd{margin:0 0 12px}
  main:has(.hmgr):has(#prDash)>.agtd{padding:7px 12px!important}
 }
 @media(max-width:700px){main:has(.hmgr):has(#prDash) .hero.hmgr .cta [data-hv="progresults"]{display:none!important}}
+/* sec home: one screen */
+main:has(.hmgr) .bkb{padding:8px 14px!important;gap:10px!important;min-height:0!important}
+main:has(.hmgr) .bkb small{font-size:11.5px}
+main:has(.hmgr) .bkb b{font-size:13.5px}
+@media(min-width:901px){
+ main:has(.hmgr):not(:has(#prDash)) .hero.hmgr{padding-top:16px!important;padding-bottom:16px!important}
+ main:has(.hmgr):not(:has(#prDash)) .hero.hmgr .eyebrow{margin-bottom:2px!important}
+}
+@media(max-width:700px){
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3)){flex-wrap:nowrap!important;gap:5px!important}
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3))>.btn{flex:1 1 0!important;min-width:0!important;height:34px!important;padding:0 6px!important;font-size:11.5px!important;white-space:nowrap;gap:4px!important}
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3))>.btn svg{width:14px!important;height:14px!important;flex:none}
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3)) .hbadge{min-width:16px;height:16px;font-size:10px;padding:0 4px}
+ main:has(.hmgr) .bkb{padding:6px 10px!important}
+ main:has(.hmgr) .bkb b{font-size:12px;line-height:1.3}
+ main:has(.hmgr) .bkb small{display:none}
+ main:has(.hmgr) .bkb .btn{height:28px!important;padding:0 8px!important;font-size:11px!important}
+ main:has(.hmgr) .bkb>svg{width:15px;height:15px}
+}
+@media(max-width:700px){
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3))>.btn svg{display:none!important}
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3))>.btn{font-size:11px!important;padding:0 4px!important;position:relative}
+ main:has(.hmgr) .hero.hmgr .cta:has(>:nth-child(3)) .hbadge{position:absolute;top:-6px;left:-4px;margin:0!important}
+}
+@media(min-width:901px){
+ main:has(.hmgr):not(:has(#prDash)) .stats.st5 .stat{padding-top:10px!important;padding-bottom:10px!important}
+ main:has(.hmgr):not(:has(#prDash)) .stats.st5 .stat .si{margin-bottom:4px!important}
+}
