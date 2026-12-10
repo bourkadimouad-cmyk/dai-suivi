@@ -816,3 +816,31 @@ main:has(.hmgr)>:last-child{margin-bottom:0!important}
  .topbar .bell,.topbar .tb-search{width:36px!important;height:36px!important;flex-shrink:0}
 }
 @media(max-width:360px){.topbar .brand span:not(.mark){display:none}}
+/* projects list: calm numbers, compact phone cards, one-line filters */
+.pfs{display:contents}
+#prList{scroll-margin-top:calc(var(--hdr,64px) + 10px)}
+.prr-k b{font-size:15px!important;font-weight:600!important;letter-spacing:.2px;color:var(--ink-2,var(--ink))!important;font-variant-numeric:tabular-nums}
+.prr-k small{font-size:10.5px}
+.prr-n{font-weight:700!important;font-size:14px!important;width:38px!important;height:38px!important;border-radius:11px!important}
+@media(max-width:900px){
+ .pfr{display:flex!important;flex-direction:column;gap:6px!important}
+ .pfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+ .pfs::-webkit-scrollbar{display:none}
+ .pfs .pfi{flex:0 0 auto;min-width:130px}
+ .pfs .pfi select{height:36px;font-size:12.5px}
+}
+@media(max-width:700px){
+ .prr{grid-template-columns:auto 1fr!important;gap:4px 10px!important;padding:8px 10px 8px 12px!important}
+ .prr-n{width:30px!important;height:30px!important;font-size:12.5px!important;border-radius:9px!important;align-self:start}
+ .prr h4{font-size:13px!important;line-height:1.4;-webkit-line-clamp:1!important}
+ .prr-m{font-size:11px!important;margin-top:0!important}
+ .prr-t{margin-top:3px!important;gap:4px!important}.prr-t span{font-size:10.5px!important;padding:0 7px!important}
+ .prr-k{grid-column:1/-1;justify-content:space-around;border-top:1px dashed var(--line);padding-top:4px!important;margin-top:2px!important;gap:6px!important}
+ .prr-k>div{display:flex;align-items:baseline;gap:4px}
+ .prr-k svg{display:none!important}
+ .prr-k b{font-size:13px!important;display:inline!important}
+ .prr-k small{font-size:10.5px}
+ .prrl{gap:8px!important}
+}
+@media(max-width:900px){.pfs .pfi{min-width:0!important;width:auto!important;flex:0 0 auto!important;padding-inline:8px!important}.pfs .pfi select{width:auto!important;max-width:150px;padding-inline-end:20px!important}}
+@media(max-width:700px){.prr-t span{white-space:nowrap}.prr-t svg{display:none}}
