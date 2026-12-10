@@ -9,7 +9,7 @@ Live: https://dai-suivi.pages.dev — Cloudflare Pages project `dai-suivi`, D1 d
 ## Accounts / roles
 - `sec` (الكتابة): full edit on files, agenda, directory, bank of answers, reports, audit. Does NOT see the work programme. Can activate/reset passwords of `mgr` and `ctrl` (temp password, forced change at first login).
 - `mgr` (السيد المدير): read-only on everything, including the work programme.
-- `ctrl` (المكلف بمراقبة التدبير): sees ONLY the work programme (`progresults` dashboard, `prog` setup) + settings; `pdir` is hidden from the menu; only role that can edit/update it (`canProg()`). No file/agenda notifications.
+- `ctrl` (المكلف بمراقبة التدبير): home = welcome + full dashboard + «مواعيدي»; sees ONLY the work programme (`progresults` dashboard, `prog` setup), own agenda + settings; `pdir` is hidden from the menu; only role that can edit/update it (`canProg()`). No file/agenda notifications.
 Role lists: `VIEWS=` in `build/core.js`.
 
 ## Security model (keep it)
