@@ -13,6 +13,9 @@ async function init(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS bkm (k TEXT PRIMARY KEY, t INTEGER, ok INTEGER, err TEXT)"),
     db.prepare("CREATE TABLE IF NOT EXISTS chunks (k TEXT NOT NULL, i INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (k, i))"),
     db.prepare("CREATE TABLE IF NOT EXISTS slog (t INTEGER, dev TEXT, ip TEXT, act TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS tfa (acc TEXT PRIMARY KEY, sec TEXT, pend TEXT, bk TEXT, last INTEGER, t INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS tfas (dev TEXT PRIMARY KEY, acc TEXT, exp INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS tfacfg (k TEXT PRIMARY KEY, v TEXT)"),
   ]);
   for (const q of ["ALTER TABLE devices ADD COLUMN adm INTEGER DEFAULT 0", "ALTER TABLE dcodes ADD COLUMN adm INTEGER DEFAULT 0"]) { try { await db.prepare(q).run(); } catch (e) {} }
   // جهاز مسؤول واحد على الأقل: الأقدم إن لم يوجد
@@ -58,6 +61,13 @@ function accessIat(req) {
   try { const b = j.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(b + "===".slice((b.length + 3) % 4))).iat || null; } catch (e) { return null; }
 }
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+/* ---------- التحقق بخطوتين (TOTP) ---------- */
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const b32d = s => { let bits = "", o = []; for (const c of s.replace(/=+$/, "")) bits += B32.indexOf(c).toString(2).padStart(5, "0"); for (let i = 0; i + 8 <= bits.length; i += 8) o.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(o); };
+async function hotp(sec, ctr) { const k = await crypto.subtle.importKey("raw", b32d(sec), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]); const b = new ArrayBuffer(8), v = new DataView(b); v.setUint32(0, Math.floor(ctr / 2 ** 32)); v.setUint32(4, ctr >>> 0); const h = new Uint8Array(await crypto.subtle.sign("HMAC", k, b)), o = h[19] & 15; return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1e6).padStart(6, "0"); }
+async function totpOk(sec, code, last) { const st = Math.floor(Date.now() / 30000); for (const d of [0, -1, 1]) { if (st + d <= (last || 0)) continue; if (await hotp(sec, st + d) === code) return st + d; } return 0; }
+async function tfaCfg(db) { const r = await db.prepare("SELECT v FROM tfacfg WHERE k='cfg'").first(); try { return r ? JSON.parse(r.v) : { on: 0, hours: 24 }; } catch (e) { return { on: 0, hours: 24 }; } }
+async function tfaSess(db, dev) { if (!dev) return null; return await db.prepare("SELECT acc, exp FROM tfas WHERE dev=? AND exp>?").bind(dev.id, Date.now()).first(); }
 const rnd = (n, A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") => [...crypto.getRandomValues(new Uint8Array(n))].map(v => A[v % A.length]).join("");
 async function devOf(db, req) { const t = req.headers.get("x-dev"); if (!t || t.length > 200) return null; return await db.prepare("SELECT id, name, adm FROM devices WHERE h=?").bind(await sha(t)).first(); }
 
@@ -147,6 +157,64 @@ export default {
     const p = url.pathname.slice(5).split("/").map(decodeURIComponent);
     try {
       const dev = await devOf(env.DB, req);
+      const cfg = await tfaCfg(env.DB), ses = await tfaSess(env.DB, dev);
+      // عند تفعيل التحقق بخطوتين: لا معطيات بدون جلسة صالحة (باستثناء ما يلزم لشاشة الدخول)
+      const open = p[0] === "ping" || p[0] === "tfa" || (p[0] === "dev" && p[1] === "activate") || (p[0] === "push" && p[1] === "msg") || (p[0] === "kv" && p[1] === "dt_sec" && req.method === "GET");
+      if (cfg.on && dev && !ses && !open) return J({ error: "tfa" }, 401);
+      if (p[0] === "tfa") {
+        if (!dev) return J({ error: "device" }, 401);
+        const ACC = /^[\w-]{1,40}$/;
+        // إدارة: عند التفعيل يلزم جلسة حساب الكتابة أو صاحب الحساب؛ قبل التفعيل يكفي جهاز مسؤول أو صاحب الحساب
+        const may = acc => cfg.on ? !!ses && (ses.acc === "sec" || ses.acc === acc) : (!!dev.adm || (!!ses && ses.acc === acc));
+        if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT acc, sec FROM tfa").all(); const o = {}; (r.results || []).forEach(x => o[x.acc] = !!x.sec); return J({ on: !!cfg.on, hours: cfg.hours || 24, acc: o, sess: ses || null, adm: !!dev.adm }); }
+        if (p[1] === "verify" && req.method === "POST") {
+          const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
+          const f = await env.DB.prepare("SELECT n, t FROM dfail WHERE ip=?").bind("t:" + ip).first();
+          if (f && f.n >= 6 && now - f.t < 15 * 60000) return J({ error: "locked" }, 429);
+          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""), code = String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+          const a = ACC.test(acc) ? await env.DB.prepare("SELECT sec, bk, last FROM tfa WHERE acc=?").bind(acc).first() : null;
+          if (!a || !a.sec) return J({ error: "notset" }, 403);
+          let ok = false, how = "";
+          if (/^\d{6}$/.test(code)) { const st = await totpOk(a.sec, code, a.last); if (st) { ok = true; how = "تطبيق"; await env.DB.prepare("UPDATE tfa SET last=? WHERE acc=?").bind(st, acc).run(); } }
+          else if (code.length === 10) { const L = JSON.parse(a.bk || "[]"), h = await sha(code), i = L.indexOf(h); if (i >= 0) { L.splice(i, 1); ok = true; how = "رمز احتياطي (متبقٍّ " + L.length + ")"; await env.DB.prepare("UPDATE tfa SET bk=? WHERE acc=?").bind(JSON.stringify(L), acc).run(); } }
+          if (!ok) { await env.DB.prepare("INSERT INTO dfail (ip,n,t) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-t>900000 THEN 1 ELSE n+1 END, t=?").bind("t:" + ip, now, now, now).run(); await slog(env.DB, dev, req, "رمز تحقق خاطئ لحساب " + acc); return J({ error: "code" }, 403); }
+          await env.DB.prepare("DELETE FROM dfail WHERE ip=?").bind("t:" + ip).run();
+          const exp = now + Math.min(Math.max(+cfg.hours || 24, 1), 720) * 3600000;
+          await env.DB.prepare("INSERT INTO tfas (dev,acc,exp) VALUES (?,?,?) ON CONFLICT(dev) DO UPDATE SET acc=excluded.acc, exp=excluded.exp").bind(dev.id, acc, exp).run();
+          await slog(env.DB, dev, req, "دخول بالتحقق بخطوتين: " + acc + " (" + how + ")");
+          return J({ ok: 1, exp });
+        }
+        if (p[1] === "out" && req.method === "POST") { await env.DB.prepare("DELETE FROM tfas WHERE dev=?").bind(dev.id).run(); return J({ ok: 1 }); }
+        if (p[1] === "setup" && req.method === "POST") {
+          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc)) return J({ error: "admin" }, 403);
+          const sec = rnd(32, B32);
+          await env.DB.prepare("INSERT INTO tfa (acc,pend,t) VALUES (?,?,?) ON CONFLICT(acc) DO UPDATE SET pend=excluded.pend").bind(acc, sec, Date.now()).run();
+          return J({ secret: sec });
+        }
+        if (p[1] === "confirm" && req.method === "POST") {
+          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc)) return J({ error: "admin" }, 403);
+          const a = await env.DB.prepare("SELECT pend FROM tfa WHERE acc=?").bind(acc).first(); if (!a || !a.pend) return J({ error: "pend" }, 400);
+          const st = await totpOk(a.pend, String(b.code || "").replace(/\D/g, ""), 0); if (!st) return J({ error: "code" }, 403);
+          const codes = Array.from({ length: 8 }, () => rnd(10)), hs = []; for (const c of codes) hs.push(await sha(c));
+          await env.DB.prepare("UPDATE tfa SET sec=pend, pend=NULL, bk=?, last=?, t=? WHERE acc=?").bind(JSON.stringify(hs), st, Date.now(), acc).run();
+          await env.DB.prepare("DELETE FROM tfas WHERE acc=? AND dev<>?").bind(acc, dev.id).run();
+          await slog(env.DB, dev, req, "تفعيل/إعادة تعيين التحقق بخطوتين لحساب " + acc);
+          return J({ ok: 1, backup: codes.map(c => c.slice(0, 5) + "-" + c.slice(5)) });
+        }
+        if (p[1] === "acc" && p[2] && req.method === "DELETE") {
+          const acc = p[2]; if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc) || (cfg.on && ses.acc !== "sec")) return J({ error: "admin" }, 403);
+          await env.DB.batch([env.DB.prepare("DELETE FROM tfa WHERE acc=?").bind(acc), env.DB.prepare("DELETE FROM tfas WHERE acc=?").bind(acc)]);
+          await slog(env.DB, dev, req, "إلغاء التحقق بخطوتين لحساب " + acc); return J({ ok: 1 });
+        }
+        if (p[1] === "cfg" && req.method === "PUT") {
+          if (cfg.on ? !(ses && ses.acc === "sec") : !dev.adm) return J({ error: "admin" }, 403);
+          const b = await req.json().catch(() => ({})), on = b.on ? 1 : 0, hours = Math.min(Math.max(Math.round(+b.hours || 24), 1), 720);
+          if (on) { const s = await env.DB.prepare("SELECT sec FROM tfa WHERE acc='sec'").first(); if (!s || !s.sec) return J({ error: "secfirst" }, 400); }
+          await env.DB.prepare("INSERT INTO tfacfg (k,v) VALUES ('cfg',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({ on, hours })).run();
+          await slog(env.DB, dev, req, (on ? "تفعيل" : "إيقاف") + " التحقق بخطوتين (مدة الصلاحية " + hours + " ساعة)"); return J({ ok: 1, on, hours });
+        }
+        return J({ error: "nf" }, 404);
+      }
       if (p[0] === "push") {
         await pushInit(env.DB);
         if (p[1] === "msg") { const ep = url.searchParams.get("ep") || ""; const r = await env.DB.prepare("SELECT msg FROM psubs WHERE ep=?").bind(ep).first(); return J(r && r.msg ? JSON.parse(r.msg) : { title: "منصة تتبع الملفات", body: "لديك تنبيه جديد" }); }

@@ -7,7 +7,7 @@ k=s.rindex('<script>\nconst IC={')
 s=s[:k]+'<script type="application/json" id="tplF">'+_js.dumps(TPL)+'</script>\n'+s[k:]
 k=s.rindex('<script>\nconst IC={');e=s.index('</script>',k)
 B=lambda f:open(H+'/'+f,encoding='utf8').read()
-js='\n'.join(B(f) for f in ['icons.js','forms.js','idle.js','tips.js','shell.js','save.js','pdf.js','core.js','prog.js','todo.js','date.js'])
+js='\n'.join(B(f) for f in ['qr.js','icons.js','forms.js','idle.js','tips.js','shell.js','save.js','pdf.js','core.js','prog.js','todo.js','date.js'])
 s=s[:k]+'<script>\n'+js+'\n'+s[e:]
 h=s.index('</head>');kk=s.rindex('</style>',0,h);s=s[:kk]+'/*EXTRA*/'+B('extra.css')+s[kk:]
 s=s.replace('منصة الأسئلة البرلمانية','منصة تتبع الملفات')
