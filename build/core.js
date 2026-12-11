@@ -356,13 +356,14 @@ function bindUnitPick(){const uc=$("uchips"),ut=$("utog"),us=$("usel");const box
  return ()=>boxes().filter(c=>c.checked).map(c=>c.value)}
 function mPick(id,label,items,sel,ph){return `<div class="fld ufw" id="${id}W"><span>${label}</span><button type="button" class="utog" id="${id}T"><span class="usel" id="${id}S"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
  <div class="uchips" id="${id}C" hidden>${items.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${sel.includes(u)?"checked":""}><span>${esc(u)}</span></label>`).join("")}</div></div>`}
-function bindMPick(id,ph,onCh){const uc=$(id+"C"),ut=$(id+"T"),us=$(id+"S");const boxes=()=>[...uc.querySelectorAll(":scope>label>input[value]")];const get=()=>boxes().filter(c=>c.checked).map(c=>c.value);
+function bindMPick(id,ph,onCh){const uc=$(id+"C"),ut=$(id+"T"),us=$(id+"S");const boxes=()=>[...uc.querySelectorAll(":scope>label>input[type=checkbox]")];const get=()=>boxes().filter(c=>c.checked).map(c=>c.value);
  const upd=()=>{const n=get().map(v=>v=="__o"?"أخرى":v);us.textContent=n.length?n.join("، "):ph;us.classList.toggle("ph",!n.length);onCh&&onCh(get())};
  ut.onclick=()=>{uc.hidden=!uc.hidden;ut.classList.toggle("open",!uc.hidden)};uc.addEventListener("change",upd);
  document.addEventListener("click",function h(ev){if(!document.body.contains(uc)){document.removeEventListener("click",h);return}if(!uc.hidden&&!ev.target.closest("#"+id+"W")){uc.hidden=true;ut.classList.remove("open")}});upd();return get}
 const isCoord=v=>/تنسيق/.test(nz(v));
+const oLab=(nm,val,ph)=>`<label class="olab"><input type="checkbox" value="__o" ${val?"checked":""}><span ${val?"hidden":""}>أخرى</span><input type="text" class="oin" name="${nm}" value="${esc(val)}" placeholder="${ph}" ${val?"":"hidden"}></label>`;
 function coSub(h,sel,oth){const ci=INS.find(isCoord);if(!ci)return h;const k='<label><input type="checkbox" value="'+esc(ci)+'"';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</label>',i)+8;
- return h.slice(0,i)+`<label class="cohd" id="coH"><input type="checkbox" value="${esc(ci)}" ${sel.length?"checked":""} hidden><span>${esc(ci)}</span><svg class="coar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></label><div class="cosl" id="coC" hidden>${UNITS.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${sel.includes(u)?"checked":""}><span>${esc(u)}</span></label>`).join("")}<label><input type="checkbox" value="__o" ${oth?"checked":""}><span>أخرى</span></label></div>`+h.slice(j)}
+ return h.slice(0,i)+`<label class="cohd" id="coH"><input type="checkbox" value="${esc(ci)}" ${sel.length?"checked":""} hidden><span>${esc(ci)}</span><button type="button" class="cox" id="coX" title="إلغاء التنسيق" ${sel.length?"":"hidden"}>×</button><svg class="coar" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></label><div class="cosl" id="coC" hidden>${UNITS.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${sel.includes(u)?"checked":""}><span>${esc(u)}</span></label>`).join("")}${oLab("coordO",oth,"اكتب الجهة المعنية بالتنسيق")}</div>`+h.slice(j)}
 function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,urg:0,units:[],recv:today,status:0};
  const iP=(x.instr||"").split(/\s*،\s*/).filter(Boolean),iSel=iP.filter(v=>INS.includes(v)),iOth=iP.filter(v=>!INS.includes(v)).join("، "),other=!!iOth;if(other)iSel.push("__o");const cOth=(x.coord||[]).filter(u=>!UNITS.includes(u)).join("، ");
  $("main").innerHTML=head(ed?"تعديل ملف":"تسجيل ملف وارد",ed?esc(x.ref||""):"تسجيل المراسلة الواردة وإحالتها على الوحدة الإدارية المعنية","","add")+
@@ -373,18 +374,20 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  <label class="fld full" id="srcO" ${x.source&&!SRC.includes(x.source)?"":"hidden"}>جهة أخرى<input name="sourceO" value="${esc(x.source&&!SRC.includes(x.source)?x.source:"")}" placeholder="اكتب الجهة المرسلة"></label>
  <label class="fld full">الموضوع<input name="subject" required value="${esc(x.subject||"")}"></label><div class="full" id="simB" hidden></div>
  <div class="sec full">الإحالة</div>
- <div class="full">${coSub(mPick("ins","تعليمات السيد المدير",INS,iSel).replace('</div></div>','<label><input type="checkbox" value="__o" '+(other?"checked":"")+'><span>أخرى</span></label></div></div>'),x.coord||[],cOth)}</div>
+ <div class="full">${coSub(mPick("ins","تعليمات السيد المدير",INS,iSel).replace('</div></div>',oLab("instrO",iOth,"اكتب تعليمات السيد المدير")+'</div></div>'),x.coord||[],cOth)}</div>
  <label class="fld">درجة الاستعجال<select name="urg">${URG.map((u,i)=>`<option value="${i}" ${x.urg==i?"selected":""}>${u}</option>`).join("")}</select></label>
- <label class="fld full" id="insO" ${other?"":"hidden"}>تعليمات أخرى<input name="instrO" value="${esc(iOth)}" placeholder="اكتب تعليمات السيد المدير"></label>
  <div class="full">${unitPick(x.units||[])}</div>
- <label class="fld full" id="coO" ${cOth?"":"hidden"}>تنسيق آخر<input name="coordO" value="${esc(cOth)}" placeholder="اكتب الجهة أو التعليمات الخاصة بالتنسيق"></label>
+ 
  <label class="fld">الأجل<input name="due" type="date" value="${esc(x.due||"")}"><small class="fh">اتركه فارغاً إذا لم يُحدد أجل</small></label>
  </div><div class="actions"><button class="btn" type="submit">${ic("save",16)}${ed?"حفظ التعديلات":"تسجيل وإحالة"}</button>${ed?`<button class="btn o" type="button" id="cancelE">إلغاء</button>`:""}</div></form>`;
  {const ss=$("frm").querySelector("[name=source]");ss.onchange=()=>{const o=ss.value=="__o";$("srcO").hidden=!o;const i=$("srcO").querySelector("input");i.required=o;if(o)i.focus()};$("srcO").querySelector("input").required=ss.value=="__o"}
  {const si=$("frm").querySelector("[name=subject]");let tm;const go=()=>{const L=bkSimilar(si.value);const b=$("simB");b.hidden=!L.length;b.innerHTML=L.length?`<div class="simb"><b>${ic("base",15)}أجوبة مشابهة في بنك الأجوبة البرلمانية</b>${L.map(y=>`<button type="button" class="simi" data-sb="${y.id}"><span>${esc(y.subject||"")}</span><small>${esc(y.ref||"—")} · ${esc(y.house||"")} · ${fmt(y.date)}</small></button>`).join("")}</div>`:"";b.querySelectorAll("[data-sb]").forEach(z=>z.onclick=()=>openB(z.dataset.sb))};si.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(go,300)});if(si.value)go()}
- const coC=$("coC"),coH=$("coH"),coB=()=>coC?[...coC.querySelectorAll("input")]:[];const getC=()=>coB().filter(c=>c.checked).map(c=>c.value);
- if(coC){coH.addEventListener("click",e=>{e.preventDefault();coC.hidden=!coC.hidden;coH.classList.toggle("open",!coC.hidden)});coC.addEventListener("change",()=>{coH.querySelector("input").checked=getC().length>0;$("coO").hidden=!getC().includes("__o")});$("coO").hidden=!getC().includes("__o")}else $("coO").hidden=true;
- const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{$("insO").hidden=!v.includes("__o")});
+ const coC=$("coC"),coH=$("coH"),coB=()=>coC?[...coC.querySelectorAll("input")]:[];const getC=()=>coB().filter(c=>c.type=="checkbox").filter(c=>c.checked).map(c=>c.value);
+ if(coC){coH.addEventListener("click",e=>{e.preventDefault();coC.hidden=!coC.hidden;coH.classList.toggle("open",!coC.hidden)});const coS=()=>{const n=getC().length>0;coH.querySelector("input").checked=n;$("coX").hidden=!n};coC.addEventListener("change",coS);
+  $("coX").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();coB().forEach(c=>{if(c.type=="checkbox")c.checked=false});coC.querySelectorAll(".olab").forEach(oSync);coS();coC.hidden=true;coH.classList.remove("open");$("insC").dispatchEvent(new Event("change"))})}
+ const oSync=l=>{const c=l.querySelector("input[type=checkbox]"),t=l.querySelector(".oin");t.hidden=!c.checked;l.querySelector("span").hidden=c.checked;return t};
+ $("frm").querySelectorAll(".olab").forEach(l=>{l.querySelector("input[type=checkbox]").addEventListener("change",()=>{const t=oSync(l);if(!t.hidden)t.focus()});l.querySelector(".oin").addEventListener("click",e=>e.stopPropagation())});
+ const getI=bindMPick("ins","اختر تعليمات السيد المدير",null);
  const getU=bindUnitPick();
  $("cancelE")&&($("cancelE").onclick=()=>{show("list");openF(x.id)});
  {const si=$("frm").querySelector('[name="subject"]'),ri=$("frm").querySelector('[name="ref"]');if(si&&!ed){const w=document.createElement("div");w.className="dupw";w.hidden=true;si.closest("label,.fld").after(w);

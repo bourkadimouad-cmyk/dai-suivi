@@ -1075,3 +1075,5 @@ main:has(.hmgr) .bkb b{font-size:13.5px}
 }
 .cohd{cursor:pointer}.cohd .coar{margin-inline-start:auto;transition:transform .2s}.cohd.open .coar{transform:rotate(180deg)}
 .cosl{margin:2px 18px 6px 0;padding-inline-start:10px;border-inline-start:2px solid var(--line,#ddd);display:flex;flex-direction:column}
+.cox{margin-inline-start:auto;border:0;background:#fde8e8;color:#b42318;border-radius:50%;width:20px;height:20px;line-height:18px;font-size:15px;cursor:pointer;padding:0}.cohd .cox:not([hidden])+.coar{margin-inline-start:6px}
+.olab .oin{flex:1;padding:5px 8px;border:1px solid #c9d3e0;border-radius:8px;font:inherit}
