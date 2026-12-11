@@ -165,6 +165,7 @@ export default {
         if (!dev) return J({ error: "device" }, 401);
         const ACC = /^[\w-]{1,40}$/;
         // إدارة: عند التفعيل يلزم جلسة حساب الكتابة أو صاحب الحساب؛ قبل التفعيل يكفي جهاز مسؤول أو صاحب الحساب
+        const fresh = async acc => { const a = await env.DB.prepare("SELECT sec FROM tfa WHERE acc=?").bind(acc).first(); return !a || !a.sec; };
         const may = acc => cfg.on ? !!ses && (ses.acc === "sec" || ses.acc === acc) : true;
         if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT acc, sec FROM tfa").all(); const o = {}; (r.results || []).forEach(x => o[x.acc] = !!x.sec); return J({ on: !!cfg.on, hours: cfg.hours || 24, acc: o, sess: ses || null, adm: !!dev.adm }); }
         if (p[1] === "verify" && req.method === "POST") {
@@ -186,19 +187,20 @@ export default {
         }
         if (p[1] === "out" && req.method === "POST") { await env.DB.prepare("DELETE FROM tfas WHERE dev=?").bind(dev.id).run(); return J({ ok: 1 }); }
         if (p[1] === "setup" && req.method === "POST") {
-          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc)) return J({ error: "admin" }, 403);
+          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc) && !(cfg.on && b.login && await fresh(acc))) return J({ error: "admin" }, 403);
           const sec = rnd(32, B32);
           await env.DB.prepare("INSERT INTO tfa (acc,pend,t) VALUES (?,?,?) ON CONFLICT(acc) DO UPDATE SET pend=excluded.pend").bind(acc, sec, Date.now()).run();
           return J({ secret: sec });
         }
         if (p[1] === "confirm" && req.method === "POST") {
-          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc)) return J({ error: "admin" }, 403);
+          const b = await req.json().catch(() => ({})), acc = String(b.acc || ""); if (!ACC.test(acc)) return J({ error: "acc" }, 400); const first = cfg.on && b.login && await fresh(acc); if (!may(acc) && !first) return J({ error: "admin" }, 403);
           const a = await env.DB.prepare("SELECT pend FROM tfa WHERE acc=?").bind(acc).first(); if (!a || !a.pend) return J({ error: "pend" }, 400);
           const st = await totpOk(a.pend, String(b.code || "").replace(/\D/g, ""), 0); if (!st) return J({ error: "code" }, 403);
           const codes = Array.from({ length: 8 }, () => rnd(10)), hs = []; for (const c of codes) hs.push(await sha(c));
           await env.DB.prepare("UPDATE tfa SET sec=pend, pend=NULL, bk=?, last=?, t=? WHERE acc=?").bind(JSON.stringify(hs), st, Date.now(), acc).run();
           await env.DB.prepare("DELETE FROM tfas WHERE acc=? AND dev<>?").bind(acc, dev.id).run();
-          await slog(env.DB, dev, req, "تفعيل/إعادة تعيين التحقق بخطوتين لحساب " + acc);
+          if (first) await env.DB.prepare("INSERT INTO tfas (dev,acc,exp) VALUES (?,?,?) ON CONFLICT(dev) DO UPDATE SET acc=excluded.acc, exp=excluded.exp").bind(dev.id, acc, Date.now() + Math.min(Math.max(+cfg.hours || 24, 1), 720) * 3600000).run();
+          await slog(env.DB, dev, req, (first ? "تفعيل ذاتي عند أول دخول: " : "تفعيل/إعادة تعيين التحقق بخطوتين لحساب ") + acc);
           return J({ ok: 1, backup: codes.map(c => c.slice(0, 5) + "-" + c.slice(5)) });
         }
         if (p[1] === "acc" && p[2] && req.method === "DELETE") {
