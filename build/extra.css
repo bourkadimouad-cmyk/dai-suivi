@@ -1073,3 +1073,5 @@ main:has(.hmgr) .bkb b{font-size:13.5px}
  main:not(:has(.hero)) .stats .stat b{font-size:22px!important;line-height:1.1;margin:0!important}
  main:not(:has(.hero)) .stats .stat small,main:not(:has(.hero)) .stats .stat span{font-size:11.5px!important;line-height:1.3;margin:0!important}
 }
+.cohd{cursor:pointer}.cohd .coar{margin-inline-start:auto;transition:transform .2s}.cohd.open .coar{transform:rotate(180deg)}
+.cosl{margin:2px 18px 6px 0;padding-inline-start:10px;border-inline-start:2px solid var(--line,#ddd);display:flex;flex-direction:column}
