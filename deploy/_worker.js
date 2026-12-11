@@ -165,7 +165,7 @@ export default {
         if (!dev) return J({ error: "device" }, 401);
         const ACC = /^[\w-]{1,40}$/;
         // إدارة: عند التفعيل يلزم جلسة حساب الكتابة أو صاحب الحساب؛ قبل التفعيل يكفي جهاز مسؤول أو صاحب الحساب
-        const may = acc => cfg.on ? !!ses && (ses.acc === "sec" || ses.acc === acc) : (!!dev.adm || (!!ses && ses.acc === acc));
+        const may = acc => cfg.on ? !!ses && (ses.acc === "sec" || ses.acc === acc) : true;
         if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT acc, sec FROM tfa").all(); const o = {}; (r.results || []).forEach(x => o[x.acc] = !!x.sec); return J({ on: !!cfg.on, hours: cfg.hours || 24, acc: o, sess: ses || null, adm: !!dev.adm }); }
         if (p[1] === "verify" && req.method === "POST") {
           const ip = req.headers.get("cf-connecting-ip") || "x", now = Date.now();
@@ -207,7 +207,7 @@ export default {
           await slog(env.DB, dev, req, "إلغاء التحقق بخطوتين لحساب " + acc); return J({ ok: 1 });
         }
         if (p[1] === "cfg" && req.method === "PUT") {
-          if (cfg.on ? !(ses && ses.acc === "sec") : !dev.adm) return J({ error: "admin" }, 403);
+          if (cfg.on && !(ses && ses.acc === "sec")) return J({ error: "admin" }, 403);
           const b = await req.json().catch(() => ({})), on = b.on ? 1 : 0, hours = Math.min(Math.max(Math.round(+b.hours || 24), 1), 720);
           if (on) { const s = await env.DB.prepare("SELECT sec FROM tfa WHERE acc='sec'").first(); if (!s || !s.sec) return J({ error: "secfirst" }, 400); }
           await env.DB.prepare("INSERT INTO tfacfg (k,v) VALUES ('cfg',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({ on, hours })).run();

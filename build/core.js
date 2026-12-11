@@ -1045,7 +1045,7 @@ setInterval(()=>{try{if(P().theme=="time")applyPrefs()}catch(e){}},600000);
 
 /* الإعدادات مصنفة: تبويب لكل قسم */
 let SETTAB="";
-const SETG=[["الإشعارات","bell",/^(صوت تذكير|إشعارات الهاتف|إشعارات المواعيد|بدء رنين|التنبيه قبل)/],["حسابي","user",/^(الحساب$|الخروج التلقائي|@pwf)/],["الحسابات والأمان","lock",/^(كلمة مرور حساب|إيميل الاسترجاع|الأجهزة الموثوقة|رمز الاسترجاع)/],["المعطيات","save",/^(دليل الاتصال|استيراد|برنامج عمل)/]];
+const SETG=[["الإشعارات","bell",/^(صوت تذكير|إشعارات الهاتف|إشعارات المواعيد|بدء رنين|التنبيه قبل)/],["حسابي","user",/^(الحساب$|الخروج التلقائي|@pwf)/],["الحسابات والأمان","lock",/^(كلمة مرور حساب|إيميل الاسترجاع|الأجهزة الموثوقة|رمز الاسترجاع|التحقق بخطوتين)/],["المعطيات","save",/^(دليل الاتصال|استيراد|برنامج عمل)/]];
 function setRegroup(g){const secs=[...g.children].filter(x=>x.tagName=="SECTION");const title=x=>x.querySelector("h3").textContent.replace(/\?/g,"").trim();const box={};
  const get=(t,i)=>{if(box[t])return box[t];let x=secs.find(z=>title(z)==t);if(!x){x=document.createElement("section");x.className="panel";x.innerHTML=`<h3>${ic(i,16)}${t}</h3>`;g.appendChild(x)}return box[t]=x};
  const order=[];secs.forEach(sec=>{let prev=null;[...sec.children].forEach(el=>{if(el.tagName=="H3")return;const lab=el.classList.contains("pwf")?"@pwf":el.classList.contains("ntbox")?"إشعارات المواعيد":((el.querySelector(":scope>span,:scope>label,:scope>b,:scope>h4,:scope span")||{}).textContent||"").trim();
