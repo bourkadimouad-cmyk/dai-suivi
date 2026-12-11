@@ -354,8 +354,15 @@ function bindUnitPick(){const uc=$("uchips"),ut=$("utog"),us=$("usel");const box
  ut.onclick=()=>{uc.hidden=!uc.hidden;ut.classList.toggle("open",!uc.hidden)};$("uAll").onchange=()=>{boxes().forEach(c=>c.checked=$("uAll").checked);upd()};uc.addEventListener("change",e=>{if(e.target.id!="uAll")upd()});
  document.addEventListener("click",function h(ev){if(!document.body.contains(uc)){document.removeEventListener("click",h);return}if(!uc.hidden&&!ev.target.closest(".ufw")){uc.hidden=true;ut.classList.remove("open")}});upd();
  return ()=>boxes().filter(c=>c.checked).map(c=>c.value)}
+function mPick(id,label,items,sel,ph){return `<div class="fld ufw" id="${id}W"><span>${label}</span><button type="button" class="utog" id="${id}T"><span class="usel" id="${id}S"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+ <div class="uchips" id="${id}C" hidden>${items.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${sel.includes(u)?"checked":""}><span>${esc(u)}</span></label>`).join("")}</div></div>`}
+function bindMPick(id,ph,onCh){const uc=$(id+"C"),ut=$(id+"T"),us=$(id+"S");const boxes=()=>[...uc.querySelectorAll("input[value]")];const get=()=>boxes().filter(c=>c.checked).map(c=>c.value);
+ const upd=()=>{const n=get().map(v=>v=="__o"?"أخرى":v);us.textContent=n.length?n.join("، "):ph;us.classList.toggle("ph",!n.length);onCh&&onCh(get())};
+ ut.onclick=()=>{uc.hidden=!uc.hidden;ut.classList.toggle("open",!uc.hidden)};uc.addEventListener("change",upd);
+ document.addEventListener("click",function h(ev){if(!document.body.contains(uc)){document.removeEventListener("click",h);return}if(!uc.hidden&&!ev.target.closest("#"+id+"W")){uc.hidden=true;ut.classList.remove("open")}});upd();return get}
+const isCoord=v=>/تنسيق/.test(v);
 function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,urg:0,units:[],recv:today,status:0};
- const other=x.instr&&!INS.includes(x.instr);
+ const iP=(x.instr||"").split(/\s*،\s*/).filter(Boolean),iSel=iP.filter(v=>INS.includes(v)),iOth=iP.filter(v=>!INS.includes(v)).join("، "),other=!!iOth;if(other)iSel.push("__o");
  $("main").innerHTML=head(ed?"تعديل ملف":"تسجيل ملف وارد",ed?esc(x.ref||""):"تسجيل المراسلة الواردة وإحالتها على الوحدة الإدارية المعنية","","add")+
  `<form class="panel" id="frm"><div class="f">
  <label class="fld">رقم الوارد<input name="ref" required value="${esc(x.ref||"")}" dir="auto"></label>
@@ -364,15 +371,17 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  <label class="fld full" id="srcO" ${x.source&&!SRC.includes(x.source)?"":"hidden"}>جهة أخرى<input name="sourceO" value="${esc(x.source&&!SRC.includes(x.source)?x.source:"")}" placeholder="اكتب الجهة المرسلة"></label>
  <label class="fld full">الموضوع<input name="subject" required value="${esc(x.subject||"")}"></label><div class="full" id="simB" hidden></div>
  <div class="sec full">الإحالة</div>
- <label class="fld">تعليمات السيد المدير<select name="instr" id="insS"><option value="">—</option>${INS.map(s=>`<option ${x.instr==s?"selected":""}>${esc(s)}</option>`).join("")}<option value="__o" ${other?"selected":""}>أخرى</option></select></label>
+ <div class="full">${mPick("ins","تعليمات السيد المدير",INS,iSel).replace('</div></div>','<label><input type="checkbox" value="__o" '+(other?"checked":"")+'><span>أخرى</span></label></div></div>')}</div>
  <label class="fld">درجة الاستعجال<select name="urg">${URG.map((u,i)=>`<option value="${i}" ${x.urg==i?"selected":""}>${u}</option>`).join("")}</select></label>
- <label class="fld full" id="insO" ${other?"":"hidden"}>تعليمات أخرى<input name="instrO" value="${esc(other?x.instr:"")}" placeholder="اكتب تعليمات السيد المدير"></label>
+ <label class="fld full" id="insO" ${other?"":"hidden"}>تعليمات أخرى<input name="instrO" value="${esc(iOth)}" placeholder="اكتب تعليمات السيد المدير"></label>
  <div class="full">${unitPick(x.units||[])}</div>
+ <div class="full" id="coW" hidden>${mPick("co","الوحدات الإدارية المقترحة للتنسيق",UNITS,x.coord||[])}<small class="fh">اختر الوحدات التي سيتم التنسيق معها</small></div>
  <label class="fld">الأجل<input name="due" type="date" value="${esc(x.due||"")}"><small class="fh">اتركه فارغاً إذا لم يُحدد أجل</small></label>
  </div><div class="actions"><button class="btn" type="submit">${ic("save",16)}${ed?"حفظ التعديلات":"تسجيل وإحالة"}</button>${ed?`<button class="btn o" type="button" id="cancelE">إلغاء</button>`:""}</div></form>`;
  {const ss=$("frm").querySelector("[name=source]");ss.onchange=()=>{const o=ss.value=="__o";$("srcO").hidden=!o;const i=$("srcO").querySelector("input");i.required=o;if(o)i.focus()};$("srcO").querySelector("input").required=ss.value=="__o"}
  {const si=$("frm").querySelector("[name=subject]");let tm;const go=()=>{const L=bkSimilar(si.value);const b=$("simB");b.hidden=!L.length;b.innerHTML=L.length?`<div class="simb"><b>${ic("base",15)}أجوبة مشابهة في بنك الأجوبة البرلمانية</b>${L.map(y=>`<button type="button" class="simi" data-sb="${y.id}"><span>${esc(y.subject||"")}</span><small>${esc(y.ref||"—")} · ${esc(y.house||"")} · ${fmt(y.date)}</small></button>`).join("")}</div>`:"";b.querySelectorAll("[data-sb]").forEach(z=>z.onclick=()=>openB(z.dataset.sb))};si.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(go,300)});if(si.value)go()}
- $("insS").onchange=()=>{const o=$("insS").value=="__o";$("insO").hidden=!o;if(o)$("insO").querySelector("input").focus()};
+ const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{const o=v.includes("__o");$("insO").hidden=!o;$("coW").hidden=!v.some(isCoord)});
+ const getC=bindMPick("co","اختر الوحدات المعنية بالتنسيق");
  const getU=bindUnitPick();
  $("cancelE")&&($("cancelE").onclick=()=>{show("list");openF(x.id)});
  {const si=$("frm").querySelector('[name="subject"]'),ri=$("frm").querySelector('[name="ref"]');if(si&&!ed){const w=document.createElement("div");w.className="dupw";w.hidden=true;si.closest("label,.fld").after(w);
@@ -381,11 +390,11 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  si.addEventListener("input",chk);ri&&ri.addEventListener("input",chk)}}
  $("frm").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const units=getU();
   if(!units.length){$("utog").closest(".fld").classList.add("invalid");toast("يُرجى اختيار الوحدة الإدارية المعنية");return}
-  const instr=v.instr=="__o"?(v.instrO||"").trim():v.instr;
+  const iv=getI(),instr=iv.map(z=>z=="__o"?(v.instrO||"").trim():z).filter(Boolean).join("، ");const coord=iv.some(isCoord)?getC():[];
   if(v.source=="__o"){v.source=(v.sourceO||"").trim();if(!v.source){toast("يُرجى كتابة الجهة المرسلة");return}}
   const dup=D.find(y=>y.id!=x.id&&y.ref&&nz(y.ref).trim()==nz(v.ref).trim());
   const doSave=()=>{const y=ed?x:{id:uid(),status:0,log:[],created:now(),refDate:today,type:0};
-   Object.assign(y,{ref:v.ref.trim(),recv:v.recv,source:v.source,subject:v.subject.trim(),instr,instr2:ed?(x.instr2||""):"",urg:+v.urg,units,due:v.due});
+   Object.assign(y,{ref:v.ref.trim(),recv:v.recv,source:v.source,subject:v.subject.trim(),instr,instr2:ed?(x.instr2||""):"",urg:+v.urg,units,coord,due:v.due});
    if(!ed){y.log.push({t:now(),a:"تسجيل الملف وإحالته على "+units.join("، ")});D.unshift(y)}else y.log.push({t:now(),a:"تعديل معطيات الملف"});
    save();aud(ed?"تعديل ملف":"تسجيل ملف وإحالته",y.ref);toast(ed?"تم حفظ التعديلات":"تم تسجيل الملف "+y.ref);show("list");if(ed)openF(y.id)};
   dup?confirmBox(`يوجد ملف مسجل بنفس رقم الوارد <b>${esc(v.ref)}</b>: ${esc(dup.subject)}. هل تريد المتابعة؟`,"متابعة التسجيل",doSave):doSave()}}
@@ -409,7 +418,7 @@ function openF(id){const x=D.find(y=>y.id==id);if(!x)return;const E=canEdit();
  openDlg(`<div class="dhd"><div><div class="ttl" id="dT">${esc(x.subject)}</div><div class="dsub">${urgB(x)} ${st(x)} ${dueChip(x)}</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
  <div class="kvg">${rowI("رقم الوارد",`<span class="refc">${esc(x.ref||"—")}</span><button type="button" class="qcp" id="cpR" title="نسخ المرجع" aria-label="نسخ المرجع"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>`)}
  ${rowI("تاريخ الوارد",fmt(x.recv))}${rowI("متوصل به من طرف",esc(x.source))}
- ${rowI("تعليمات السيد المدير",esc([x.instr,x.instr2].filter(Boolean).join(" — ")))}${rowI("الوحدة الإدارية المعنية",esc(unitsTxt(x)))}${rowI("تاريخ الإحالة",fmt(x.refDate))}
+ ${rowI("تعليمات السيد المدير",esc([x.instr,x.instr2].filter(Boolean).join(" — ")))}${rowI("الوحدة الإدارية المعنية",esc(unitsTxt(x)))}${(x.coord||[]).length?rowI("التنسيق مع",esc(x.coord.join("، "))):""}${rowI("تاريخ الإحالة",fmt(x.refDate))}
  ${rowI("الأجل",x.due?fmt(x.due)+" "+dLeft(x):"")}</div>
  ${x.qfile?`<div class="frow"><span class="dlic">${ic("file",18)}</span><span><b>${esc(x.qfile)}</b><small>${x.qsize?sz(x.qsize):""}</small></span><button class="btn o sm" type="button" id="vQ">${ic("search",15)}عرض</button><button class="btn o sm" type="button" id="dQ">${ic("save",15)}تحميل</button></div><div id="pv"></div>`:""}
  ${x.status==2?`<div class="ansb"><b>${ic("done",16)}تم الجواب</b><span>${x.ansDate?"بتاريخ "+fmt(x.ansDate):""}${x.ansRef?" · المرجع: "+esc(x.ansRef):""}</span>${x.afile?`<button class="btn o sm" type="button" id="dA">${ic("save",15)}${esc(x.afile)}</button>`:""}</div>`:""}
@@ -447,7 +456,7 @@ function quickF(id,after){const x=D.find(y=>y.id==id);if(!x)return;const last=(x
  $("qL").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();$("qB").click()}});$("qO").onclick=()=>openF(x.id);setTimeout(()=>$("qL").focus(),60)}
 function printRef(x){const row=(k,v)=>`<tr><th>${k}</th><td>${v||"—"}</td></tr>`;
  const one=u=>`<div class="pb">${LETTERHEAD()}<h1>ورقة إحالة</h1><div class="s">الرباط في ${fmt(x.refDate||today)}</div>
- <table class="kvt">${row("إلى",esc(u))}${row("رقم الوارد",`<bdi dir="ltr">${esc(x.ref)}</bdi>`)}${row("تاريخ الوارد",fmt(x.recv))}${row("متوصل به من طرف",esc(x.source))}${row("الموضوع",esc(x.subject))}${row("تعليمات السيد المدير",esc([x.instr,x.instr2].filter(Boolean).join(" — ")))}${x.urg?row("درجة الاستعجال",`<b>${URG[x.urg]}</b>`):""}${(x.units||[]).length>1?row("بتنسيق مع",esc(x.units.filter(v=>v!=u).join("، "))):""}${row("الأجل",x.due?`<b>${fmt(x.due)}</b>`:"")}</table>
+ <table class="kvt">${row("إلى",esc(u))}${row("رقم الوارد",`<bdi dir="ltr">${esc(x.ref)}</bdi>`)}${row("تاريخ الوارد",fmt(x.recv))}${row("متوصل به من طرف",esc(x.source))}${row("الموضوع",esc(x.subject))}${row("تعليمات السيد المدير",esc([x.instr,x.instr2].filter(Boolean).join(" — ")))}${x.urg?row("درجة الاستعجال",`<b>${URG[x.urg]}</b>`):""}${(()=>{const c=[...new Set([...(x.units||[]),...(x.coord||[])])].filter(v=>v!=u);return c.length?row("بتنسيق مع",esc(c.join("، "))):""})()}${row("الأجل",x.due?`<b>${fmt(x.due)}</b>`:"")}</table>
  <div class="sig"><div>كتابة مديرية الشؤون الإسلامية</div></div></div>`;
  printDoc("ورقة إحالة "+(x.ref||""),(x.units||[]).map(one).join("")||one("—"),{portrait:true,raw:true});x.log=x.log||[];if(!x.refPrinted){x.refPrinted=1;save()}}
 function remindF(x){const U=x.units||[];const n=isLate(x)?-daysTo(x.due):0;
