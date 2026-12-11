@@ -360,7 +360,7 @@ function bindMPick(id,ph,onCh){const uc=$(id+"C"),ut=$(id+"T"),us=$(id+"S");cons
  const upd=()=>{const n=get().map(v=>v=="__o"?"أخرى":v);us.textContent=n.length?n.join("، "):ph;us.classList.toggle("ph",!n.length);onCh&&onCh(get())};
  ut.onclick=()=>{uc.hidden=!uc.hidden;ut.classList.toggle("open",!uc.hidden)};uc.addEventListener("change",upd);
  document.addEventListener("click",function h(ev){if(!document.body.contains(uc)){document.removeEventListener("click",h);return}if(!uc.hidden&&!ev.target.closest("#"+id+"W")){uc.hidden=true;ut.classList.remove("open")}});upd();return get}
-const isCoord=v=>/تنسيق/.test(v);
+const isCoord=v=>/تنسيق/.test(nz(v));
 function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,urg:0,units:[],recv:today,status:0};
  const iP=(x.instr||"").split(/\s*،\s*/).filter(Boolean),iSel=iP.filter(v=>INS.includes(v)),iOth=iP.filter(v=>!INS.includes(v)).join("، "),other=!!iOth;if(other)iSel.push("__o");const cOth=(x.coord||[]).filter(u=>!UNITS.includes(u)).join("، ");
  $("main").innerHTML=head(ed?"تعديل ملف":"تسجيل ملف وارد",ed?esc(x.ref||""):"تسجيل المراسلة الواردة وإحالتها على الوحدة الإدارية المعنية","","add")+
@@ -381,8 +381,9 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  </div><div class="actions"><button class="btn" type="submit">${ic("save",16)}${ed?"حفظ التعديلات":"تسجيل وإحالة"}</button>${ed?`<button class="btn o" type="button" id="cancelE">إلغاء</button>`:""}</div></form>`;
  {const ss=$("frm").querySelector("[name=source]");ss.onchange=()=>{const o=ss.value=="__o";$("srcO").hidden=!o;const i=$("srcO").querySelector("input");i.required=o;if(o)i.focus()};$("srcO").querySelector("input").required=ss.value=="__o"}
  {const si=$("frm").querySelector("[name=subject]");let tm;const go=()=>{const L=bkSimilar(si.value);const b=$("simB");b.hidden=!L.length;b.innerHTML=L.length?`<div class="simb"><b>${ic("base",15)}أجوبة مشابهة في بنك الأجوبة البرلمانية</b>${L.map(y=>`<button type="button" class="simi" data-sb="${y.id}"><span>${esc(y.subject||"")}</span><small>${esc(y.ref||"—")} · ${esc(y.house||"")} · ${fmt(y.date)}</small></button>`).join("")}</div>`:"";b.querySelectorAll("[data-sb]").forEach(z=>z.onclick=()=>openB(z.dataset.sb))};si.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(go,300)});if(si.value)go()}
- const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{const o=v.includes("__o");$("insO").hidden=!o;const c=v.some(isCoord);$("coW").hidden=!c;if(!c)$("coO").hidden=true;else if(window._coG)$("coO").hidden=!_coG().includes("__o")});
+ const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{const o=v.includes("__o");$("insO").hidden=!o;const c=v.some(isCoord)||(o&&isCoord($("insO").querySelector("input").value));$("coW").hidden=!c;if(!c)$("coO").hidden=true;else if(window._coG)$("coO").hidden=!_coG().includes("__o")});
  const getC=window._coG=bindMPick("co","اختر الوحدات المعنية بالتنسيق",v=>{$("coO").hidden=!v.includes("__o")||$("coW").hidden});
+ $("insO").querySelector("input").addEventListener("input",()=>$("insC").dispatchEvent(new Event("change")));
  const getU=bindUnitPick();
  $("cancelE")&&($("cancelE").onclick=()=>{show("list");openF(x.id)});
  {const si=$("frm").querySelector('[name="subject"]'),ri=$("frm").querySelector('[name="ref"]');if(si&&!ed){const w=document.createElement("div");w.className="dupw";w.hidden=true;si.closest("label,.fld").after(w);
@@ -391,7 +392,7 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  si.addEventListener("input",chk);ri&&ri.addEventListener("input",chk)}}
  $("frm").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const units=getU();
   if(!units.length){$("utog").closest(".fld").classList.add("invalid");toast("يُرجى اختيار الوحدة الإدارية المعنية");return}
-  const iv=getI(),instr=iv.map(z=>z=="__o"?(v.instrO||"").trim():z).filter(Boolean).join("، ");const coord=iv.some(isCoord)?getC().map(z=>z=="__o"?(v.coordO||"").trim():z).filter(Boolean):[];
+  const iv=getI(),instr=iv.map(z=>z=="__o"?(v.instrO||"").trim():z).filter(Boolean).join("، ");const coord=(iv.some(isCoord)||(iv.includes("__o")&&isCoord(v.instrO)))?getC().map(z=>z=="__o"?(v.coordO||"").trim():z).filter(Boolean):[];
   if(v.source=="__o"){v.source=(v.sourceO||"").trim();if(!v.source){toast("يُرجى كتابة الجهة المرسلة");return}}
   const dup=D.find(y=>y.id!=x.id&&y.ref&&nz(y.ref).trim()==nz(v.ref).trim());
   const doSave=()=>{const y=ed?x:{id:uid(),status:0,log:[],created:now(),refDate:today,type:0};
