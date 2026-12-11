@@ -362,7 +362,7 @@ function bindMPick(id,ph,onCh){const uc=$(id+"C"),ut=$(id+"T"),us=$(id+"S");cons
  document.addEventListener("click",function h(ev){if(!document.body.contains(uc)){document.removeEventListener("click",h);return}if(!uc.hidden&&!ev.target.closest("#"+id+"W")){uc.hidden=true;ut.classList.remove("open")}});upd();return get}
 const isCoord=v=>/تنسيق/.test(v);
 function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,urg:0,units:[],recv:today,status:0};
- const iP=(x.instr||"").split(/\s*،\s*/).filter(Boolean),iSel=iP.filter(v=>INS.includes(v)),iOth=iP.filter(v=>!INS.includes(v)).join("، "),other=!!iOth;if(other)iSel.push("__o");
+ const iP=(x.instr||"").split(/\s*،\s*/).filter(Boolean),iSel=iP.filter(v=>INS.includes(v)),iOth=iP.filter(v=>!INS.includes(v)).join("، "),other=!!iOth;if(other)iSel.push("__o");const cOth=(x.coord||[]).filter(u=>!UNITS.includes(u)).join("، ");
  $("main").innerHTML=head(ed?"تعديل ملف":"تسجيل ملف وارد",ed?esc(x.ref||""):"تسجيل المراسلة الواردة وإحالتها على الوحدة الإدارية المعنية","","add")+
  `<form class="panel" id="frm"><div class="f">
  <label class="fld">رقم الوارد<input name="ref" required value="${esc(x.ref||"")}" dir="auto"></label>
@@ -375,13 +375,14 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  <label class="fld">درجة الاستعجال<select name="urg">${URG.map((u,i)=>`<option value="${i}" ${x.urg==i?"selected":""}>${u}</option>`).join("")}</select></label>
  <label class="fld full" id="insO" ${other?"":"hidden"}>تعليمات أخرى<input name="instrO" value="${esc(iOth)}" placeholder="اكتب تعليمات السيد المدير"></label>
  <div class="full">${unitPick(x.units||[])}</div>
- <div class="full" id="coW" hidden>${mPick("co","الوحدات الإدارية المقترحة للتنسيق",UNITS,x.coord||[])}<small class="fh">اختر الوحدات التي سيتم التنسيق معها</small></div>
+ <div class="full" id="coW" hidden>${mPick("co","الوحدات الإدارية المقترحة للتنسيق",UNITS,(x.coord||[]).filter(u=>UNITS.includes(u)).concat(cOth?["__o"]:[])).replace('</div></div>','<label><input type="checkbox" value="__o" '+(cOth?"checked":"")+'><span>أخرى</span></label></div></div>')}<small class="fh">اختر الوحدات التي سيتم التنسيق معها</small></div>
+ <label class="fld full" id="coO" ${cOth?"":"hidden"}>تنسيق آخر<input name="coordO" value="${esc(cOth)}" placeholder="اكتب الجهة أو التعليمات الخاصة بالتنسيق"></label>
  <label class="fld">الأجل<input name="due" type="date" value="${esc(x.due||"")}"><small class="fh">اتركه فارغاً إذا لم يُحدد أجل</small></label>
  </div><div class="actions"><button class="btn" type="submit">${ic("save",16)}${ed?"حفظ التعديلات":"تسجيل وإحالة"}</button>${ed?`<button class="btn o" type="button" id="cancelE">إلغاء</button>`:""}</div></form>`;
  {const ss=$("frm").querySelector("[name=source]");ss.onchange=()=>{const o=ss.value=="__o";$("srcO").hidden=!o;const i=$("srcO").querySelector("input");i.required=o;if(o)i.focus()};$("srcO").querySelector("input").required=ss.value=="__o"}
  {const si=$("frm").querySelector("[name=subject]");let tm;const go=()=>{const L=bkSimilar(si.value);const b=$("simB");b.hidden=!L.length;b.innerHTML=L.length?`<div class="simb"><b>${ic("base",15)}أجوبة مشابهة في بنك الأجوبة البرلمانية</b>${L.map(y=>`<button type="button" class="simi" data-sb="${y.id}"><span>${esc(y.subject||"")}</span><small>${esc(y.ref||"—")} · ${esc(y.house||"")} · ${fmt(y.date)}</small></button>`).join("")}</div>`:"";b.querySelectorAll("[data-sb]").forEach(z=>z.onclick=()=>openB(z.dataset.sb))};si.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(go,300)});if(si.value)go()}
- const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{const o=v.includes("__o");$("insO").hidden=!o;$("coW").hidden=!v.some(isCoord)});
- const getC=bindMPick("co","اختر الوحدات المعنية بالتنسيق");
+ const getI=bindMPick("ins","اختر تعليمات السيد المدير",v=>{const o=v.includes("__o");$("insO").hidden=!o;const c=v.some(isCoord);$("coW").hidden=!c;if(!c)$("coO").hidden=true;else if(window._coG)$("coO").hidden=!_coG().includes("__o")});
+ const getC=window._coG=bindMPick("co","اختر الوحدات المعنية بالتنسيق",v=>{$("coO").hidden=!v.includes("__o")||$("coW").hidden});
  const getU=bindUnitPick();
  $("cancelE")&&($("cancelE").onclick=()=>{show("list");openF(x.id)});
  {const si=$("frm").querySelector('[name="subject"]'),ri=$("frm").querySelector('[name="ref"]');if(si&&!ed){const w=document.createElement("div");w.className="dupw";w.hidden=true;si.closest("label,.fld").after(w);
@@ -390,7 +391,7 @@ function formV(x){if(!canEdit())return show("home");const ed=!!x;x=x||{type:0,ur
  si.addEventListener("input",chk);ri&&ri.addEventListener("input",chk)}}
  $("frm").onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const units=getU();
   if(!units.length){$("utog").closest(".fld").classList.add("invalid");toast("يُرجى اختيار الوحدة الإدارية المعنية");return}
-  const iv=getI(),instr=iv.map(z=>z=="__o"?(v.instrO||"").trim():z).filter(Boolean).join("، ");const coord=iv.some(isCoord)?getC():[];
+  const iv=getI(),instr=iv.map(z=>z=="__o"?(v.instrO||"").trim():z).filter(Boolean).join("، ");const coord=iv.some(isCoord)?getC().map(z=>z=="__o"?(v.coordO||"").trim():z).filter(Boolean):[];
   if(v.source=="__o"){v.source=(v.sourceO||"").trim();if(!v.source){toast("يُرجى كتابة الجهة المرسلة");return}}
   const dup=D.find(y=>y.id!=x.id&&y.ref&&nz(y.ref).trim()==nz(v.ref).trim());
   const doSave=()=>{const y=ed?x:{id:uid(),status:0,log:[],created:now(),refDate:today,type:0};
