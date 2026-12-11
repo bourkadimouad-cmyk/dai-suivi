@@ -1083,3 +1083,5 @@ html body #insC.cobig{max-height:min(75vh,680px);transition:max-height .25s}
 /* ===== full-width workspace on large screens ===== */
 html body main{max-width:none!important;padding-inline:clamp(16px,2.2vw,40px)!important}
 html body .foot-in,html body .foot-b{max-width:none!important}
+html body #insC.cobig{position:relative!important;top:4px!important;max-height:none!important;overflow:visible!important}
+html body .cohd .cox{display:none!important}
