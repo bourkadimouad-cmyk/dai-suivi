@@ -48,7 +48,7 @@ async function snap(db, k) {
   const old = (await db.prepare("SELECT k FROM meta WHERE k LIKE ? ORDER BY t DESC LIMIT -1 OFFSET 14").bind("h:" + k + ":%").all()).results || [];
   for (const o of old) await db.batch([db.prepare("DELETE FROM chunks WHERE k=?").bind(o.k), db.prepare("DELETE FROM meta WHERE k=?").bind(o.k)]);
 }
-const SECH = { "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()", "cross-origin-opener-policy": "same-origin" };
+const SECH = { "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()", "cross-origin-opener-policy": "same-origin", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
 const dayOf = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
 function accessIat(req) {
   const j = req.headers.get("cf-access-jwt-assertion"); if (!j) return null;
