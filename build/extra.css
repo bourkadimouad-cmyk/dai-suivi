@@ -1120,3 +1120,6 @@ html body #loginV .lfoot{width:38.5%!important;color:#4d5b6b!important;z-index:3
 html body #loginV .ltitle .subT{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;filter:none!important}
 @media (min-width:1024px){html body #loginV .lside{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}}
 .devlock #lf{visibility:hidden}
+body.boot,body.devlock{background:#0f2f57!important}
+body.boot>*:not(.cfm),body.devlock>*:not(#devB){visibility:hidden!important}
+body.devlock #devB{background:#0f2f57}

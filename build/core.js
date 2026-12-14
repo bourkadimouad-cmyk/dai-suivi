@@ -122,6 +122,8 @@ const DBREADY=(async()=>{await KV.open();if(!/^https?:/.test(location.protocol))
  if(!s){netFail();await new Promise(()=>{})}
  REMOTE=true;SECC=s.v?JSON.parse(s.v):{acc:{}};SECV=s.ver||0;
  const h=document.querySelector(".login .hint");if(h&&Object.keys(SECC.acc).length)h.remove()})();
+/* لا يظهر شيء قبل التأكد من أن الجهاز موثوق */
+DBREADY.finally(()=>document.body.classList.remove("boot"));
 (function(){const lf=$("lf"),btn=lf.querySelector("button[type=submit]");const rm=document.createElement("label");rm.className="remb";rm.innerHTML='<input type="checkbox" id="lrem"><span>البقاء متصلاً طيلة اليوم (على حاسوب المكتب فقط)</span>';lf.insertBefore(rm,btn);
  {const cw=document.createElement("div");cw.className="capsw";cw.hidden=true;cw.textContent="تنبيه: زر الأحرف الكبيرة (Caps Lock) مفعّل";$("lerr").before(cw);const ck=e=>{if(e.getModifierState)cw.hidden=!e.getModifierState("CapsLock")};$("lp").addEventListener("keyup",ck);$("lp").addEventListener("keydown",ck)}
  const fg=document.createElement("button");fg.type="button";fg.className="lnk forgot";fg.textContent="نسيت كلمة المرور؟";btn.after(fg);fg.onclick=forgotPw})();
