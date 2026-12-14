@@ -22,9 +22,11 @@ while True:
     if kind == "script" and 'id="pdfw"' in attrs:
         pdfw = put(body, ".js"); moved += 1
     elif kind == "script" and pdfw and 'getElementById("pdfw")' in body:
-        out.append('<script>try{pdfjsLib.GlobalWorkerOptions.workerSrc="%s"}catch(e){}</script>' % pdfw)
+        out.append('<script type="module">try{pdfjsLib.GlobalWorkerOptions.workerSrc="%s"}catch(e){}</script>' % pdfw)
     elif kind == "script" and len(body) > 40000 and not is_app and "type=" not in attrs:
         out.append('<script src="%s"></script>' % put(body, ".js")); moved += 1
+    elif kind == "script" and len(body) > 40000 and 'type="module"' in attrs:
+        out.append('<script type="module" src="%s"></script>' % put(body, ".js")); moved += 1
     elif kind == "style" and len(body) > 40000:
         out.append('<link rel="stylesheet" href="%s">' % put(body, ".css")); moved += 1
     else:

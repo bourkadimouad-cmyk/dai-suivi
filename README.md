@@ -20,6 +20,7 @@ Role lists: `VIEWS=` in `build/core.js`.
 - `dt_sec` is written with `base` version; conflicts are merged (`secPush`). Server refuses an empty `dt_sec`.
 - Server (`_worker.js`): DELETE only on `f:*` attachments; daily snapshot of every `dt_*` key before overwrite (`h:<key>:<t>`, last 14 kept); server log `slog` (devices, access, backups) shown in settings; security headers (HSTS, X-Frame-Options, CSP frame-ancestors); `/api/push/*` requires a trusted device.
 - 2FA (TOTP, Google Authenticator): per account, server-verified (`/api/tfa/*`, tables `tfa`, `tfas`, `tfacfg`). When enforced (settings, sec only; requires sec enrolled), every data API needs a device session valid N hours (default 24). 8 one-time backup codes per account. sec can enroll/reset/cancel any account; each user can enroll/reset own. Trusted devices: only admin devices (`adm`, first/oldest device) create activation codes and delete devices. QR lib: build/qr.js (MIT).
+- Hardening: pdf.js 4.10.38 legacy (module, embedded in index_src.html; split.py moves it to /a/*.js), getDocument with isEvalSupported:false. CSP adds connect-src 'self' data: blob:. Security push alerts to admin devices (`pushAdm`): new device, 3 wrong 2FA codes, 2FA cancelled/stopped, device deleted. Non-admin devices unused 90 days are removed.
 - Known limit: all accounts share one DK, so role separation is enforced by the UI, not cryptographically/server-side.
 - Secrets live in Cloudflare env: `RESEND_KEY` (weekly email backup). VAPID keys generated and stored in D1.
 

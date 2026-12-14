@@ -20,6 +20,9 @@ async function init(db) {
   for (const q of ["ALTER TABLE devices ADD COLUMN adm INTEGER DEFAULT 0", "ALTER TABLE dcodes ADD COLUMN adm INTEGER DEFAULT 0", "ALTER TABLE tfa ADD COLUMN req INTEGER DEFAULT 0"]) { try { await db.prepare(q).run(); } catch (e) {} }
   // جهاز مسؤول واحد على الأقل: الأقدم إن لم يوجد
   await db.prepare("UPDATE devices SET adm=1 WHERE id=(SELECT id FROM devices ORDER BY t LIMIT 1) AND NOT EXISTS (SELECT 1 FROM devices WHERE adm=1)").run();
+  // حذف الأجهزة غير المستعملة منذ 90 يوماً (ما عدا المسؤولة)
+  { const old = Date.now() - 90 * 864e5; for (const t of ["tfas", "psubs"]) { try { await db.prepare("DELETE FROM " + t + " WHERE dev IN (SELECT id FROM devices WHERE adm=0 AND COALESCE(last,t)<?)").bind(old).run(); } catch (e) {} }
+    try { await db.prepare("DELETE FROM devices WHERE adm=0 AND COALESCE(last,t)<?").bind(old).run(); } catch (e) {} }
   ready = true;
 }
 async function read(db, k) {
@@ -54,7 +57,7 @@ async function snap(db, k) {
   const old = (await db.prepare("SELECT k FROM meta WHERE k LIKE ? ORDER BY t DESC LIMIT -1 OFFSET 14").bind("h:" + k + ":%").all()).results || [];
   for (const o of old) await db.batch([db.prepare("DELETE FROM chunks WHERE k=?").bind(o.k), db.prepare("DELETE FROM meta WHERE k=?").bind(o.k)]);
 }
-const SECH = { "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()", "cross-origin-opener-policy": "same-origin", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
+const SECH = { "strict-transport-security": "max-age=31536000; includeSubDomains", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' data: blob:", "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()", "cross-origin-opener-policy": "same-origin", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
 const dayOf = t => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
 function accessIat(req) {
   const j = req.headers.get("cf-access-jwt-assertion"); if (!j) return null;
@@ -102,6 +105,8 @@ async function pushOne(db, sub, msg) {
   if (r.status === 404 || r.status === 410) await db.prepare("DELETE FROM psubs WHERE ep=?").bind(ep).run();
   return r.status;
 }
+// إنذار أمني: إشعار لكل الأجهزة المسؤولة
+async function pushAdm(db, ctx, body) { const run = (async () => { try { await pushInit(db); const r = await db.prepare("SELECT p.sub FROM psubs p JOIN devices d ON d.id=p.dev WHERE d.adm=1").all(); for (const x of r.results || []) { try { await pushOne(db, JSON.parse(x.sub), { title: "تنبيه أمني – منصة تتبع الملفات", body, tag: "sec" + Date.now() }); } catch (e) {} } } catch (e) {} })(); if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run; }
 async function pushAll(db, msg, dev) {
   const subs = (dev ? await db.prepare("SELECT sub FROM psubs WHERE dev=?").bind(dev).all() : await db.prepare("SELECT sub FROM psubs").all()).results || [];
   const out = []; for (const s of subs) { try { out.push(await pushOne(db, JSON.parse(s.sub), msg)) } catch (e) { out.push("err") } }
@@ -179,7 +184,7 @@ export default {
           let ok = false, how = "";
           if (/^\d{6}$/.test(code)) { const st = await totpOk(a.sec, code, a.last); if (st) { ok = true; how = "تطبيق"; await env.DB.prepare("UPDATE tfa SET last=? WHERE acc=?").bind(st, acc).run(); } }
           else if (code.length === 10) { const L = JSON.parse(a.bk || "[]"), h = await sha(code), i = L.indexOf(h); if (i >= 0) { L.splice(i, 1); ok = true; how = "رمز احتياطي (متبقٍّ " + L.length + ")"; await env.DB.prepare("UPDATE tfa SET bk=? WHERE acc=?").bind(JSON.stringify(L), acc).run(); } }
-          if (!ok) { await env.DB.prepare("INSERT INTO dfail (ip,n,t) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-t>900000 THEN 1 ELSE n+1 END, t=?").bind("t:" + ip, now, now, now).run(); await slog(env.DB, dev, req, "رمز تحقق خاطئ لحساب " + acc); return J({ error: "code" }, 403); }
+          if (!ok) { await env.DB.prepare("INSERT INTO dfail (ip,n,t) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN ?-t>900000 THEN 1 ELSE n+1 END, t=?").bind("t:" + ip, now, now, now).run(); await slog(env.DB, dev, req, "رمز تحقق خاطئ لحساب " + acc); if ((f && now - f.t < 900000 ? f.n + 1 : 1) === 3) await pushAdm(env.DB, ctx, "3 رموز تحقق خاطئة متتالية لحساب " + acc + " من الجهاز «" + (dev.name || dev.id) + "»."); return J({ error: "code" }, 403); }
           await env.DB.prepare("DELETE FROM dfail WHERE ip=?").bind("t:" + ip).run();
           const exp = now + Math.min(Math.max(+cfg.hours || 24, 1), 720) * 3600000;
           await env.DB.prepare("INSERT INTO tfas (dev,acc,exp) VALUES (?,?,?) ON CONFLICT(dev) DO UPDATE SET acc=excluded.acc, exp=excluded.exp").bind(dev.id, acc, exp).run();
@@ -207,7 +212,7 @@ export default {
         if (p[1] === "acc" && p[2] && req.method === "DELETE") {
           const acc = p[2]; if (!ACC.test(acc)) return J({ error: "acc" }, 400); if (!may(acc) || (cfg.on && ses.acc !== "sec")) return J({ error: "admin" }, 403);
           await env.DB.batch([env.DB.prepare("DELETE FROM tfa WHERE acc=?").bind(acc), env.DB.prepare("DELETE FROM tfas WHERE acc=?").bind(acc)]);
-          await slog(env.DB, dev, req, "إلغاء التحقق بخطوتين لحساب " + acc); return J({ ok: 1 });
+          await slog(env.DB, dev, req, "إلغاء التحقق بخطوتين لحساب " + acc); await pushAdm(env.DB, ctx, "تم إلغاء التحقق بخطوتين لحساب " + acc + " من الجهاز «" + (dev.name || dev.id) + "»."); return J({ ok: 1 });
         }
         if (p[1] === "req" && req.method === "POST") {
           if (cfg.on && !(ses && ses.acc === "sec")) return J({ error: "admin" }, 403);
@@ -220,7 +225,7 @@ export default {
           const b = await req.json().catch(() => ({})), on = b.on ? 1 : 0, hours = Math.min(Math.max(Math.round(+b.hours || 24), 1), 720);
           if (on) { const s = await env.DB.prepare("SELECT sec FROM tfa WHERE acc='sec'").first(); if (!s || !s.sec) return J({ error: "secfirst" }, 400); }
           await env.DB.prepare("INSERT INTO tfacfg (k,v) VALUES ('cfg',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({ on, hours })).run();
-          await slog(env.DB, dev, req, (on ? "تفعيل" : "إيقاف") + " التحقق بخطوتين (مدة الصلاحية " + hours + " ساعة)"); return J({ ok: 1, on, hours });
+          await slog(env.DB, dev, req, (on ? "تفعيل" : "إيقاف") + " التحقق بخطوتين (مدة الصلاحية " + hours + " ساعة)"); if (cfg.on && !on) await pushAdm(env.DB, ctx, "تم إيقاف فرض التحقق بخطوتين من الجهاز «" + (dev.name || dev.id) + "»."); return J({ ok: 1, on, hours });
         }
         return J({ error: "nf" }, 404);
       }
@@ -267,6 +272,7 @@ export default {
         const tok = rnd(40, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), id = rnd(10);
         await env.DB.prepare("INSERT INTO devices (id,h,name,t,last,adm) VALUES (?,?,?,?,?,?)").bind(id, await sha(tok), name, now, now, adm).run();
         await slog(env.DB, { id, name }, req, "تفعيل جهاز جديد");
+        if (n.c) await pushAdm(env.DB, ctx, "تم تفعيل جهاز جديد: " + name + (adm ? " (مسؤول)" : "") + ". إذا لم تكن أنت، احذفه فوراً من الإعدادات.");
         return J({ token: tok, id });
       }
       if (!dev) return J({ error: "device" }, 401);
@@ -281,7 +287,7 @@ export default {
         }
         if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last, adm FROM devices ORDER BY t").all(); return J({ me: dev.id, adm: isAdm, list: r.results || [] }); }
         if (p[1] === "log" && req.method === "GET") { const r = await env.DB.prepare("SELECT t, dev, ip, act FROM slog ORDER BY t DESC LIMIT 200").all(); return J({ list: r.results || [] }); }
-        if (p[1] && req.method === "DELETE") { if (!isAdm) return J({ error: "admin" }, 403); if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
+        if (p[1] && req.method === "DELETE") { if (!isAdm) return J({ error: "admin" }, 403); if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await pushAdm(env.DB, ctx, "تم حذف جهاز موثوق من الجهاز «" + (dev.name || dev.id) + "»."); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
       }
       if (p[0] === "ver" && req.method === "GET") {
         const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%' AND k NOT LIKE 'h:%'").all();
