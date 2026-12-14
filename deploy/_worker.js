@@ -21,8 +21,8 @@ async function init(db) {
   // جهاز مسؤول واحد على الأقل: الأقدم إن لم يوجد
   await db.prepare("UPDATE devices SET adm=1 WHERE id=(SELECT id FROM devices ORDER BY t LIMIT 1) AND NOT EXISTS (SELECT 1 FROM devices WHERE adm=1)").run();
   // حذف الأجهزة غير المستعملة منذ 90 يوماً (ما عدا المسؤولة)
-  { const old = Date.now() - 90 * 864e5; for (const t of ["tfas", "psubs"]) { try { await db.prepare("DELETE FROM " + t + " WHERE dev IN (SELECT id FROM devices WHERE adm=0 AND COALESCE(last,t)<?)").bind(old).run(); } catch (e) {} }
-    try { await db.prepare("DELETE FROM devices WHERE adm=0 AND COALESCE(last,t)<?").bind(old).run(); } catch (e) {} }
+  { const old = Date.now() - 90 * 864e5; for (const t of ["tfas", "psubs"]) { try { await db.prepare("DELETE FROM " + t + " WHERE dev IN (SELECT id FROM devices WHERE COALESCE(last,t)<? AND id<>(SELECT id FROM devices ORDER BY COALESCE(last,t) DESC LIMIT 1))").bind(old).run(); } catch (e) {} }
+    try { await db.prepare("DELETE FROM devices WHERE COALESCE(last,t)<? AND id<>(SELECT id FROM devices ORDER BY COALESCE(last,t) DESC LIMIT 1)").bind(old).run(); } catch (e) {} }
   ready = true;
 }
 async function read(db, k) {
@@ -105,8 +105,8 @@ async function pushOne(db, sub, msg) {
   if (r.status === 404 || r.status === 410) await db.prepare("DELETE FROM psubs WHERE ep=?").bind(ep).run();
   return r.status;
 }
-// إنذار أمني: إشعار لكل الأجهزة المسؤولة
-async function pushAdm(db, ctx, body) { const run = (async () => { try { await pushInit(db); const r = await db.prepare("SELECT p.sub FROM psubs p JOIN devices d ON d.id=p.dev WHERE d.adm=1").all(); for (const x of r.results || []) { try { await pushOne(db, JSON.parse(x.sub), { title: "تنبيه أمني – منصة تتبع الملفات", body, tag: "sec" + Date.now() }); } catch (e) {} } } catch (e) {} })(); if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run; }
+// إنذار أمني: إشعار لكل الأجهزة
+async function pushAdm(db, ctx, body) { const run = (async () => { try { await pushInit(db); const r = await db.prepare("SELECT sub FROM psubs").all(); for (const x of r.results || []) { try { await pushOne(db, JSON.parse(x.sub), { title: "تنبيه أمني – منصة تتبع الملفات", body, tag: "sec" + Date.now() }); } catch (e) {} } } catch (e) {} })(); if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run; }
 async function pushAll(db, msg, dev) {
   const subs = (dev ? await db.prepare("SELECT sub FROM psubs WHERE dev=?").bind(dev).all() : await db.prepare("SELECT sub FROM psubs").all()).results || [];
   const out = []; for (const s of subs) { try { out.push(await pushOne(db, JSON.parse(s.sub), msg)) } catch (e) { out.push("err") } }
@@ -272,22 +272,20 @@ export default {
         const tok = rnd(40, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), id = rnd(10);
         await env.DB.prepare("INSERT INTO devices (id,h,name,t,last,adm) VALUES (?,?,?,?,?,?)").bind(id, await sha(tok), name, now, now, adm).run();
         await slog(env.DB, { id, name }, req, "تفعيل جهاز جديد");
-        if (n.c) await pushAdm(env.DB, ctx, "تم تفعيل جهاز جديد: " + name + (adm ? " (مسؤول)" : "") + ". إذا لم تكن أنت، احذفه فوراً من الإعدادات.");
+        if (n.c) await pushAdm(env.DB, ctx, "تم تفعيل جهاز جديد: " + name + ". إذا لم تكن أنت، احذفه فوراً من الإعدادات.");
         return J({ token: tok, id });
       }
       if (!dev) return J({ error: "device" }, 401);
       if (p[0] === "dev") {
-        const isAdm = !!dev.adm;
         if (p[1] === "code" && req.method === "POST") {
-          if (!isAdm) return J({ error: "admin" }, 403);
-          const cb = await req.json().catch(() => ({})), ca = cb.adm ? 1 : 0;
-          const code = rnd(8), exp = Date.now() + 15 * 60000; await slog(env.DB, dev, req, "إنشاء رمز تفعيل جهاز" + (ca ? " مسؤول" : ""));
+          const ca = 0;
+          const code = rnd(8), exp = Date.now() + 15 * 60000; await slog(env.DB, dev, req, "إنشاء رمز تفعيل جهاز");
           await env.DB.batch([env.DB.prepare("DELETE FROM dcodes WHERE exp<?").bind(Date.now()), env.DB.prepare("INSERT INTO dcodes (h,exp,adm) VALUES (?,?,?)").bind(await sha(code), exp, ca)]);
           return J({ code: code.slice(0, 4) + "-" + code.slice(4), exp });
         }
-        if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last, adm FROM devices ORDER BY t").all(); return J({ me: dev.id, adm: isAdm, list: r.results || [] }); }
+        if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last, adm FROM devices ORDER BY t").all(); return J({ me: dev.id, adm: true, list: r.results || [] }); }
         if (p[1] === "log" && req.method === "GET") { const r = await env.DB.prepare("SELECT t, dev, ip, act FROM slog ORDER BY t DESC LIMIT 200").all(); return J({ list: r.results || [] }); }
-        if (p[1] && req.method === "DELETE") { if (!isAdm) return J({ error: "admin" }, 403); if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await pushAdm(env.DB, ctx, "تم حذف جهاز موثوق من الجهاز «" + (dev.name || dev.id) + "»."); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
+        if (p[1] && req.method === "DELETE") { if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await pushAdm(env.DB, ctx, "تم حذف جهاز موثوق من الجهاز «" + (dev.name || dev.id) + "»."); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
       }
       if (p[0] === "ver" && req.method === "GET") {
         const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%' AND k NOT LIKE 'h:%'").all();
