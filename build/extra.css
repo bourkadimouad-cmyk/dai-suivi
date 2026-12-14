@@ -1124,3 +1124,4 @@ body.boot,body.devlock{background:#0f2f57!important}
 body.boot>*:not(.cfm),body.devlock>*:not(#devB){visibility:hidden!important}
 body.devlock #devB{background:#0f2f57}
 #devB h3,#devB p{text-align:center;justify-content:center}
+.mark svg,.boot-mark svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
