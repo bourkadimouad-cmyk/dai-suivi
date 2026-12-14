@@ -1173,3 +1173,4 @@ html body #loginV .lform{position:relative!important;z-index:1!important;margin:
 @keyframes lgPopL{0%,45%{transform:scale(0)}55%,88%{transform:scale(1)}100%{transform:scale(0)}}
 @keyframes lgChkL{0%,55%{stroke-dashoffset:20}65%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}
 @media(prefers-reduced-motion:reduce){.llogo.play *,.lgL *{animation:none!important}.lgL .frm{stroke-dasharray:100 100}}
+.boot .lgI .frm,.topbar .lgI .frm{stroke:#8ec5ff}.boot .lgI .trk,.topbar .lgI .trk{stroke:rgba(255,255,255,.16)}
