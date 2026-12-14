@@ -521,7 +521,7 @@ function refresh(){navR();if(CUR=="list")listV();else if(CUR=="home")home();else
 function copyT(v){(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("تم نسخ المرجع")).catch(()=>{const t=document.createElement("textarea");t.value=v;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("تم نسخ المرجع")})}
 async function viewPdf(k){const pv=$("pv");pv.innerHTML='<div class="pdfv"><div class="empty">جارٍ التحميل…</div></div>';
  const b=await getFile(k);if(!b){pv.innerHTML='<div class="pdfv empty">الملف غير متوفر في هذا المتصفح</div>';return}
- try{const doc=await pdfjsLib.getDocument({verbosity:0,data:new Uint8Array(await b.arrayBuffer())}).promise;const box=pv.firstChild;box.innerHTML="";
+ try{const doc=await pdfjsLib.getDocument({verbosity:0,isEvalSupported:false,data:new Uint8Array(await b.arrayBuffer())}).promise;const box=pv.firstChild;box.innerHTML="";
   for(let i=1;i<=Math.min(doc.numPages,10);i++){const p=await doc.getPage(i),vp=p.getViewport({scale:1.6}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;box.appendChild(c);await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise}
  }catch(e){pv.innerHTML='<div class="pdfv empty">تعذر عرض الملف</div>'}}
 
@@ -721,7 +721,7 @@ function bankForm(x){if(!canEdit())return;const ed=x&&x.id;x=x||{date:today};let
  $("bP").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!="application/pdf"){toast("يُرجى اختيار ملف PDF");return}busy=true;$("bPT").textContent=f.name;$("bPS").textContent="جارٍ ضغط الملف…";
   try{const c=await compressPdf(f,p=>$("bPS").textContent=`جارٍ ضغط الملف… الصفحة ${p.i} من ${p.n}`,110,0.5);bp=c&&c.size<f.size?c:f;
    $("bPS").textContent=c&&c.size<f.size?`تم الضغط: ${sz(f.size)} ← ${sz(bp.size)} (−${Math.round((1-bp.size/f.size)*100)}%)`:`الحجم ${sz(f.size)} (لا يمكن ضغطه أكثر)`;
-   if(!bT&&window.pdfjsLib){try{const d=await pdfjsLib.getDocument({verbosity:0,data:new Uint8Array(await f.arrayBuffer())}).promise;let t="";for(let i=1;i<=d.numPages;i++){const c2=await (await d.getPage(i)).getTextContent();t+=c2.items.map(z=>z.str).join(" ")+"\n"}t=t.trim();if(t.length>40){bT=t;bH=""}}catch(_){}}}
+   if(!bT&&window.pdfjsLib){try{const d=await pdfjsLib.getDocument({verbosity:0,isEvalSupported:false,data:new Uint8Array(await f.arrayBuffer())}).promise;let t="";for(let i=1;i<=d.numPages;i++){const c2=await (await d.getPage(i)).getTextContent();t+=c2.items.map(z=>z.str).join(" ")+"\n"}t=t.trim();if(t.length>40){bT=t;bH=""}}catch(_){}}}
   catch(x2){bp=f;$("bPS").textContent="تعذر الضغط، سيُرفق الملف كما هو"}busy=false};
  if(!ed&&x.fileId)getFile(x.fileId).then(b=>{if(b){const f=new File([b],x.fileName||"جواب.docx");rd(f)}});
  $("bF").onsubmit=e=>{e.preventDefault();if(busy)return toast("انتظر حتى ينتهي ضغط ملف PDF");const v=Object.fromEntries(new FormData(e.target));
