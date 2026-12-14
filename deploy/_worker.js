@@ -277,7 +277,10 @@ export default {
       }
       if (!dev) return J({ error: "device" }, 401);
       if (p[0] === "dev") {
+        // إدارة الأجهزة لحساب الكتابة فقط: يتحقق منها الخادم عند فرض التحقق بخطوتين
+        const secOnly = cfg.on && !(ses && ses.acc === "sec");
         if (p[1] === "code" && req.method === "POST") {
+          if (secOnly) return J({ error: "sec" }, 403);
           const ca = 0;
           const code = rnd(8), exp = Date.now() + 15 * 60000; await slog(env.DB, dev, req, "إنشاء رمز تفعيل جهاز");
           await env.DB.batch([env.DB.prepare("DELETE FROM dcodes WHERE exp<?").bind(Date.now()), env.DB.prepare("INSERT INTO dcodes (h,exp,adm) VALUES (?,?,?)").bind(await sha(code), exp, ca)]);
@@ -285,7 +288,7 @@ export default {
         }
         if (!p[1] && req.method === "GET") { const r = await env.DB.prepare("SELECT id, name, t, last, adm FROM devices ORDER BY t").all(); return J({ me: dev.id, adm: true, list: r.results || [] }); }
         if (p[1] === "log" && req.method === "GET") { const r = await env.DB.prepare("SELECT t, dev, ip, act FROM slog ORDER BY t DESC LIMIT 200").all(); return J({ list: r.results || [] }); }
-        if (p[1] && req.method === "DELETE") { if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await pushAdm(env.DB, ctx, "تم حذف جهاز موثوق من الجهاز «" + (dev.name || dev.id) + "»."); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
+        if (p[1] && req.method === "DELETE") { if (secOnly) return J({ error: "sec" }, 403); if (p[1] === dev.id) return J({ error: "self" }, 400); await slog(env.DB, dev, req, "حذف جهاز " + p[1]); await pushAdm(env.DB, ctx, "تم حذف جهاز موثوق من الجهاز «" + (dev.name || dev.id) + "»."); await env.DB.prepare("DELETE FROM devices WHERE id=?").bind(p[1]).run(); return J({ ok: 1 }); }
       }
       if (p[0] === "ver" && req.method === "GET") {
         const r = await env.DB.prepare("SELECT k, ver FROM meta WHERE k NOT LIKE 'f:%' AND k NOT LIKE 'h:%'").all();
