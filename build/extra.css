@@ -1142,14 +1142,14 @@ html body #loginV .lform{position:relative!important;z-index:1!important;margin:
 }
 @media (min-width:761px){html body #loginV .lfoot{position:fixed!important;left:0!important;right:0!important;bottom:14px!important;text-align:center!important;width:auto!important;transform:none!important}}
 /* ---------- logo v2 (منصة تتبع الملفات) ---------- */
-.lgI .trk{stroke:rgba(52,199,123,.22)}
-.lgI .frm{stroke:#34c77b;stroke-dasharray:75 100}
+.lgI .trk{stroke:rgba(30,90,180,.25)}
+.lgI .frm{stroke:#1f4f9a;stroke-dasharray:75 100}
 .lg2{display:flex!important;align-items:center;gap:14px}
 .lg2 .lgI{flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
 .lg2 .lk{gap:0;line-height:1.2;overflow:hidden;padding:2px}
 .lg2 .lk b{font-size:1em!important}
 .lg2 .mn{font-style:normal;font-weight:600;color:#f2b84b}
-.llogo.lg2 .lk{font-size:40px}
+.llogo.lg2 .lk{font-size:32px}
 .llogo.lg2 .lkS{min-height:0;margin:6px 0}
 .topbar .brand .lg2{gap:8px}.topbar .brand .lg2 .lk{font-size:15px;line-height:1.15}.topbar .brand .lg2 .lkS{margin:3px 0}
 .topbar .brand .lg2 .lk b{font-size:15px!important}
