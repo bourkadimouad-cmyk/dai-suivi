@@ -1174,3 +1174,36 @@ html body #loginV .lform{position:relative!important;z-index:1!important;margin:
 @keyframes lgChkL{0%,55%{stroke-dashoffset:20}65%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}
 @media(prefers-reduced-motion:reduce){.llogo.play *,.lgL *{animation:none!important}.lgL .frm{stroke-dasharray:100 100}}
 .boot .lgI .frm,.topbar .lgI .frm{stroke:#8ec5ff}.boot .lgI .trk,.topbar .lgI .trk{stroke:rgba(255,255,255,.16)}
+/* ---------- login v2: split screen ---------- */
+.ltag{margin:0}
+.lgI .frm{stroke-linecap:butt}
+@media (min-width:761px){
+html body #loginV.login.lv2:not([hidden]){display:grid!important;grid-template-columns:1.1fr 1fr!important;height:100vh!important;min-height:100vh!important;padding:0!important;overflow:hidden!important;position:relative!important;background:#f4f7fb!important}
+html body #loginV.lv2 .lside{position:relative!important;inset:auto!important;width:auto!important;height:100vh!important;min-height:0!important;z-index:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:26px;padding:0 80px!important;border:0!important;background:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(160deg,#1a3f7a 0%,#3f8fd8 60%,#8ec5ff 100%)!important;background-attachment:scroll!important}
+html body #loginV.lv2 .lside .ltitle{position:static!important;display:flex!important;justify-content:flex-start!important;margin:0!important}
+html body #loginV.lv2 .llogo{margin:0!important}
+html body #loginV.lv2 .llogo.lg2 .lk{font-size:46px}
+html body #loginV.lv2 .ltag{display:block;margin:0;color:#fff;font:600 22px/1.7 Cairo,sans-serif;max-width:440px;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.15)}
+html body #loginV.lv2 .lside .parl,html body #loginV.lv2 .lside .photo,html body #loginV.lv2 .lside>small{display:none!important}
+html body #loginV.lv2 .lform{position:relative!important;margin:0!important;width:auto!important;max-width:none!important;height:100vh!important;padding:0!important;display:grid!important;place-items:center!important;background:#f4f7fb!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #loginV.lv2 .lfoot{position:absolute!important;bottom:22px!important;inset-inline-start:80px!important;left:auto!important;width:auto!important;transform:none!important;text-align:start!important;color:rgba(255,255,255,.8)!important;font-size:12px!important}
+}
+html body #loginV.lv2 .llogo .lgI .frm{stroke:#8ec5ff}
+html body #loginV.lv2 .llogo .lgI .trk{stroke:rgba(255,255,255,.16)}
+html body #loginV.lv2 .lbox{width:400px!important;max-width:92vw!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html body #loginV.lv2 .lbox .lhead b{font-size:28px;font-weight:800;color:#0f2f57}
+html body #loginV.lv2 .lbox .fld input,html body #loginV.lv2 .lbox .fld select{height:50px;background:#f7f9fc!important;border:1.5px solid #dbe4ef!important;border-radius:12px!important}
+html body #loginV.lv2 .lbox .fld input:focus,html body #loginV.lv2 .lbox .fld select:focus{border-color:#2a6fd0!important;background:#fff!important;outline:0;box-shadow:0 0 0 4px rgba(42,111,208,.12)!important}
+html body #loginV.lv2 .lbox .btn[type=submit]{height:52px;border-radius:14px!important;background:linear-gradient(90deg,#1a56a8,#2a6fd0)!important;box-shadow:0 8px 20px rgba(26,86,168,.35)!important;font-weight:700}
+@media (max-width:760px){
+html body #loginV.login.lv2:not([hidden]){display:flex!important;flex-direction:column!important;min-height:100vh!important;justify-content:flex-start!important;align-items:stretch!important;height:auto!important;background:#f4f7fb!important;padding:0!important}
+html body #loginV.lv2 .lside{position:relative!important;inset:auto!important;min-height:0!important;height:auto!important;padding:38px 22px 30px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:14px;text-align:center;background:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.6px) 0 0/22px 22px,linear-gradient(160deg,#1a3f7a 0%,#3f8fd8 70%,#8ec5ff 100%)!important;border-radius:0 0 26px 26px}
+html body #loginV.lv2 .lside .parl,html body #loginV.lv2 .lside .photo,html body #loginV.lv2 .lside>small{display:none!important}
+html body #loginV.lv2 .ltag{display:block;margin:0;color:#fff;font:600 15px/1.6 Cairo,sans-serif;opacity:.92}
+html body #loginV.lv2 .lform{margin:0!important;padding:26px 18px!important;background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;display:flex!important;justify-content:center!important}
+html body #loginV.lv2 .lfoot{position:static!important;text-align:center!important;color:#7a8aa0!important;padding:10px 0 18px}
+}
+html body #loginV.lv2 .lside .ltitle{flex-direction:column!important;align-items:flex-start!important;gap:26px}
+@media (max-width:760px){html body #loginV.lv2 .lside .ltitle{align-items:center!important;gap:12px}}
+@media (min-width:761px){html body #loginV.lv2 .lside>.ltag{margin-top:22px!important}}
+@media (max-width:760px){html body #loginV.lv2 .lside>.ltag{margin-top:4px!important}}
