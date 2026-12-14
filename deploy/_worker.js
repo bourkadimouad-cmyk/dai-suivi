@@ -152,7 +152,7 @@ async function bkSend(env, force) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (!url.pathname.startsWith("/api/")) {const r=await env.ASSETS.fetch(req);const h=new Headers(r.headers);for(const [a,b] of Object.entries(SECH))h.set(a,b);if(url.pathname.startsWith("/a/")&&r.ok)h.set("cache-control","public, max-age=31536000, immutable");return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}
+    if (!url.pathname.startsWith("/api/")) {const r=await env.ASSETS.fetch(req);const h=new Headers(r.headers);for(const [a,b] of Object.entries(SECH))h.set(a,b);h.delete("access-control-allow-origin");h.set("cross-origin-resource-policy","same-origin");if(url.pathname.startsWith("/a/")&&r.ok)h.set("cache-control","public, max-age=31536000, immutable");return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})}
     if (!env.DB) return J({ error: "no-db" }, 503);
     // طبقة حماية إضافية: عند تفعيل Cloudflare Access يجب أن يمر الطلب عبره
     if (env.REQUIRE_ACCESS === "1" && !req.headers.get("cf-access-jwt-assertion")) return J({ error: "forbidden" }, 403);
