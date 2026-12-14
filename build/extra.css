@@ -1126,3 +1126,9 @@ body.devlock #devB{background:#0f2f57}
 #devB h3,#devB p{text-align:center;justify-content:center}
 .mark svg,.boot-mark svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
 .llogo{text-align:center;margin:0 0 14px}.llogo svg{filter:drop-shadow(0 3px 6px rgba(15,47,87,.35))}
+.lkw{display:flex!important;align-items:center;justify-content:center;gap:14px}
+.lk{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.25;gap:2px;font-family:Cairo,sans-serif;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lk b{font-weight:800;white-space:nowrap}.lkB{font-size:1em}.lkT{font-size:1.07em}
+.lkS{width:3px;align-self:stretch;min-height:28px;background:#f2b84b;border-radius:2px;margin:4px 0}
+.llogo .lk{font-size:42px}.boot-mark .lk{font-size:30px}.topbar .brand .lk{font-size:15px;gap:0;line-height:1.15}.topbar .brand .lkS{min-height:0;margin:6px 0}
+.boot-mark.lkw{width:auto!important;height:auto!important;animation:none}
