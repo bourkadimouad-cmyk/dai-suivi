@@ -18,14 +18,14 @@ while True:
     kind, attrs = m.group(1).lower(), m.group(2)
     end = s.find("</" + kind + ">", m.end())
     body = s[m.end():end]; close = end + len(kind) + 3
-    is_app = kind == "script" and ("DBREADY" in body or "const IC=" in body)
     if kind == "script" and 'id="pdfw"' in attrs:
         pdfw = put(body, ".js"); moved += 1
     elif kind == "script" and pdfw and 'getElementById("pdfw")' in body:
-        out.append('<script type="module">try{pdfjsLib.GlobalWorkerOptions.workerSrc="%s"}catch(e){}</script>' % pdfw)
-    elif kind == "script" and len(body) > 40000 and not is_app and "type=" not in attrs:
+        out.append('<script type="module" src="%s"></script>' % put('try{pdfjsLib.GlobalWorkerOptions.workerSrc="%s"}catch(e){}' % pdfw, ".js")); moved += 1
+    elif kind == "script" and "type=" not in attrs and "src=" not in attrs and body.strip():
+        # كل سكريبت داخلي يُنقل إلى ملف: يسمح بـ CSP بدون 'unsafe-inline' 
         out.append('<script src="%s"></script>' % put(body, ".js")); moved += 1
-    elif kind == "script" and len(body) > 40000 and 'type="module"' in attrs:
+    elif kind == "script" and 'type="module"' in attrs and "src=" not in attrs and body.strip():
         out.append('<script type="module" src="%s"></script>' % put(body, ".js")); moved += 1
     elif kind == "style" and len(body) > 40000:
         out.append('<link rel="stylesheet" href="%s">' % put(body, ".css")); moved += 1
