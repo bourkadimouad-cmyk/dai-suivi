@@ -1132,3 +1132,13 @@ body.devlock #devB{background:#0f2f57}
 .lkS{width:3px;align-self:stretch;min-height:28px;background:#f2b84b;border-radius:2px;margin:4px 0}
 .llogo .lk{font-size:42px}.boot-mark .lk{font-size:30px}.topbar .brand .lk{font-size:15px;gap:0;line-height:1.15}.topbar .brand .lkS{min-height:0;margin:6px 0}
 .boot-mark.lkw{width:auto!important;height:auto!important;animation:none}
+@media (min-width:761px){
+html body #loginV.login:not([hidden]){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;position:relative!important;height:100vh!important;overflow:hidden!important;padding:0!important}
+html body #loginV .lside{position:absolute!important;inset:0!important;width:auto!important;min-height:0!important;padding:0!important;z-index:0!important;border:0!important}
+html body #loginV .lside .ltitle{position:relative!important;top:auto!important;left:auto!important;right:auto!important;display:flex!important;justify-content:center!important}
+html body #loginV .lside .parl,html body #loginV .lside>small{display:none!important}
+html body #loginV .lside{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding-bottom:440px!important}
+html body #loginV .lform{position:relative!important;z-index:1!important;margin:150px 0 0!important;background:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;flex:0 0 auto!important;display:block!important}
+html body #loginV .lform .lbox{width:400px!important;max-width:92vw!important;background:rgba(255,255,255,.93)!important;border-radius:20px!important;padding:24px 28px!important;box-shadow:0 20px 50px rgba(15,47,87,.35)!important;border:0!important}
+}
+@media (min-width:761px){html body #loginV .lfoot{position:fixed!important;left:0!important;right:0!important;bottom:14px!important;text-align:center!important;width:auto!important;transform:none!important}}
