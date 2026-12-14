@@ -1123,3 +1123,4 @@ html body #loginV .ltitle .subT{color:#fff!important;-webkit-text-fill-color:#ff
 body.boot,body.devlock{background:#0f2f57!important}
 body.boot>*:not(.cfm),body.devlock>*:not(#devB){visibility:hidden!important}
 body.devlock #devB{background:#0f2f57}
+#devB h3,#devB p{text-align:center;justify-content:center}
