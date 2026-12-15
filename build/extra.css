@@ -1243,3 +1243,9 @@ html body #loginV.lv2 .lside::before{width:300px;height:300px;top:-110px;inset-i
 html body #loginV.lv2 .lside::after{width:620px;height:620px;bottom:-320px;inset-inline-end:-220px;border:60px solid rgba(242,184,75,.10)}
 @media(max-width:760px){html body #loginV.lv2 .lside::before{width:160px;height:160px;border-width:18px;top:-60px}html body #loginV.lv2 .lside::after{width:300px;height:300px;border-width:30px;bottom:-170px;inset-inline-end:-120px}}
 @media(max-width:760px){html body #loginV.lv2 .ltag{width:min-content!important;max-width:100%;align-self:center}html body #loginV.lv2 .ltag b{white-space:nowrap;font-size:clamp(14px,4.4vw,17px)}}
+html body #loginV.lv2 .lform{background:radial-gradient(rgba(26,86,168,.16) 1.4px,transparent 1.5px) 0 0/20px 20px,#f4f7fb!important;position:relative!important;overflow:hidden!important}
+html body #loginV.lv2 .lform>*{position:relative;z-index:1}
+html body #loginV.lv2 .lform::before,html body #loginV.lv2 .lform::after{content:""!important;display:block!important;position:absolute!important;inset:auto;border-radius:50%;pointer-events:none;z-index:0;background:none!important;box-shadow:none!important}
+html body #loginV.lv2 .lform::before{width:280px;height:280px;top:-100px;inset-inline-end:-90px;border:30px solid rgba(26,86,168,.06)}
+html body #loginV.lv2 .lform::after{width:520px;height:520px;bottom:-290px;inset-inline-start:-200px;border:55px solid rgba(242,184,75,.12)}
+@media(max-width:760px){html body #loginV.login.lv2:not([hidden]){background:radial-gradient(rgba(26,86,168,.16) 1.4px,transparent 1.5px) 0 0/20px 20px,#f4f7fb!important}html body #loginV.lv2 .lform{background:transparent!important}html body #loginV.lv2 .lform::before{width:160px;height:160px;border-width:18px;top:-50px;inset-inline-end:-60px}html body #loginV.lv2 .lform::after{width:280px;height:280px;border-width:30px;bottom:-150px;inset-inline-start:-120px}}
