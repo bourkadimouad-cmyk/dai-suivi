@@ -1264,3 +1264,28 @@ html body #loginV.lv2 .ltag{animation:lgBd .7s ease-out 2.9s both}
 html body #loginV.lv2 .lform{align-content:center!important;gap:18px}
 html body #loginV.lv2 .lform .lfoot{position:relative!important;inset:auto!important;left:auto!important;bottom:auto!important;width:auto!important;transform:none!important;text-align:center!important;color:#7a8aa0!important;font-size:12.5px!important;padding:0!important;margin:0!important;z-index:2!important}
 @media(max-width:760px){html body #loginV.lv2 .lform{flex-direction:column!important;align-items:center!important}html body #loginV.lv2 .lform .lfoot{margin-top:14px!important}}
+/* ---------- login polish ---------- */
+html body #loginV.lv2 .lbox #lu{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a9bb3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:42px!important}
+html body #loginV.lv2 .lbox #lp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a9bb3' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:42px!important;padding-left:46px!important}
+html body #loginV.lv2 .lbox .pwe{right:auto!important;left:8px!important}
+html body #loginV.lv2 .lbox .lhead b{color:#0f2f57!important}
+html body #loginV.lv2 .lbox .btn[type=submit]{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;position:relative}
+html body #loginV.lv2 .lbox .btn[type=submit]:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 26px rgba(26,86,168,.42)!important;filter:brightness(1.05)}
+html body #loginV.lv2 .lbox .btn[type=submit]:active:not(:disabled){transform:translateY(0)}
+html body #loginV.lv2 .lbox .btn[type=submit]:disabled{opacity:.85;cursor:progress}
+html body #loginV.lv2 .lbox .btn[type=submit]:disabled svg{display:none}
+html body #loginV.lv2 .lbox .btn[type=submit]:disabled::before{content:"";width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:lgSpin .7s linear infinite;display:inline-block;margin-inline-end:8px;vertical-align:-3px}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+html body #loginV.lv2 .lbox .forgot{color:#1a56a8!important;font-size:13.5px!important;font-weight:600!important;opacity:1!important;text-decoration:none!important}
+html body #loginV.lv2 .lbox .forgot:hover{text-decoration:underline!important}
+html body #loginV.lv2:not([hidden]) .lbox{animation:lgCard .7s cubic-bezier(.2,.8,.2,1) .2s both}
+@keyframes lgCard{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body #loginV.lv2 .lbox{animation:none!important}html body #loginV.lv2 .lbox .btn[type=submit]{transition:none}}
+@media(max-width:760px){
+html body #loginV.lv2 .lside{padding:22px 18px 20px!important;gap:10px}
+html body #loginV.lv2 .llogo.lg2 .lk{font-size:30px}
+html body #loginV.lv2 .ltag span{font-size:14px!important;line-height:1.8}
+html body #loginV.lv2 .lform{padding:20px 16px!important}
+html body #loginV.lv2 .lform::before{width:150px;height:150px;border-width:18px;top:auto;bottom:40px;inset-inline-end:auto;left:-95px}
+html body #loginV.lv2 .lform::after{width:180px;height:180px;border-width:22px;bottom:-40px;inset-inline-start:auto;right:-110px}
+}
