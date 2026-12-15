@@ -1230,3 +1230,7 @@ html body #loginV.lv2 .ltag span{text-align:justify;text-align-last:right;hyphen
 html body #loginV.lv2 .ltag{width:min-content!important;max-width:100%}
 html body #loginV.lv2 .ltag b{white-space:nowrap;text-align:justify;text-align-last:justify}
 @media(max-width:760px){html body #loginV.lv2 .ltag{width:auto!important}html body #loginV.lv2 .ltag b{white-space:normal;text-align-last:auto}}
+html body #loginV.lv2 .ltag span{color:#fff!important;font-weight:500;font-size:17px;line-height:1.95;text-shadow:0 1px 3px rgba(8,30,60,.45)}
+html body #loginV.lv2 .ltag b{font-size:21px;text-shadow:0 1px 3px rgba(8,30,60,.45)}
+html body #loginV.lv2 .ltag{border-inline-start-color:#f2b84b!important}
+@media(max-width:760px){html body #loginV.lv2 .ltag span{font-size:15px}html body #loginV.lv2 .ltag b{font-size:16.5px}}
