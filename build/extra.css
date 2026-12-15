@@ -1242,3 +1242,4 @@ html body #loginV.lv2 .lside::before,html body #loginV.lv2 .lside::after{content
 html body #loginV.lv2 .lside::before{width:300px;height:300px;top:-110px;inset-inline-start:-80px;border:30px solid rgba(255,255,255,.06)}
 html body #loginV.lv2 .lside::after{width:620px;height:620px;bottom:-320px;inset-inline-end:-220px;border:60px solid rgba(242,184,75,.10)}
 @media(max-width:760px){html body #loginV.lv2 .lside::before{width:160px;height:160px;border-width:18px;top:-60px}html body #loginV.lv2 .lside::after{width:300px;height:300px;border-width:30px;bottom:-170px;inset-inline-end:-120px}}
+@media(max-width:760px){html body #loginV.lv2 .ltag{width:min-content!important;max-width:100%;align-self:center}html body #loginV.lv2 .ltag b{white-space:nowrap;font-size:clamp(14px,4.4vw,17px)}}
