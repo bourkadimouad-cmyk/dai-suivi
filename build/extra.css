@@ -1361,3 +1361,4 @@ html body main .hero .cta>.btn{display:inline-flex!important;align-items:center;
 html body main .hero .cta>.btn svg{flex:none;margin-inline-end:0!important}
 html body main .hero .cta>.btn .hbadge{position:static!important;margin:0!important;margin-inline-start:auto!important}
 body:has(>#ldOv) *:not(#ldOv):not(#ldOv *){animation-play-state:paused!important}
+#ntE .ntsv{width:100%;margin-top:10px;min-height:46px;justify-content:center;gap:8px;font-weight:700;display:inline-flex;align-items:center}

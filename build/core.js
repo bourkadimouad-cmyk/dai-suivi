@@ -97,6 +97,9 @@ function mergeById(base,loc,srv){const B=new Map(base.map(x=>[x.id,JSON.stringif
  srv.forEach(x=>{const l=L.get(x.id);if(l){out.push(B.has(x.id)&&JSON.stringify(l)!==B.get(x.id)?l:x)}else if(!B.has(x.id))out.push(x)});
  loc.forEach(x=>{if(!S.has(x.id)&&(!B.has(x.id)||JSON.stringify(x)!==B.get(x.id)))out.unshift(x)});
  if(!base.length&&!srv.length)return loc;return out}
+async function rsFresh(k){if(!REMOTE||!DK||!RS.vars[k]||RS.pend[k]||RS.busy[k])return;const srv=await RS.pull(k);if(srv===undefined)return;const loc=RS.vars[k][0]();RS.vars[k][1](mergeById(RS.base[k]||[],loc,srv));RS.base[k]=JSON.parse(JSON.stringify(srv));if(JSON.stringify(RS.vars[k][0]())!==JSON.stringify(srv))RS.queue(k)}
+async function rsFlush(k){if(!REMOTE||!RS.vars[k])return true;clearTimeout(RS.pend[k]);delete RS.pend[k];for(let i=0;i<40&&RS.busy[k];i++)await new Promise(r=>setTimeout(r,100));await RS.push(k);return !RS.pend[k]&&JSON.stringify(RS.base[k])===JSON.stringify(RS.vars[k][0]())}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){try{RS.poll()}catch(e){}}else{["dt_nt","dt_td"].forEach(k=>{if(RS.pend[k])rsFlush(k)})}});
 function syncBadge(ok){const b=$("syncB");if(b){b.className="syncb "+(ok?"on":"off");b.title=ok?"متصل بالخادم — المعطيات محفوظة":"تعذر الاتصال بالخادم، سيعاد المحاولة تلقائياً"}}
 setInterval(()=>RS.poll(),15000);
 /* ---------- trusted devices ---------- */
