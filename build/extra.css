@@ -1207,3 +1207,21 @@ html body #loginV.lv2 .lside .ltitle{flex-direction:column!important;align-items
 @media (max-width:760px){html body #loginV.lv2 .lside .ltitle{align-items:center!important;gap:12px}}
 @media (min-width:761px){html body #loginV.lv2 .lside>.ltag{margin-top:22px!important}}
 @media (max-width:760px){html body #loginV.lv2 .lside>.ltag{margin-top:4px!important}}
+/* ---------- login v3 + logo v3 (dark tile, green glowing frame) ---------- */
+.lgI .frm,html body #loginV.lv2 .llogo .lgI .frm,.boot .lgI .frm,.topbar .lgI .frm{stroke:#34e08f;stroke-dasharray:80 100}
+.lgI .trk,html body #loginV.lv2 .llogo .lgI .trk,.boot .lgI .trk,.topbar .lgI .trk{stroke:rgba(255,255,255,.38)}
+.lg2 .lgI{filter:none}
+@keyframes lgDraw{from{stroke-dasharray:0 100}to{stroke-dasharray:80 100}}
+.lg2 .mn{color:inherit;font-weight:inherit}
+html body #loginV.lv2 .lside{background:radial-gradient(rgba(255,255,255,.28) 1.4px,transparent 1.5px) 0 0/20px 20px,linear-gradient(160deg,#16467f 0%,#2a6fc9 55%,#5ea2ec 100%)!important}
+html body #loginV.lv2 .ltag{font:400 16.5px/1.9 Cairo,sans-serif!important;max-width:470px;border-inline-start:3px solid rgba(242,184,75,.7);padding-inline-start:18px;text-shadow:none}
+html body #loginV.lv2 .ltag b{display:block;font-size:20px;font-weight:700;color:#fff;margin-bottom:6px}
+html body #loginV.lv2 .ltag span{display:block;color:rgba(255,255,255,.85)}
+html body #loginV.lv2 .ltag>*{animation:lgSlideUp .7s cubic-bezier(.2,.8,.2,1) 2.9s both}
+html body #loginV.lv2 .ltag>span{animation-delay:3.15s}
+@keyframes lgSlideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body #loginV.lv2 .ltag>*{animation:none}}
+html body #loginV.lv2 .lbox{background:#fff!important;border-radius:24px!important;padding:40px 40px 32px!important;box-shadow:0 20px 60px rgba(15,47,87,.12)!important;width:440px!important}
+html body #loginV.lv2 .lbox .lhead{text-align:center!important;align-items:center!important}
+html body #loginV.lv2 .lbox .lhead b,html body #loginV.lv2 .lbox .lhead span{text-align:center!important;width:100%}
+@media(max-width:760px){html body #loginV.lv2 .ltag{text-align:start;font-size:14.5px!important}html body #loginV.lv2 .ltag b{font-size:16px}html body #loginV.lv2 .lbox{padding:28px 22px!important}}
