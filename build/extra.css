@@ -1261,3 +1261,6 @@ html body #loginV.lv2 .lform::before{top:38%!important;inset-inline-end:auto!imp
 html body #loginV.lv2 .ltag{animation:lgBd .7s ease-out 2.9s both}
 @keyframes lgBd{from{border-inline-start-color:transparent}to{border-inline-start-color:#f2b84b}}
 @media(prefers-reduced-motion:reduce){html body #loginV.lv2 .ltag{animation:none}}
+html body #loginV.lv2 .lform{align-content:center!important;gap:18px}
+html body #loginV.lv2 .lform .lfoot{position:relative!important;inset:auto!important;left:auto!important;bottom:auto!important;width:auto!important;transform:none!important;text-align:center!important;color:#7a8aa0!important;font-size:12.5px!important;padding:0!important;margin:0!important;z-index:2!important}
+@media(max-width:760px){html body #loginV.lv2 .lform{flex-direction:column!important;align-items:center!important}html body #loginV.lv2 .lform .lfoot{margin-top:14px!important}}
