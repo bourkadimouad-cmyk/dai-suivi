@@ -1257,3 +1257,4 @@ html body #loginV.login.lv2:not([hidden])::after{content:""!important;display:bl
 html body #loginV.lv2 .lform::before{top:38%!important;inset-inline-end:auto!important;left:-150px!important;width:260px;height:260px}
 }
 @media (min-width:761px){html body #loginV.login.lv2:not([hidden])::after{bottom:-450px}}
+@media (min-width:761px){html body #loginV.lv2 .lside{padding:0 56px!important}html body #loginV.lv2 .ltag{width:640px!important;max-width:100%}html body #loginV.lv2 .ltag span{font-size:16.5px}html body #loginV.lv2 .ltag b{white-space:nowrap;text-align:right!important;text-align-last:right!important;font-size:24px}}
