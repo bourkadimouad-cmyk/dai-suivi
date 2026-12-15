@@ -1225,3 +1225,8 @@ html body #loginV.lv2 .lbox{background:#fff!important;border-radius:24px!importa
 html body #loginV.lv2 .lbox .lhead{text-align:center!important;align-items:center!important}
 html body #loginV.lv2 .lbox .lhead b,html body #loginV.lv2 .lbox .lhead span{text-align:center!important;width:100%}
 @media(max-width:760px){html body #loginV.lv2 .ltag{text-align:start;font-size:14.5px!important}html body #loginV.lv2 .ltag b{font-size:16px}html body #loginV.lv2 .lbox{padding:28px 22px!important}}
+html body #loginV.lv2 .ltag{width:470px;max-width:100%;box-sizing:border-box}
+html body #loginV.lv2 .ltag span{text-align:justify;text-align-last:right;hyphens:none}
+html body #loginV.lv2 .ltag{width:min-content!important;max-width:100%}
+html body #loginV.lv2 .ltag b{white-space:nowrap;text-align:justify;text-align-last:justify}
+@media(max-width:760px){html body #loginV.lv2 .ltag{width:auto!important}html body #loginV.lv2 .ltag b{white-space:normal;text-align-last:auto}}
