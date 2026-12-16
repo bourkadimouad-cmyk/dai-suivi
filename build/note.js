@@ -31,11 +31,11 @@ function ntR(){ntList();const E=$("ntE"),x=MNT.find(y=>y.id==MNTS);if(!x){E.inne
  $("ntBk").onclick=()=>ntGuard(()=>{MNTS=null;ntR();document.querySelector("#ntOv .ntg").classList.remove("ed")});
  $("ntD").onclick=()=>ntDel(x.id)}
 function ntDel(id){confirmBox("حذف هذه المذكرة نهائياً؟","حذف",()=>{MNT=MNT.filter(y=>y.id!=id);if(MNTS==id)MNTS=null;ntSave();if(REMOTE)rsFlush("dt_nt");ntR();const G=document.querySelector("#ntOv .ntg");if(G&&!MNTS)G.classList.remove("ed")})}
-function ntTick(){if(!ME||!MNT)return;const n=Date.now();let ch=0;MNT.forEach(x=>{if(x.rem&&!x.fired&&x.rem<=n){x.fired=1;ch=1;if(!MNTQ.includes(x.id))MNTQ.push(x.id)}});if(ch){ntPut();if($("ntOv"))ntR();ntPop()}}
+function ntTick(){if(!ME||!MNT)return;const n=Date.now();let ch=0;MNT.forEach(x=>{if(x.rem&&!x.fired&&x.rem<=n&&!MNTQ.includes(x.id)){MNTQ.push(x.id);ch=1}});if(MNTQ.length)ntPop()}
 function ntPop(){if($("tdOv")||!MNTQ.length)return;const x=MNT.find(y=>y.id==MNTQ[0]);if(!x){MNTQ.shift();return ntPop()}
  try{if(P().sound!==false)chime()}catch(e){}
  const o=document.createElement("div");o.id="tdOv";o.innerHTML=`<div class="tdbx" role="alertdialog"><button class="tdcl" data-a="x" title="إغلاق" aria-label="إغلاق">✕</button><div class="tdbell">${ic("bell",30)}</div><small>تذكير من مذكرتي</small><h2>${esc(ntTitle(x))}</h2><p class="tdwhen">${ntWhen(x.rem)}</p><button class="tdok" data-a="open">${MNTIC} فتح المذكرة</button><div class="tdsn">${[5,15,30].map(m=>`<button data-a="${m}">${ic("clock",15)} تأجيل ${m} د</button>`).join("")}</div></div>`;document.body.appendChild(o);document.body.classList.add("tdblur");
- o.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;o.remove();document.body.classList.remove("tdblur");MNTQ.shift();if(a=="open")ntOpen(x.id);else if(a!="x"){x.rem=Date.now()+(+a)*6e4;x.fired=0;ntSave();toast("سيتم التذكير بعد "+a+" دقيقة")}ntPop()})}
+ o.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;o.remove();document.body.classList.remove("tdblur");MNTQ.shift();if(a!="x"&&a!="open"){x.rem=Date.now()+(+a)*6e4;x.fired=0;toast("سيتم التذكير بعد "+a+" دقيقة")}else x.fired=1;ntPut();if(REMOTE)rsFlush("dt_nt");try{pushSync()}catch(e){}if(a=="open")ntOpen(x.id);ntPop()})}
 function ntOff(){MNT=null;NTA=[];MNTQ=[];MNTS=null;const o=$("ntOv");if(o)o.remove()}
 setInterval(()=>{if(ME&&DK){if(!MNT)ntLoad();else ntTick()}else if(MNT||$("ntOv"))ntOff()},4000);
 var NTA=[];function ntPut(){if(!ME||!MNT)return;MNT.forEach(x=>x.a=ME.id);NTA=NTA.filter(x=>x.a!=ME.id).concat(MNT.filter(x=>(x.b||"").trim()||x.rem));if(REMOTE)RS.queue("dt_nt");else KV.set("dt_nt",NTA)}
