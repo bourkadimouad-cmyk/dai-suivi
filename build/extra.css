@@ -1366,3 +1366,4 @@ body:has(>#ldOv) *:not(#ldOv):not(#ldOv *){animation-play-state:paused!important
 .ntsort{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line,#d8dee8);background:var(--card,#fff);color:inherit;font-size:18px;cursor:pointer}.ntsort.on{background:var(--pri,#1f4f9a);color:#fff;border-color:transparent}
 #ntL li[data-id]{position:relative;padding-inline-end:40px!important}
 .ntli-del{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#c0392b;display:grid;place-items:center;cursor:pointer;opacity:.75}.ntli-del:hover{opacity:1;background:rgba(192,57,43,.1)}
+body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}

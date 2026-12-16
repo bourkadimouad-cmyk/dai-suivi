@@ -248,7 +248,7 @@ async function tfaLoad(){const box=$("tfL");if(!box)return;const j=await tfaInfo
  if(S){$("tfOn").onchange=save;$("tfH").onchange=save}}
 const clearSess=()=>{try{localStorage.removeItem("dt_sess");KV.put("_sess",null)}catch(e){}};
 async function resumeSess(){try{localStorage.removeItem("dt_sess")}catch(e){}await KV.open();const s=await KV.raw("_sess");if(!s||!s.k||!s.exp||s.exp<Date.now()||!ACCOUNTS.some(a=>a.id==s.id)){clearSess();return}
- if(REMOTE&&!(await tfaGate(s.id,1))){clearSess();return}ldOn("جارٍ تحميل المعطيات…");try{await DBREADY;DK=s.k;await loadData();login(s.id,true)}catch(e){clearSess();DK=null}finally{ldOff()}}
+ if(REMOTE&&!(await tfaGate(s.id,1))){clearSess();return}{const bt=$("boot");if(bt){bt.remove();try{lgPlay()}catch(e){}}document.body.classList.remove("boot");$("loginV").hidden=false}ldOn("جارٍ تحميل المعطيات…");try{await DBREADY;DK=s.k;await loadData();login(s.id,true)}catch(e){clearSess();DK=null}finally{ldOff()}}
 function genTmp(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(v=>A[v%A.length]).join("")}
 function showTmp(on,tp){const m=document.createElement("div");m.className="cfm";
  m.innerHTML=`<div class="cfb"><h3>كلمة المرور المؤقتة</h3><p>كلمة المرور المؤقتة لحساب ${esc(on)}. سلّموها للمعني بالأمر يداً بيد؛ لن تظهر مرة أخرى، وسيُطلب منه تعيين كلمة مرور جديدة عند أول دخول.</p><div class="reccode" dir="ltr">${tp}</div><div class="cfa"><button type="button" class="btn o" id="tpC">${ic("save",15)}نسخ</button><button type="button" class="btn" id="tpX">إغلاق</button></div></div>`;
@@ -318,7 +318,7 @@ $("brandB").onclick=()=>ME&&show(homeV());
 function lgFit(){document.querySelectorAll(".lg2").forEach(w=>{const t=w.querySelector(".lkT"),m=w.querySelector(".lkB"),v=w.querySelector(".lgI");if(!t||!m||!t.offsetParent)return;m.style.removeProperty("font-size");const R=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};const a=R(t),b=R(m);if(a&&b)m.style.setProperty("font-size",parseFloat(getComputedStyle(m).fontSize)*a/b+"px","important");const h=w.querySelector(".lk").getBoundingClientRect().height;if(v&&h){v.setAttribute("width",Math.round(h*.85));v.setAttribute("height",Math.round(h*.85))}})}
 function lgPlay(){const l=document.querySelector(".llogo");if(!l)return;lgFit();l.classList.remove("play");void l.offsetWidth;l.classList.add("play")}
 addEventListener("resize",lgFit);document.fonts&&document.fonts.ready.then(lgFit);
-setTimeout(()=>{lgPlay();$("boot").classList.add("out");setTimeout(()=>$("boot").remove(),600)},650);
+setTimeout(()=>{const bt=$("boot");if(!bt)return;lgPlay();bt.classList.add("out");setTimeout(()=>bt.remove(),600)},650);
 (function(){const a=document.querySelector("img.arms");if(a)document.querySelectorAll("img.armsI").forEach(i=>i.src=a.src)})();
 
 /* ---------- notifications ---------- */
