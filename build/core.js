@@ -189,7 +189,7 @@ mq&&mq.addEventListener&&mq.addEventListener("change",()=>ME&&applyPrefs());
 $("thm").onclick=()=>setP("theme",isDark()?"light":"dark");
 
 $("lu").innerHTML=ACCOUNTS.map(a=>`<option value="${a.id}">${a.name}</option>`).join("");$("lu").value="sec";
-function ldOn(m){let o=$("ldOv");if(!o){o=document.createElement("div");o.id="ldOv";o.setAttribute("role","status");o.innerHTML='<div class="ldbx"><div class="lgL">'+(document.querySelector("#boot .lgI,.llogo .lgI")||{outerHTML:""}).outerHTML+'</div><b id="ldM"></b><small>يرجى الانتظار، قد يستغرق ذلك بضع ثوانٍ</small></div>';document.body.appendChild(o)}$("ldM").textContent=m}
+function ldOn(m){let o=$("ldOv");if(!o){o=document.createElement("div");o.id="ldOv";o.setAttribute("role","status");o.innerHTML='<div class="ldbx"><div class="lgL">'+(document.querySelector("#boot .lgI,.llogo .lgI")||{outerHTML:""}).outerHTML+'</div><b id="ldM"></b><small>يرجى الانتظار، قد يستغرق ذلك بضع ثوانٍ</small></div>';document.body.appendChild(o)}$("ldM").textContent=m;o.classList.toggle("bare",/استرجاع/.test(m))}
 function ldOff(){const o=$("ldOv");if(o)o.remove()}
 $("lf").onsubmit=async e=>{e.preventDefault();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}
  const L=LOCK.get();if(L.until>Date.now()){$("lerr").textContent="تم إيقاف الدخول مؤقتاً بعد محاولات خاطئة متكررة. أعد المحاولة بعد "+Math.ceil((L.until-Date.now())/60000)+" دقيقة";return}
