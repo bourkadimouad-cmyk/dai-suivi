@@ -5,7 +5,7 @@ const MTDIC='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke=
 async function ntLoad(){if(MNT||!ME||!DK)return;{let A=[];if(REMOTE){const v=await RS.pull("dt_nt");A=Array.isArray(v)?v:[];RS.base.dt_nt=JSON.parse(JSON.stringify(A))}else{const v=await KV.get("dt_nt");A=Array.isArray(v)?v:[]}const loc=(await KV.get("nt_list"))||[];let mig=0;loc.forEach(x=>{if(!A.some(y=>y.id==x.id)){x.a=ME.id;A.push(x);mig=1}});NTA=A;MNT=A.filter(x=>x.a==ME.id);if(mig){ntPut();KV.set("nt_list",[])}}ntTick();try{pushSync()}catch(e){}}
 function ntSave(){ntPut();try{pushSync()}catch(e){}}
 function ntTitle(x){const l=(x.b||"").split("\n").map(s=>s.trim()).find(Boolean);return l?l.slice(0,70):"مذكرة بدون عنوان"}
-function ntPlan(add){(MNT||[]).forEach(x=>{if(x.rem&&!x.fired)add("nt-"+x.id+"-"+x.rem,x.rem,"تذكير: "+ntTitle(x),"من مذكرتي","home")})}
+function ntPlan(add){(MNT||[]).forEach(x=>{if(x.rem&&!x.fired)add("nt-"+x.id+"-"+x.rem,x.rem,"تذكير من مذكرتي","لديكم تذكير بخصوص مذكرة","home")})}
 function ntLocal(t){const d=new Date(t-new Date(t).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)}
 function ntWhen(t){return fmt(ntLocal(t).slice(0,10))+" · "+ntLocal(t).slice(11)}
 function hvBtns(){const p=(TD||[]).filter(x=>!x.done).length,r=(MNT||[]).filter(x=>x.rem&&!x.fired).length;return `<button class="btn ghost" type="button" id="hvTd">${MTDIC}مهامي${p?`<span class="hbadge">${p}</span>`:""}</button><button class="btn ghost" type="button" id="hvNt">${MNTIC}مذكرتي${r?`<span class="hbadge" title="تذكيرات مبرمجة">${r}</span>`:""}</button>`}
