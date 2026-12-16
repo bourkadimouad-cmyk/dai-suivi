@@ -1368,3 +1368,5 @@ body:has(>#ldOv) *:not(#ldOv):not(#ldOv *){animation-play-state:paused!important
 .ntli-del{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#c0392b;display:grid;place-items:center;cursor:pointer;opacity:.75}.ntli-del:hover{opacity:1;background:rgba(192,57,43,.1)}
 body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 .toast{z-index:10002!important}.cfm{z-index:10001!important}
+.ntwh{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.ntwh select,.ntwh input{height:36px;border-radius:8px;border:1px solid var(--line,#d8dee8);padding:0 6px;font:inherit;background:var(--card,#fff);color:inherit}.ntwh b{font-weight:700}.ntwh :disabled{opacity:.6}
+.ntwh{display:flex!important;flex-wrap:nowrap!important;width:100%;margin-top:8px}.ntwh #ntWd{flex:1;min-width:0}.ntwh select{flex:none;width:62px}
