@@ -1357,9 +1357,9 @@ html body #loginV.lv2 .lform::after{width:180px;height:180px;border-width:22px;b
 
 /* v3: tasks icon removed from top bar; hero service buttons aligned; loader bg still */
 #tdHd{display:none!important}
-html body main .hero .cta>.btn{display:inline-flex!important;align-items:center;justify-content:flex-start!important;text-align:start;gap:8px}
+html body main .hero .cta>.btn{display:inline-flex!important;align-items:center;justify-content:center!important;text-align:center;gap:8px;position:relative}
 html body main .hero .cta>.btn svg{flex:none;margin-inline-end:0!important}
-html body main .hero .cta>.btn .hbadge{position:static!important;margin:0!important;margin-inline-start:auto!important}
+html body main .hero .cta>.btn .hbadge{position:absolute!important;top:6px!important;inset-inline-end:8px!important;left:auto;margin:0!important}
 body:has(>#ldOv) *:not(#ldOv):not(#ldOv *){animation-play-state:paused!important}
 #ntE .ntsv{width:100%;margin-top:10px;min-height:46px;justify-content:center;gap:8px;font-weight:700;display:inline-flex;align-items:center}
 .ntqw{display:flex;gap:6px;align-items:center}.ntqw #ntQ{flex:1;min-width:0}
