@@ -172,11 +172,11 @@ function confirmBox(msg,yes,cb){const m=document.createElement("div");m.classNam
 /* ---------- session & preferences ---------- */
 let ME=null,VIEWS=[],CUR="";
 const NTD={ag:true,ag1:true,ag1t:"15:00",ag0:true,ag0t:"08:00",agh:true,aghm:60,fl:true,f3:false,f1:true,f0:true,ft:"09:00",fl8:true};
-const DEF={nt:null,pal:"sky",ringH:3,idle:60,theme:"light",font:"m",glass:true,zel:true,dueDays:5};
+const DEF={nt:null,pal:"sky",ringH:3,idle:60,theme:"light",font:"m",glass:true,zel:true,dueDays:5,sidec:true};
 /* إعدادات موحدة بين الأجهزة (dt_cfg، لكل حساب) — ما عدا المظهر فهو خاص بكل جهاز */
 var CFG=[];const SHK=["nt","ringH","idle","dueDays","sound"];
 const cfgOf=id=>(Array.isArray(CFG)?CFG:[]).find(c=>c&&c.id==id);
-function P(){const k="dt_p_"+(ME?ME.id:"_"),s=LS.get(k,{});if(ME&&s.idleV!==2){s.idle=60;s.idleV=2;LS.set(k,s)}const c=ME?cfgOf(ME.id):null,sh={};if(c)SHK.forEach(x=>{if(x in c)sh[x]=c[x]});return {...DEF,...s,...sh}}
+function P(){const k="dt_p_"+(ME?ME.id:"_"),s=LS.get(k,{});if(ME&&s.idleV!==2){s.idle=60;s.idleV=2;LS.set(k,s)}if(ME&&s.sidecV!==1){s.sidec=true;s.sidecV=1;LS.set(k,s)}const c=ME?cfgOf(ME.id):null,sh={};if(c)SHK.forEach(x=>{if(x in c)sh[x]=c[x]});return {...DEF,...s,...sh}}
 function cfgPush(){if(!ME)return;const p=P(),o={id:ME.id,t:now()};SHK.forEach(x=>{if(x in p)o[x]=p[x]});CFG=(Array.isArray(CFG)?CFG:[]).filter(c=>c&&c.id!=ME.id).concat(o);KV.set("dt_cfg",CFG)}
 function setP(k,v){const p=P();p[k]=v;LS.set("dt_p_"+ME.id,p);if(SHK.includes(k)){const c=cfgOf(ME.id);if(c){c[k]=v;c.t=now();KV.set("dt_cfg",CFG)}else cfgPush()}applyPrefs();if(k=="idle")idleReset()}
 const SETDEF={"المظهر":["theme","pal","font"],"الإشعارات":["sound","nt","ringH","dueDays"],"حسابي":["idle"]};
@@ -303,7 +303,7 @@ function show(v,arg){if(!VIEWS.some(x=>x[0]==v))v=homeV();CUR=v;navR();if(v=="we
  ({home,week:weekV,agenda:agendaV,list:()=>listV(arg),add:()=>formV(),units:unitsV,base:baseV,dir:dirV,report:reportV,prog:progV,progresults:progResultsV,pdir:pdirV,import:importV,audit:auditV,settings:settingsV})[v]();afterRender(v)}
 function head(t,s,btn,k){return `<div class="head"><div><h2>${t}${k?hp(k):""}</h2><div class="sub">${s}</div></div>${btn||""}</div>`}
 const VT=v=>(VIEWS.find(x=>x[0]==v)||[0,""])[1];
-function afterRender(v){const m=$("main");
+function afterRender(v){const m=$("main");m.style.zoom="";if(v=="home")requestAnimationFrame(fitHome);
  if(v!=homeV()){const c=document.createElement("nav");c.className="crumbs";c.setAttribute("aria-label","مسار التنقل");c.innerHTML=`<a>${ic("home",15)}${homeV()=="home"?"الرئيسية":esc(VT(homeV()))}</a><span class="sep">‹</span><b>${esc(VT(v))}</b>`;m.prepend(c);c.querySelector("a").onclick=()=>show(homeV())}
  [...m.querySelectorAll(".hero,.stats,.kpis,.panel,.tools,.tbl,.cards,.bitem,.setg>section,.legend")].forEach((el,i)=>{el.classList.add("reveal");el.style.transitionDelay=Math.min(i,8)*45+"ms"});
  if(false){const t=document.createElement("div");t.className="seg rtabs";t.setAttribute("role","tablist");t.innerHTML=`<button type="button" data-rt="week" class="${v=="week"?"on":""}">${ic("calendar",15)}الملخص الأسبوعي</button><button type="button" data-rt="report" class="${v=="report"?"on":""}">${ic("report",15)}تقرير حسب المدة</button>`;const h=m.querySelector(".head");(h||m.firstChild).after(t);t.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>show(b.dataset.rt))}
@@ -1085,3 +1085,8 @@ function setTabs(){const g=document.querySelector("#main .setg");if(!g)return;tr
   f.querySelector("[data-sv]").onclick=()=>{if(n!="المظهر")cfgPush();toast(n=="المظهر"?"تم حفظ إعدادات المظهر على هذا الجهاز":"تم حفظ الإعدادات وتعميمها على جميع الأجهزة")};
   const rb=f.querySelector("[data-rs]");rb&&(rb.onclick=()=>confirmBox(`استرجاع الإعدادات التلقائية لقسم «${n}»؟`,"استرجاع",()=>{const p=P();keys.forEach(k=>{p[k]=DEF[k]===undefined?null:DEF[k];if(k=="sound")delete p.sound});LS.set("dt_p_"+ME.id,p);if(n!="المظهر"){const c=cfgOf(ME.id);if(c)keys.forEach(k=>delete c[k]);cfgPush()}applyPrefs();idleReset&&idleReset();toast("تم استرجاع الإعدادات التلقائية");settingsV()}))});ap()}
 {const _sv=settingsV;settingsV=function(){const r=_sv.apply(this,arguments);try{setTabs()}catch(e){}return r}}
+
+/* الواجهة الرئيسية: ملاءمة المحتوى مع علو الشاشة في الحواسيب الصغيرة */
+function fitHome(){const m=$("main");if(!m||CUR!="home")return;m.style.zoom="";if(innerWidth<=900||document.querySelector(".pw.open"))return;
+ const f=document.querySelector("footer.foot"),r=m.getBoundingClientRect(),last=m.lastElementChild;if(!last)return;const need=last.getBoundingClientRect().bottom-r.top,avail=innerHeight-(f?f.offsetHeight:0)-16-r.top;if(need>avail)m.style.zoom=Math.max(.75,avail/need).toFixed(3)}
+addEventListener("resize",()=>{clearTimeout(fitHome.t);fitHome.t=setTimeout(fitHome,150)});
