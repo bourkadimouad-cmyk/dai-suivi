@@ -489,7 +489,7 @@ function pUnitsDlg(L){openDlg(`<div class="dhd"><div><div class="dsub">${L.lengt
  $("dIn").querySelectorAll("[data-dp]").forEach(r=>r.onclick=()=>{pResultsFilter.unit=r.dataset.dp;closeD();progResultsV();afterRender("progresults");setTimeout(()=>$("prResults").scrollIntoView({behavior:"smooth"}),100)})}
 /* ---------- الواجهة الرئيسية للمكلف بمراقبة التدبير: مشاريع تستدعي التتبع ---------- */
 function pWatch(){const A=pAlerts().late,U=PRG.filter(d=>d.budgetStatus=="red").sort((a,b)=>(+a.rt||0)-(+b.rt||0));
- const box=(t,L,row,empty)=>`<section class="panel"><h3>${t} <span class="cntb">${L.length}</span></h3>${L.length?`<div class="sml" style="max-height:340px;overflow:auto">${L.map(row).join("")}</div>`:`<div class="empty">${empty}</div>`}</section>`;
+ const box=(t,L,row,empty)=>`<section class="panel"><h3>${t} <span class="cntb">${L.length}</span></h3>${L.length?`<div class="sml">${L.map(row).join("")}</div>`:`<div class="empty">${empty}</div>`}</section>`;
  const r=(d,sub)=>`<button type="button" class="smi" data-pw="${esc(d.id)}"><span class="smn">${esc(d.rt||"—")}</span><span class="smb"><b>${esc(d.project||"")}</b><small>${sub}</small></span></button>`;
  return `<div class="hgrid">${box("حلّ أجل انطلاقها ولم يُنجز فيها شيء",A,x=>r(x.d,"الشروع المتوقع: "+esc(x.d.startDate)+" · متأخر بـ "+dN(x.n)+(x.d.dept?" · "+esc(x.d.dept):"")),"لا توجد مشاريع متأخرة الانطلاق")}${box("لم يتم الالتزام بميزانيتها",U,d=>r(d,"الميزانية: "+pMoney(d.budget)+" درهم"+(d.dept?" · "+esc(d.dept):"")),"تم الالتزام بميزانيات جميع المشاريع")}</div>`}
 function pWatchWire(){$("main").querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>pOpen(b.dataset.pw))}
