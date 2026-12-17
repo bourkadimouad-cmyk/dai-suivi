@@ -1385,7 +1385,7 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 .pwb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pwb b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.pwb small{color:var(--muted);font-size:12px}
 .pwg{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--t);color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pwm{display:flex;align-items:center;justify-content:center;gap:4px;width:calc(100% - 20px);margin:0 10px 12px;padding:9px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--c);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pwm:hover{background:var(--t)}
-.pwe{display:flex;align-items:center;gap:8px;padding:18px 16px;color:var(--muted);font-size:13px}
+.pwx{display:flex;align-items:center;gap:8px;padding:18px 16px;color:var(--muted);font-size:13px}
 @media (max-width:600px){.pwh{padding:12px}.pwr{padding:10px 4px}.pwb b{font-size:13px}}
 @media (max-width:600px){.pwg{font-size:11px;padding:3px 8px}.pwn{font-size:22px}}
 .pwc{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--c);flex:none;transition:transform .25s;transform:rotate(-90deg)}.pw.open .pwc{transform:rotate(90deg)}.pwgrid{align-items:start}.pwl{border-top:1px solid var(--line);animation:pwIn .25s ease}@keyframes pwIn{from{opacity:0;transform:translateY(-6px)}}
