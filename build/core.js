@@ -1088,5 +1088,5 @@ function setTabs(){const g=document.querySelector("#main .setg");if(!g)return;tr
 
 /* الواجهة الرئيسية: ملاءمة المحتوى مع علو الشاشة في الحواسيب الصغيرة */
 function fitHome(){const m=$("main");if(!m||CUR!="home")return;m.style.zoom="";if(innerWidth<=900||document.querySelector(".pw.open"))return;
- const f=document.querySelector("footer.foot"),r=m.getBoundingClientRect(),last=m.lastElementChild;if(!last)return;const need=last.getBoundingClientRect().bottom-r.top,avail=innerHeight-(f?f.offsetHeight:0)-16-r.top;if(need>avail)m.style.zoom=Math.max(.75,avail/need).toFixed(3)}
+ const f=document.querySelector("footer.foot"),r=m.getBoundingClientRect(),last=m.lastElementChild;if(!last)return;const need=last.getBoundingClientRect().bottom-r.top,avail=innerHeight-(f?f.offsetHeight:0)-16-r.top;if(need>avail){let z=Math.max(.75,avail/need);m.style.zoom=z.toFixed(3);const se=document.scrollingElement;for(let i=0;i<6&&z>.75&&se.scrollHeight>innerHeight;i++){z=Math.max(.75,z-.02);m.style.zoom=z.toFixed(3)}}}
 addEventListener("resize",()=>{clearTimeout(fitHome.t);fitHome.t=setTimeout(fitHome,150)});

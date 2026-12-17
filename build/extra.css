@@ -1394,3 +1394,12 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 ::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:none;object-position:top}
 .pw.open .pwl{animation:pwIn .35s .15s ease both}
 .pwgrid:has(.pw.open) .pw{grid-column:1/-1}
+/* desktop: sidebar fixed, no extra page scroll from footer */
+@media (min-width:761px){:root{--foot:37px}
+ .layout{min-height:calc(100vh - var(--hdr) - var(--foot))!important}
+ aside{height:calc(100vh - var(--hdr) - var(--foot))!important;overscroll-behavior:contain}
+ .sidec-btn{order:-1;margin:0 0 6px;flex:none;color:var(--p-600,#1d5fb8)!important;background:var(--bg-2,#eef3fa);border:1px solid var(--line);font-weight:600;padding:11px 14px;box-shadow:0 2px 6px rgba(15,40,80,.06)}
+ .sidec-btn:hover{background:var(--p-600,#1d5fb8)!important;color:#fff!important;border-color:transparent}
+ body.sidec .sidec-btn{width:44px;height:44px;padding:0;margin-inline:auto;justify-content:center;border-radius:12px}
+ body.sidec .sidec-btn svg{width:20px;height:20px}}
+@media (min-width:761px) and (max-height:760px){aside{padding-block:12px!important;gap:2px!important}nav#nav button{padding-block:7px!important}}
