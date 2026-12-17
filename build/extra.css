@@ -1403,3 +1403,13 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
  body.sidec .sidec-btn{width:44px;height:44px;padding:0;margin-inline:auto;justify-content:center;border-radius:12px}
  body.sidec .sidec-btn svg{width:20px;height:20px}}
 @media (min-width:761px) and (max-height:760px){aside{padding-block:12px!important;gap:2px!important}nav#nav button{padding-block:7px!important}}
+/* ctrl home on short desktop screens: compact spacing instead of tiny text */
+@media (min-width:901px) and (max-height:800px){
+ main:has(.pwgrid){padding-top:12px!important;padding-bottom:8px!important}
+ main:has(.pwgrid) .hbtns{display:none!important}
+ main:has(.pwgrid)>section.panel,main:has(.pwgrid)>.pwgrid{margin-top:10px!important}
+ main:has(.pwgrid)>section.panel:first-of-type{margin-top:0!important}
+ main:has(.pwgrid) .prl{padding:12px!important}
+ main:has(.pwgrid) .prsum{padding:10px 14px!important}
+ main:has(.pwgrid) .pwh{padding:10px 14px}
+ main:has(.pwgrid) .pwi{width:32px;height:32px}}
