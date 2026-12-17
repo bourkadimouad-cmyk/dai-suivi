@@ -1389,3 +1389,8 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 @media (max-width:600px){.pwh{padding:12px}.pwr{padding:10px 4px}.pwb b{font-size:13px}}
 @media (max-width:600px){.pwg{font-size:11px;padding:3px 8px}.pwn{font-size:22px}}
 .pwc{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--c);flex:none;transition:transform .25s;transform:rotate(-90deg)}.pw.open .pwc{transform:rotate(90deg)}.pwgrid{align-items:start}.pwl{border-top:1px solid var(--line);animation:pwIn .25s ease}@keyframes pwIn{from{opacity:0;transform:translateY(-6px)}}
+.pw.open{grid-column:1/-1}
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:none;object-position:top}
+.pw.open .pwl{animation:pwIn .35s .15s ease both}
+.pwgrid:has(.pw.open) .pw{grid-column:1/-1}
