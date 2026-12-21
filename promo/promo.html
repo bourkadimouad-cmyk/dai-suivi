@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Reem+Kufi:wght@500;700&family=Noto+Color+Emoji&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Noto+Color+Emoji&display=block" rel="stylesheet">
 <style>
-:root{--g:#123F73;--g2:#2A6FC0;--gold:#4FA3F0;--gold2:#9FD0FF;--ink:#13233A;--bg:#F5F8FC}
+:root{--g:#123F73;--g2:#2A6FC0;--gold:#4FA3F0;--gold2:#2A6FC0;--ink:#13233A;--bg:#F5F8FC}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;font-family:Cairo,"Noto Color Emoji",sans-serif;background:#06142a}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:Cairo,"Noto Color Emoji",sans-serif;background:#fff}
 #st{position:relative;width:1920px;height:1080px;overflow:hidden;
- background:radial-gradient(1200px 800px at 70% 20%,#1A4A8A 0%,#0B2347 55%,#040B18 100%)}
-.pat{position:absolute;inset:-200px;opacity:.07;background-image:
+ background:radial-gradient(900px 700px at 80% 10%,#cfe6ff 0%,transparent 60%),radial-gradient(800px 600px at 10% 100%,#d8f7e8 0%,transparent 55%),linear-gradient(160deg,#ffffff 0%,#eef5ff 50%,#e2eeff 100%)}
+.pat{position:absolute;inset:-200px;opacity:.035;background-image:
  repeating-conic-gradient(from 22.5deg,var(--gold) 0 45deg,transparent 0 90deg);background-size:120px 120px}
 .sc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0}
 .a{will-change:transform,opacity}
-h1{font-family:'Reem Kufi',Cairo;font-size:110px;color:#fff;font-weight:700;letter-spacing:1px}
-h2{font-size:72px;color:#fff;font-weight:800;text-align:center;line-height:1.35}
+h1{font-family:Cairo;font-size:110px;color:#0D2F57;font-weight:900;letter-spacing:1px}
+h2{font-size:72px;color:#0D2F57;font-weight:800;text-align:center;line-height:1.35}
 h3{font-size:40px;color:var(--gold2);font-weight:600}
-.k{font-size:30px;color:#B9CFE8;font-weight:400}
+.k{font-size:30px;color:#5B6B80;font-weight:400}
 .gold{color:var(--gold2)}
 .line{height:4px;width:0;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:28px auto}
 .emb{width:220px;height:220px;position:relative;margin-bottom:40px}
@@ -22,20 +22,20 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 .tag{display:inline-block;padding:10px 28px;border:1px solid rgba(79,163,240,.5);border-radius:40px;color:var(--gold2);font-size:26px;margin-bottom:30px;background:rgba(79,163,240,.08)}
 /* problems */
 .grid4{display:grid;grid-template-columns:repeat(4,360px);gap:36px;margin-top:60px}
-.pc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:40px 30px;text-align:center;backdrop-filter:blur(6px)}
+.pc{background:#fff;border:1px solid #E1E8F0;box-shadow:0 20px 50px rgba(26,86,160,.12);border-radius:28px;padding:40px 30px;text-align:center;backdrop-filter:blur(6px)}
 .pc .ic{width:96px;height:96px;margin:0 auto 22px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:52px;background:rgba(220,80,70,.15);border:1px solid rgba(220,80,70,.4)}
-.pc b{display:block;color:#fff;font-size:34px;margin-bottom:10px}
-.pc span{color:#A9BFDA;font-size:24px;line-height:1.5}
-.paper{position:absolute;width:150px;height:200px;background:#efe9dc;border-radius:6px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.pc b{display:block;color:#0D2F57;font-size:34px;margin-bottom:10px}
+.pc span{color:#5B6B80;font-size:24px;line-height:1.5}
+.paper{position:absolute;width:150px;height:200px;background:#fff;border:1px solid #dbe4ef;border-radius:6px;box-shadow:0 20px 40px rgba(26,86,160,.18)}
 .paper:before{content:"";position:absolute;inset:26px 20px;background:repeating-linear-gradient(#cfc6b2 0 4px,transparent 4px 22px)}
 /* app frame */
 .split{display:flex;align-items:center;gap:90px;width:1700px}
 .txt{flex:0 0 640px}
 .txt h2{text-align:right;font-size:64px}
 .txt ul{list-style:none;margin-top:36px}
-.txt li{color:#DCE8F6;font-size:32px;margin:18px 0;display:flex;align-items:center;gap:18px}
-.txt li i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--gold);color:#06142a;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:24px}
-.win{flex:1;height:720px;background:var(--bg);border-radius:26px;box-shadow:0 50px 120px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.2);overflow:hidden;position:relative}
+.txt li{color:#3A4A60;font-size:32px;margin:18px 0;display:flex;align-items:center;gap:18px}
+.txt li i{flex:0 0 40px;height:40px;border-radius:50%;background:var(--gold);color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:24px}
+.win{flex:1;height:720px;background:var(--bg);border-radius:26px;box-shadow:0 50px 120px rgba(26,86,160,.25),0 0 0 1px #E1E8F0;overflow:hidden;position:relative}
 .bar{height:70px;background:linear-gradient(90deg,var(--g),var(--g2));display:flex;align-items:center;padding:0 30px;color:#fff;font-size:26px;font-weight:700;gap:14px}
 .bar .d{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.4)}
 .bar .t{margin-right:auto;margin-left:0}
@@ -63,17 +63,17 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 .ring>div small{font-size:18px;color:#6b7c76;font-weight:600}
 /* roles */
 .roles{display:flex;gap:44px;margin-top:60px}
-.role{width:480px;background:rgba(255,255,255,.06);border:1px solid rgba(79,163,240,.35);border-radius:30px;padding:44px 36px;text-align:center}
+.role{width:480px;background:#fff;box-shadow:0 20px 50px rgba(26,86,160,.12);border:1px solid rgba(79,163,240,.35);border-radius:30px;padding:44px 36px;text-align:center}
 .role .av{width:120px;height:120px;border-radius:50%;margin:0 auto 24px;background:linear-gradient(135deg,var(--gold),#1A56A0);display:flex;align-items:center;justify-content:center;font-size:58px}
-.role b{display:block;color:#fff;font-size:38px;margin-bottom:14px}
-.role span{color:#B9CFE8;font-size:25px;line-height:1.6}
+.role b{display:block;color:#0D2F57;font-size:38px;margin-bottom:14px}
+.role span{color:#5B6B80;font-size:25px;line-height:1.6}
 /* security */
 .secg{display:grid;grid-template-columns:repeat(3,420px);gap:30px;margin-top:50px}
-.sf{display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 28px;color:#fff;font-size:27px;font-weight:600}
+.sf{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid #E1E8F0;box-shadow:0 14px 40px rgba(26,86,160,.1);border-radius:22px;padding:26px 28px;color:#0D2F57;font-size:27px;font-weight:600}
 .sf i{font-style:normal;flex:0 0 66px;height:66px;border-radius:18px;background:rgba(79,163,240,.15);border:1px solid rgba(79,163,240,.5);display:flex;align-items:center;justify-content:center;font-size:34px}
 .shield{width:200px;height:230px}
-.url{margin-top:40px;font-size:40px;color:#fff;direction:ltr;padding:16px 46px;border-radius:50px;background:rgba(255,255,255,.08);border:1px solid rgba(79,163,240,.6);font-weight:600;letter-spacing:1px}
-.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+.url{margin-top:40px;font-size:40px;color:#0D2F57;direction:ltr;padding:16px 46px;border-radius:50px;background:rgba(255,255,255,.08);border:1px solid rgba(79,163,240,.6);font-weight:600;letter-spacing:1px}
+.vig{display:none}
 .glow{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(79,163,240,.18),transparent 65%);pointer-events:none}
 </style></head><body>
 <div id="st">
@@ -82,8 +82,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 
 <!-- 1 INTRO 0-7 -->
 <div class="sc" data-s="0" data-e="7">
- <div class="emb a" data-fx="scale" data-d=".2"><img src="logo.png" style="width:100%;height:100%;border-radius:22%;box-shadow:0 30px 80px rgba(0,0,0,.5)"></div>
- <div class="tag a" data-fx="up" data-d=".9">مديرية الشؤون الإسلامية</div>
+ <div class="emb a" data-fx="scale" data-d=".2"><img src="logo.png" style="width:100%;height:100%;border-radius:22%;box-shadow:0 30px 80px rgba(26,86,160,.35)"></div>
  <h1 class="a" data-fx="up" data-d="1.3">منصة تتبع الملفات</h1>
  <div class="line" data-w="900" data-d="2"></div>
  <h3 class="a" data-fx="up" data-d="2.4">التدبير الإداري الذكي… في فضاء رقمي واحد</h3>
@@ -98,7 +97,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  <div class="tag a" data-fx="up" data-d=".2">التحدي</div>
  <h2 class="a" data-fx="up" data-d=".5">كمٌّ متزايد من الملفات… <span class="gold">وتتبعٌ يدوي مُرهِق</span></h2>
  <div class="grid4">
-  <div class="pc a" data-fx="up" data-d="1.6"><div class="ic">📂</div><b>ملفات مبعثرة</b><span>مراسلات وأسئلة برلمانية<br>بين الورق والبريد</span></div>
+  <div class="pc a" data-fx="up" data-d="1.6"><div class="ic">📂</div><b>ملفات مبعثرة</b><span>مراسلات وطلبات<br>بين الورق والبريد</span></div>
   <div class="pc a" data-fx="up" data-d="2.2"><div class="ic">⏳</div><b>آجال تفوت</b><span>غياب التنبيه المسبق<br>قبل انقضاء المواعيد</span></div>
   <div class="pc a" data-fx="up" data-d="2.8"><div class="ic">🔍</div><b>رؤية غائبة</b><span>صعوبة معرفة وضعية<br>كل ملف في لحظته</span></div>
   <div class="pc a" data-fx="up" data-d="3.4"><div class="ic">📝</div><b>تقارير يدوية</b><span>ساعات من التجميع<br>لإعداد حصيلة واحدة</span></div>
@@ -119,7 +118,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
    <div class="tag a" data-fx="up" data-d=".2">01 · تتبع الملفات</div>
    <h2 class="a" data-fx="up" data-d=".5">كل ملف…<br><span class="gold">من الورود إلى الإنجاز</span></h2>
    <ul>
-    <li class="a" data-fx="left" data-d="1.6"><i>✓</i>تسجيل الأسئلة البرلمانية والمراسلات</li>
+    <li class="a" data-fx="left" data-d="1.6"><i>✓</i>تسجيل المراسلات والطلبات الواردة</li>
     <li class="a" data-fx="left" data-d="2.1"><i>✓</i>وضعية كل ملف بنظرة واحدة</li>
     <li class="a" data-fx="left" data-d="2.6"><i>✓</i>تنبيهات قبل حلول الآجال</li>
    </ul>
@@ -133,10 +132,10 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
      <div class="kpi a" data-fx="up" data-d="1.6"><b data-cnt="19" data-d="1.6">0</b><span>قيد الإنجاز</span></div>
      <div class="kpi a" data-fx="up" data-d="1.8"><b data-cnt="5" data-d="1.8" style="color:#b23a2c">0</b><span>أجل قريب</span></div>
     </div>
-    <div class="row a" data-fx="left" data-d="2.2"><span class="pill p4">سؤال كتابي</span><span class="n">سؤال برلماني حول تأهيل المساجد</span><span class="pill p1">منجز</span></div>
-    <div class="row a" data-fx="left" data-d="2.5"><span class="pill p4">مراسلة</span><span class="n">طلب معطيات من المندوبية الجهوية</span><span class="pill p2">قيد الإنجاز</span></div>
-    <div class="row a" data-fx="left" data-d="2.8"><span class="pill p4">سؤال شفوي</span><span class="n">برامج محو الأمية بالمساجد</span><span class="pill p3">الأجل: 3 أيام</span></div>
-    <div class="row a" data-fx="left" data-d="3.1"><span class="pill p4">مراسلة</span><span class="n">تقرير حول التأطير الديني</span><span class="pill p1">منجز</span></div>
+    <div class="row a" data-fx="left" data-d="2.2"><span class="pill p4">طلب</span><span class="n">طلب معطيات حول مشروع التأهيل</span><span class="pill p1">منجز</span></div>
+    <div class="row a" data-fx="left" data-d="2.5"><span class="pill p4">مراسلة</span><span class="n">مراسلة من المصلحة الجهوية</span><span class="pill p2">قيد الإنجاز</span></div>
+    <div class="row a" data-fx="left" data-d="2.8"><span class="pill p4">ملف</span><span class="n">ملف الشراكة مع الجماعة</span><span class="pill p3">الأجل: 3 أيام</span></div>
+    <div class="row a" data-fx="left" data-d="3.1"><span class="pill p4">مراسلة</span><span class="n">تقرير الحصيلة الفصلية</span><span class="pill p1">منجز</span></div>
    </div>
   </div>
  </div>
@@ -147,7 +146,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  <div class="split">
   <div class="txt">
    <div class="tag a" data-fx="up" data-d=".2">02 · الأجندة</div>
-   <h2 class="a" data-fx="up" data-d=".5">مواعيد السيد المدير<br><span class="gold">منظمة ومُنبَّه إليها</span></h2>
+   <h2 class="a" data-fx="up" data-d=".5">مواعيد المسؤول<br><span class="gold">منظمة ومُنبَّه إليها</span></h2>
    <ul>
     <li class="a" data-fx="left" data-d="1.6"><i>✓</i>أجندة مشتركة ومحيّنة لحظياً</li>
     <li class="a" data-fx="left" data-d="2.1"><i>✓</i>إشعارات فورية على كل الأجهزة</li>
@@ -156,7 +155,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
   <div class="win a" data-fx="win" data-d=".4">
    <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">الأجندة · دجنبر</span></div>
    <div class="body"><div class="cal" id="cal"></div></div>
-   <div class="toast a" data-fx="toast" data-d="3"><span style="font-size:40px">🔔</span><div><b>تذكير: اجتماع اللجنة الإقليمية</b><br><span style="color:#6b7c76;font-size:19px">غداً · 10:00 صباحاً</span></div></div>
+   <div class="toast a" data-fx="toast" data-d="3"><span style="font-size:40px">🔔</span><div><b>تذكير: اجتماع التنسيق</b><br><span style="color:#6b7c76;font-size:19px">غداً · 10:00 صباحاً</span></div></div>
   </div>
  </div>
 </div>
@@ -177,7 +176,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  <div class="split">
   <div class="txt">
    <div class="tag a" data-fx="up" data-d=".2">04 · برنامج العمل</div>
-   <h2 class="a" data-fx="up" data-d=".5">مشروع المديرية<br><span class="gold">مُقاس بالأرقام</span></h2>
+   <h2 class="a" data-fx="up" data-d=".5">برنامج العمل<br><span class="gold">مُقاس بالأرقام</span></h2>
    <ul>
     <li class="a" data-fx="left" data-d="1.6"><i>✓</i>تتبع الإنجاز حسب المحاور</li>
     <li class="a" data-fx="left" data-d="2.1"><i>✓</i>لوحة قيادة لمراقبة التدبير</li>
@@ -191,11 +190,11 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
      <div class="ring" id="ring"><div><span id="rv">0%</span><small>نسبة الإنجاز</small></div></div>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;gap:16px">
-     <div class="prog"><div class="h"><span>التأطير الديني</span><span data-cnt="86" data-d="1.4" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="86" data-d="1.4"></div></div></div>
-     <div class="prog"><div class="h"><span>تأهيل المساجد</span><span data-cnt="72" data-d="1.7" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="72" data-d="1.7"></div></div></div>
-     <div class="prog"><div class="h"><span>محو الأمية</span><span data-cnt="91" data-d="2.0" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="91" data-d="2.0"></div></div></div>
-     <div class="prog"><div class="h"><span>التكوين المستمر</span><span data-cnt="64" data-d="2.3" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="64" data-d="2.3"></div></div></div>
-     <div class="prog"><div class="h"><span>التواصل والرقمنة</span><span data-cnt="78" data-d="2.6" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="78" data-d="2.6"></div></div></div>
+     <div class="prog"><div class="h"><span>التنظيم الإداري</span><span data-cnt="86" data-d="1.4" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="86" data-d="1.4"></div></div></div>
+     <div class="prog"><div class="h"><span>الموارد البشرية</span><span data-cnt="72" data-d="1.7" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="72" data-d="1.7"></div></div></div>
+     <div class="prog"><div class="h"><span>التكوين المستمر</span><span data-cnt="91" data-d="2.0" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="91" data-d="2.0"></div></div></div>
+     <div class="prog"><div class="h"><span>التواصل</span><span data-cnt="64" data-d="2.3" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="64" data-d="2.3"></div></div></div>
+     <div class="prog"><div class="h"><span>الرقمنة</span><span data-cnt="78" data-d="2.6" data-suf="%">0</span></div><div class="tr"><div class="f" data-bw="78" data-d="2.6"></div></div></div>
     </div>
    </div>
   </div>
@@ -208,8 +207,8 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  <h2 class="a" data-fx="up" data-d=".5">لكلٍّ دوره… <span class="gold">ولكلٍّ ما يحتاجه</span></h2>
  <div class="roles">
   <div class="role a" data-fx="up" data-d="1.4"><div class="av">✍️</div><b>الكتابة</b><span>تسجيل الملفات والأجندة<br>والتقارير وإدارة الحسابات</span></div>
-  <div class="role a" data-fx="up" data-d="1.9"><div class="av">🏛️</div><b>السيد المدير</b><span>رؤية شاملة واطلاع<br>على كل المعطيات</span></div>
-  <div class="role a" data-fx="up" data-d="2.4"><div class="av">📈</div><b>مراقبة التدبير</b><span>تحيين وتتبع<br>برنامج عمل المديرية</span></div>
+  <div class="role a" data-fx="up" data-d="1.9"><div class="av">🏛️</div><b>المسؤول</b><span>رؤية شاملة واطلاع<br>على كل المعطيات</span></div>
+  <div class="role a" data-fx="up" data-d="2.4"><div class="av">📈</div><b>مراقبة التدبير</b><span>تحيين وتتبع<br>برنامج العمل</span></div>
  </div>
 </div>
 
@@ -230,11 +229,10 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 
 <!-- 10 OUTRO 79-88 -->
 <div class="sc" data-s="79" data-e="88">
- <div class="emb a" data-fx="scale" data-d=".2" style="width:160px;height:160px"><img src="logo.png" style="width:100%;height:100%;border-radius:22%;box-shadow:0 30px 80px rgba(0,0,0,.5)"></div>
+ <div class="emb a" data-fx="scale" data-d=".2" style="width:160px;height:160px"><img src="logo.png" style="width:100%;height:100%;border-radius:22%;box-shadow:0 30px 80px rgba(26,86,160,.35)"></div>
  <h1 class="a" data-fx="up" data-d=".7" style="font-size:96px">منصة تتبع الملفات</h1>
  <div class="line" data-w="800" data-d="1.4"></div>
  <h3 class="a" data-fx="up" data-d="1.8">أقل ورق · أسرع إنجاز · قرار أوضح</h3>
- <div class="k a" data-fx="up" data-d="2.6" style="margin-top:30px">مديرية الشؤون الإسلامية</div>
 </div>
 
 <div class="vig"></div>
@@ -243,7 +241,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 const D=88;
 // calendar
 const cal=document.getElementById('cal');
-const evs={3:['#1d7a46','اجتماع'],8:['#4FA3F0','زيارة ميدانية'],11:['#2f56a8','لجنة إقليمية'],16:['#b23a2c','أجل جواب'],19:['#2A6FC0','ندوة'],24:['#4FA3F0','تكوين']};
+const evs={3:['#1d7a46','اجتماع'],8:['#4FA3F0','زيارة ميدانية'],11:['#2f56a8','اجتماع'],16:['#b23a2c','أجل جواب'],19:['#2A6FC0','ندوة'],24:['#4FA3F0','تكوين']};
 for(let i=1;i<=28;i++){const c=document.createElement('div');c.textContent=i;if(evs[i]){const e=document.createElement('span');e.className='ev';e.style.background=evs[i][0];e.textContent=evs[i][1];e.dataset.ev=i;c.appendChild(e)}cal.appendChild(c)}
 const cl=x=>Math.max(0,Math.min(1,x));
 const eo=x=>1-Math.pow(1-x,3);
