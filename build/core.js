@@ -691,7 +691,13 @@ function baseV(){const years=[...new Set(BANK.map(x=>String(x.date||"").slice(0,
  <div class="sub" id="bc" style="margin:-4px 0 12px"></div><div id="bres"></div>`;
  $("bAdd")&&($("bAdd").onclick=()=>bankForm());$("bTpl").onclick=dlTpl;
  const r=()=>{BQ={s:"",q:$("bq").value.trim(),u:"",y:$("by").value};const w=nz(BQ.q).split(/\s+/).filter(Boolean);
-  const L=BANK.filter(x=>{const qs=[x.ref,x.subject,x.kw].join(" "),as=[x.text,x.kw].join(" ");const h=nz(BQ.s=="q"?qs:BQ.s=="a"?as:qs+" "+as);return w.every(t=>h.includes(t))&&(!BQ.u||x.unit==BQ.u)&&(!BQ.y||String(x.date).startsWith(BQ.y))}).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  /* ترتيب حسب الصلة: العبارة كاملة ثم أطول تتابع للكلمات ثم عدد الكلمات، مع أولوية للعنوان */
+  const sp=t=>" "+nz(t||"").replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ",cw=w.filter(t=>t.length>2&&!BSTOP.has(t)),need=cw.length?cw:w;
+  const runs=h=>{let best=0;for(let i=0;i<w.length;i++)for(let j=w.length;j>i+best;j--){if(h.includes(" "+w.slice(i,j).join(" ")+" ")||h.includes(w.slice(i,j).join(" "))){best=j-i;break}}return best};
+  const score=x=>{if(!w.length)return 0;const S=sp([x.subject,x.kw].join(" ")),T=sp(x.text);let sc=0;
+   const nS=need.filter(t=>S.includes(t)).length,nT=need.filter(t=>T.includes(t)).length,rS=runs(S),rT=runs(T);
+   sc+=rS*rS*40+rT*rT*12+nS*15+nT*5;if(rS==w.length)sc+=500;if(rT==w.length)sc+=200;return sc};
+  const L=BANK.filter(x=>{const qs=[x.ref,x.subject,x.kw].join(" "),as=[x.text,x.kw].join(" ");const h=nz(BQ.s=="q"?qs:BQ.s=="a"?as:qs+" "+as);return need.every(t=>h.includes(t))&&(!BQ.u||x.unit==BQ.u)&&(!BQ.y||String(x.date).startsWith(BQ.y))}).map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1]||String(b[0].date).localeCompare(String(a[0].date))).map(o=>o[0]);
   const re=bkRe(BQ.q);$("bc").textContent=BQ.q||BQ.y?L.length+" جواب مطابق من أصل "+BANK.length:BANK.length+" جواب في البنك";
   $("bres").innerHTML=L.length?L.map(x=>`<div class="bitem" data-b="${x.id}"><div class="top"><span>${esc(x.ref||"—")} · ${esc(x.house||"")} · ${esc(x.unit||"")}</span><span>${fmt(x.date)}</span></div><p class="bsub">${bkHl(x.subject,re)}</p>${x.text?`<div class="snip">${bkSnip(x.text,re)}</div>`:""}${x.kw?`<div class="kws">${x.kw.split(/[،,]/).map(k=>k.trim()).filter(Boolean).map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}</div>`).join(""):`<div class="panel empty">${BANK.length?"لا توجد أجوبة مطابقة":"لم تُضف أي أجوبة بعد"}</div>`;
   $("bres").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>openB(b.dataset.b))};
