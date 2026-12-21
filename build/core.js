@@ -137,7 +137,7 @@ async function loadData(){AUD=[];for(const [k,setter] of [["dt_files",v=>D=v],["
  /* encrypt any plain files left from before */
  if(idb){try{const st=idb.transaction("f").objectStore("f"),req=st.getAllKeys();req.onsuccess=async()=>{for(const k of req.result){const v=await new Promise(r=>{const q=idb.transaction("f").objectStore("f").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(v instanceof Blob)putFile(k,v)}}}catch(e){}}}
 function save(){KV.set("dt_files",D);try{bellR()}catch(e){}}
-function saveBank(){KV.set("dt_bank",BANK)}
+function saveBank(){BANK.forEach(x=>delete x.__try);KV.set("dt_bank",BANK)}
 const MEM={};let idb=null;
 try{const r=indexedDB.open("dtfiles",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>idb=r.result}catch(e){}
 function putFile(k,blob){MEM[k]=blob;(async()=>{try{if(REMOTE&&DK){const o={enc:1,type:blob.type,...(await aesEnc(DK,new Uint8Array(await blob.arrayBuffer())))};await fetch("/api/kv/"+encodeURIComponent("f:"+k),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({v:JSON.stringify(o)})});return}const o=DK?{enc:1,type:blob.type,...(await aesEnc(DK,new Uint8Array(await blob.arrayBuffer())))}:blob;idb&&idb.transaction("f","readwrite").objectStore("f").put(o,k)}catch(e){}})()}
@@ -703,22 +703,39 @@ function baseV(){const years=[...new Set(BANK.map(x=>String(x.date||"").slice(0,
   $("bres").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>openB(b.dataset.b))};
  ["bq","by"].forEach(i=>$(i).addEventListener("input",r));r();bkFill(r)}
 /* استخراج نصوص الأجوبة الناقصة في الخلفية لتظهر عناصرها في اللائحة وفي البحث */
-async function bkFill(done){const P=BANK.filter(x=>!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!x.__try);if(!P.length||bkFill.busy)return;bkFill.busy=1;let n=0;
- for(const x of P){x.__try=1;try{const b=await getFile(x.fkey);if(!b)continue;const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;n++}}catch(e){}}
+async function bkFill(done){const P=BANK.filter(x=>!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!BKT.has(x.id));if(!P.length||bkFill.busy)return;bkFill.busy=1;let n=0;
+ for(const x of P){BKT.add(x.id);try{const b=await getFile(x.fkey);if(!b)continue;const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;n++}}catch(e){}}
  bkFill.busy=0;if(n){saveBank();if(CUR=="base"&&$("bres"))done()}}
 function dlTpl(){try{const b=atob(JSON.parse(document.getElementById("tplF").textContent)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
  saveBlob(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"النموذج_المعتمد_للأجوبة_البرلمانية.docx")}catch(e){toast("تعذر تحميل النموذج")}}
 /* استخراج نص ملف Word: docx عبر mammoth، و doc (ثنائي أو HTML) يدوياً */
-async function wordTxt(ab,name){if(/\.docx$/i.test(name)&&window.mammoth){const h=(await mammoth.convertToHtml({arrayBuffer:ab})).value,t=(await mammoth.extractRawText({arrayBuffer:ab})).value.trim();return {h,t}}
- const u=new Uint8Array(ab),head=new TextDecoder("utf-8").decode(u.slice(0,4000));
- if(/<html|<body|<\?xml|<div|<p[\s>]/i.test(head)){const raw=new TextDecoder(/charset=["']?windows-1256/i.test(head)?"windows-1256":"utf-8").decode(u);const d=new DOMParser().parseFromString(raw,"text/html");d.querySelectorAll("script,style,meta,link,.lh").forEach(e=>e.remove());return {h:d.body.innerHTML.trim(),t:d.body.innerText?d.body.innerText.trim():d.body.textContent.trim()}}
- const s=new TextDecoder("utf-16le").decode(u.slice(0,u.length&~1)),R=[];let cur="";
- for(const ch of s){const c=ch.charCodeAt(0);if((c>=0x600&&c<=0x6FF)||(c>=0x750&&c<=0x77F)||(c>=0xFB50&&c<=0xFEFF)||(c>=32&&c<127)||c==13||c==10||c==0xA0||c==0x2013||c==0x2014||c==0xAB||c==0xBB){cur+=ch}else{if(cur.length>=6)R.push(cur);cur=""}}
- if(cur.length>=6)R.push(cur);
- const t=R.filter(x=>/[\u0600-\u06FF]{2}/.test(x)).join("\n").replace(/\r/g,"\n").replace(/[ \u00A0]+/g," ").replace(/\n\s*\n+/g,"\n").trim();
+async function wordTxt(ab,name){const u=new Uint8Array(ab);
+ if(u[0]==0x50&&u[1]==0x4B&&window.mammoth){const h=(await mammoth.convertToHtml({arrayBuffer:ab})).value,t=(await mammoth.extractRawText({arrayBuffer:ab})).value.trim();return {h,t}}
+ const head=new TextDecoder("latin1").decode(u.slice(0,4000));
+ if(/^\s*\{\\rtf/.test(head))return {h:"",t:rtfTxt(new TextDecoder("latin1").decode(u))};
+ if(/<html|<body|<\?xml|<div|<p[\s>]/i.test(head)){const raw=new TextDecoder(/charset=["']?windows-1256/i.test(head)?"windows-1256":"utf-8").decode(u);const d=new DOMParser().parseFromString(raw,"text/html");d.querySelectorAll("script,style,meta,link,.lh").forEach(e=>e.remove());return {h:d.body.innerHTML.trim(),t:(d.body.innerText||d.body.textContent).trim()}}
+ const ok=c=>(c>=0x600&&c<=0x6FF)||(c>=0x750&&c<=0x77F)||(c>=0xFB50&&c<=0xFEFF)||(c>=32&&c<127)||c==13||c==10||c==9||c==0xA0||c==0x2013||c==0x2014||c==0xAB||c==0xBB||c==0x200F||c==0x200E;
+ const scan=s=>{const R=[];let cur="";for(const ch of s){if(ok(ch.charCodeAt(0)))cur+=ch;else{if(cur.length>=6)R.push(cur);cur=""}}if(cur.length>=6)R.push(cur);return R.filter(x=>/[\u0600-\u06FF]{2}/.test(x))};
+ let best=[];for(const off of [0,1]){const R=scan(new TextDecoder("utf-16le").decode(u.slice(off,off+((u.length-off)&~1))));if(R.join("").length>best.join("").length)best=R}
+ const R8=scan(new TextDecoder("windows-1256").decode(u).replace(/[\u0080-\u00FF]/g,"\u0001"));if(R8.join("").length>best.join("").length*1.5)best=R8;
+ const t=best.join("\n").replace(/[\r\t]/g,"\n").replace(/[\u200E\u200F]/g,"").replace(/[ \u00A0]+/g," ").replace(/\n\s*\n+/g,"\n").trim();
  return {h:"",t}}
+function rtfTxt(r){let o="",i=0,dep=0,skip=-1;const st=[];let uc=1;const b=[];const flush=()=>{if(b.length){o+=new TextDecoder("windows-1256").decode(new Uint8Array(b));b.length=0}};
+ while(i<r.length){const c=r[i];
+  if(c=="{"){st.push(skip);dep++;i++;if(r.startsWith("{\\*",i-1)&&skip<0)skip=dep;continue}
+  if(c=="}"){flush();dep--;skip=st.pop();i++;continue}
+  if(c=="\\"){const m=/^\\([a-z]+)(-?\d+)? ?|^\\'([0-9a-f]{2})|^\\(.)/i.exec(r.slice(i,i+40));if(!m){i++;continue}i+=m[0].length;if(skip>=0&&dep>=skip)continue;
+   if(m[3]){b.push(parseInt(m[3],16));continue}flush();
+   if(m[4]){if(m[4]=="\\"||m[4]=="{"||m[4]=="}")o+=m[4];continue}
+   const w=m[1];if(/^(fonttbl|colortbl|stylesheet|info|pict|header|footer|object|themedata|latentstyles|datastore|xmlnstbl|rsidtbl|listtable|listoverridetable|generator|mmathPr)$/.test(w)){skip=dep;continue}
+   if(w=="uc")uc=+m[2];else if(w=="u"){let n=+m[2];if(n<0)n+=65536;o+=String.fromCharCode(n);for(let k=0;k<uc&&i<r.length;k++){if(r[i]=="\\"&&r[i+1]=="'")i+=4;else i++}}
+   else if(w=="par"||w=="line")o+="\n";else if(w=="tab")o+=" ";continue}
+  if(c=="\r"||c=="\n"){i++;continue}
+  if(skip<0||dep<skip){flush();o+=c}i++}
+ flush();return o.replace(/\n\s*\n+/g,"\n").trim()}
+const BKT=new Set();
 function openB(id){const x=BANK.find(y=>y.id==id);if(!x)return;
- if(!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!x.__try){x.__try=1;getFile(x.fkey).then(async b=>{if(!b)return;try{const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;saveBank();if($("dlg").classList.contains("open"))openB(x.id);if(CUR=="base")baseV()}}catch(e){}})}
+ if(!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!BKT.has(x.id)){BKT.add(x.id);getFile(x.fkey).then(async b=>{if(!b)return;try{const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;saveBank();if($("dlg").classList.contains("open"))openB(x.id);if(CUR=="base")baseV()}}catch(e){}})}
  openDlg(`<div class="dhd"><div><div class="ttl" id="bTt">${esc(x.subject)}</div><div class="dsub">${esc(x.ref||"")} · ${esc(x.house||"")} · ${esc(x.qtype||"")} · ${esc(x.unit||"")} · ${fmt(x.date)}</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
  ${x.kw?`<div class="kws">${x.kw.split(/[،,]/).map(k=>k.trim()).filter(Boolean).map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}
  ${x.file?`<div class="frow"><span class="dlic">${ic("file",18)}</span><span><b>${esc(x.file)}</b></span><button class="btn o sm" type="button" id="bD">${ic("save",15)}تحميل</button></div>`:""}
