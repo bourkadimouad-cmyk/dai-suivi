@@ -698,11 +698,21 @@ function baseV(){const years=[...new Set(BANK.map(x=>String(x.date||"").slice(0,
  ["bq","by"].forEach(i=>$(i).addEventListener("input",r));r()}
 function dlTpl(){try{const b=atob(JSON.parse(document.getElementById("tplF").textContent)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
  saveBlob(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"النموذج_المعتمد_للأجوبة_البرلمانية.docx")}catch(e){toast("تعذر تحميل النموذج")}}
+/* استخراج نص ملف Word: docx عبر mammoth، و doc (ثنائي أو HTML) يدوياً */
+async function wordTxt(ab,name){if(/\.docx$/i.test(name)&&window.mammoth){const h=(await mammoth.convertToHtml({arrayBuffer:ab})).value,t=(await mammoth.extractRawText({arrayBuffer:ab})).value.trim();return {h,t}}
+ const u=new Uint8Array(ab),head=new TextDecoder("utf-8").decode(u.slice(0,4000));
+ if(/<html|<body|<\?xml|<div|<p[\s>]/i.test(head)){const raw=new TextDecoder(/charset=["']?windows-1256/i.test(head)?"windows-1256":"utf-8").decode(u);const d=new DOMParser().parseFromString(raw,"text/html");d.querySelectorAll("script,style,meta,link,.lh").forEach(e=>e.remove());return {h:d.body.innerHTML.trim(),t:d.body.innerText?d.body.innerText.trim():d.body.textContent.trim()}}
+ const s=new TextDecoder("utf-16le").decode(u.slice(0,u.length&~1)),R=[];let cur="";
+ for(const ch of s){const c=ch.charCodeAt(0);if((c>=0x600&&c<=0x6FF)||(c>=0x750&&c<=0x77F)||(c>=0xFB50&&c<=0xFEFF)||(c>=32&&c<127)||c==13||c==10||c==0xA0||c==0x2013||c==0x2014||c==0xAB||c==0xBB){cur+=ch}else{if(cur.length>=6)R.push(cur);cur=""}}
+ if(cur.length>=6)R.push(cur);
+ const t=R.filter(x=>/[\u0600-\u06FF]{2}/.test(x)).join("\n").replace(/\r/g,"\n").replace(/[ \u00A0]+/g," ").replace(/\n\s*\n+/g,"\n").trim();
+ return {h:"",t}}
 function openB(id){const x=BANK.find(y=>y.id==id);if(!x)return;
- openDlg(`<div class="dhd"><div><div class="ttl">${esc(x.subject)}</div><div class="dsub">${esc(x.ref||"")} · ${esc(x.house||"")} · ${esc(x.qtype||"")} · ${esc(x.unit||"")} · ${fmt(x.date)}</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
+ if(!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!x.__try){x.__try=1;getFile(x.fkey).then(async b=>{if(!b)return;try{const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;saveBank();if($("dlg").classList.contains("open"))openB(x.id);if(CUR=="base")baseV()}}catch(e){}})}
+ openDlg(`<div class="dhd"><div><div class="ttl" id="bTt">${esc(x.subject)}</div><div class="dsub">${esc(x.ref||"")} · ${esc(x.house||"")} · ${esc(x.qtype||"")} · ${esc(x.unit||"")} · ${fmt(x.date)}</div></div><button class="btn o sm" type="button" data-close aria-label="إغلاق">${ic("x",16)}</button></div>
  ${x.kw?`<div class="kws">${x.kw.split(/[،,]/).map(k=>k.trim()).filter(Boolean).map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}
  ${x.file?`<div class="frow"><span class="dlic">${ic("file",18)}</span><span><b>${esc(x.file)}</b></span><button class="btn o sm" type="button" id="bD">${ic("save",15)}تحميل</button></div>`:""}
- <div class="bfind"><input id="bFq" type="search" placeholder="ابحث بكلمات داخل الجواب…" aria-label="بحث داخل الجواب"><span id="bFn"></span></div>
+ <div class="bfind"><input id="bFq" type="search" placeholder="ابحث بكلمات داخل العنوان أو الجواب…" aria-label="بحث داخل الجواب"><span id="bFn"></span></div>
  ${x.pfile?`<div class="frow"><span class="dlic">${ic("file",18)}</span><span><b>${esc(x.pfile)}</b><small>${x.psize?sz(x.psize):""}</small></span><button class="btn o sm" type="button" id="bPV">${ic("search",15)}عرض</button><button class="btn o sm" type="button" id="bPD">${ic("save",15)}تحميل</button></div><div id="bPv"></div>`:""}
  <div class="ans rich" id="bAns" dir="rtl">${x.html||esc(x.text||"").replace(/\n/g,"<br>")||'<span class="empty">لا يوجد نص</span>'}</div>
  <div class="actions"><button class="btn" type="button" id="bCp">${ic("save",16)}نسخ الجواب البرلماني</button>${canEdit()?`<button class="btn o" type="button" id="bE">${ic("edit",16)}تعديل</button><button class="btn o danger" type="button" id="bX">${ic("trash",16)}حذف</button>`:""}</div>`);
@@ -711,7 +721,7 @@ function openB(id){const x=BANK.find(y=>y.id==id);if(!x)return;
   catch(e){try{await navigator.clipboard.writeText(t);toast("تم نسخ الجواب البرلماني")}catch(_){toast("تعذر النسخ")}}};
  $("bD")&&($("bD").onclick=()=>dlKey(x.fkey,x.file));$("bPD")&&($("bPD").onclick=()=>dlKey(x.pkey,x.pfile));
  $("bPV")&&($("bPV").onclick=async()=>{const b=await getFile(x.pkey);if(!b)return toast("تعذر فتح الملف");renderPdfInto($("bPv"),b)});
- {const A=$("bAns"),orig=A.innerHTML;let tm;$("bFq").oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{A.innerHTML=orig;const re=bkRe($("bFq").value),w=re?[1]:[];let n=0;if(re){const tw=document.createTreeWalker(A,NodeFilter.SHOW_TEXT);const T=[];while(tw.nextNode())T.push(tw.currentNode);T.forEach(t=>{if(!re.test(t.data))return;re.lastIndex=0;const sp=document.createElement("span");sp.innerHTML=esc(t.data).replace(re,m=>{n++;return `<mark>${m}</mark>`});t.replaceWith(sp)});const f=A.querySelector("mark");f&&f.scrollIntoView({block:"center",behavior:"smooth"})}$("bFn").textContent=w.length?(n?n+" نتيجة":"لا توجد نتائج"):""},200)};if(BQ.q){$("bFq").value=BQ.q;$("bFq").oninput()}}
+ {const A=$("bAns"),orig=A.innerHTML;let tm;$("bFq").oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{A.innerHTML=orig;const re=bkRe($("bFq").value),w=re?[1]:[];let n=0;$("bTt").innerHTML=bkHl(x.subject,re);if(re){n+=$("bTt").querySelectorAll("mark").length;const tw=document.createTreeWalker(A,NodeFilter.SHOW_TEXT);const T=[];while(tw.nextNode())T.push(tw.currentNode);T.forEach(t=>{if(!re.test(t.data))return;re.lastIndex=0;const sp=document.createElement("span");sp.innerHTML=esc(t.data).replace(re,m=>{n++;return `<mark>${m}</mark>`});t.replaceWith(sp)});const f=A.querySelector("mark");f&&f.scrollIntoView({block:"center",behavior:"smooth"})}$("bFn").textContent=w.length?(n?n+" نتيجة":"لا توجد نتائج"):""},200)};if(BQ.q){$("bFq").value=BQ.q;$("bFq").oninput()}}
  $("bE")&&($("bE").onclick=()=>{closeD();bankForm(x)});
  $("bX")&&($("bX").onclick=()=>confirmBox("سيتم حذف هذا الجواب من البنك. هل تؤكد؟","حذف الجواب",()=>{BANK=BANK.filter(y=>y!==x);x.fkey&&delFile(x.fkey);x.pkey&&delFile(x.pkey);saveBank();aud("حذف جواب من البنك",x.ref);closeD();toast("تم الحذف");baseV();afterRender("base")}))}
 function bankForm(x){if(!canEdit())return;const ed=x&&x.id;x=x||{date:today};let bf=null,bH=x.html||"",bT=x.text||"";
@@ -724,8 +734,8 @@ function bankForm(x){if(!canEdit())return;const ed=x&&x.id;x=x||{date:today};let
  <div class="full"><label class="drop" style="padding:16px"><input type="file" id="bW" accept=".docx,.doc"><span class="dic">${ic("new",24)}</span><b id="bWT">${x.file||x.fileName?esc(x.file||x.fileName):"ملف الجواب (Word)"}</b><span id="bWS">يُستخرج نص الجواب تلقائياً لتسهيل البحث</span></label></div>
  <div class="full"><label class="drop" style="padding:16px"><input type="file" id="bP" accept=".pdf,application/pdf"><span class="dic">${ic("new",24)}</span><b id="bPT">${x.pfile?esc(x.pfile):"ملف الجواب (PDF)"}</b><span id="bPS">يُضغط الملف تلقائياً إلى أصغر حجم ممكن</span></label></div>
  <div class="full actions" style="margin:0"><button class="btn" type="submit">${ic("save",16)}حفظ في البنك</button><button class="btn o" type="button" data-close>إلغاء</button></div></form>`);
- const rd=async f=>{bf=f;$("bWT").textContent=f.name;if(!/\.docx$/i.test(f.name)||!window.mammoth){$("bWS").textContent="سيُرفق الملف كما هو";return}
-  try{const ab=await f.arrayBuffer();const h=await mammoth.convertToHtml({arrayBuffer:ab});const t=await mammoth.extractRawText({arrayBuffer:ab});bH=h.value;bT=t.value.trim();$("bWS").textContent="تم استخراج النص ("+bT.split(/\s+/).length+" كلمة)"}catch(e){$("bWS").textContent="تعذر قراءة النص، سيُرفق الملف كما هو"}};
+ const rd=async f=>{bf=f;$("bWT").textContent=f.name;
+  try{const o=await wordTxt(await f.arrayBuffer(),f.name);if(o.t.length<20)throw 0;bH=o.h;bT=o.t;$("bWS").textContent="تم استخراج النص ("+bT.split(/\s+/).length+" كلمة)"}catch(e){$("bWS").textContent="تعذر قراءة النص، سيُرفق الملف كما هو"}};
  $("bW").onchange=e=>e.target.files[0]&&rd(e.target.files[0]);let bp=null,busy=false;
  $("bP").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!="application/pdf"){toast("يُرجى اختيار ملف PDF");return}busy=true;$("bPT").textContent=f.name;$("bPS").textContent="جارٍ ضغط الملف…";
   try{const c=await compressPdf(f,p=>$("bPS").textContent=`جارٍ ضغط الملف… الصفحة ${p.i} من ${p.n}`,110,0.5);bp=c&&c.size<f.size?c:f;
