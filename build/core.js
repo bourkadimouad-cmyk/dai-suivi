@@ -162,10 +162,12 @@ const unitsTxt=x=>{const u=x.units||[];return u.length>=UNITS.length&&UNITS.ever
 function aud(a,r){AUD.unshift({t:now(),u:ME?ME.id:"",a,r:r||""});if(AUD.length>3000)AUD.length=3000;KV.set("dt_aud",AUD)}
 
 function toast(t){const el=$("toast");el.textContent=t;el.classList.toggle("bad",/تعذر|يُرجى|غير صحيحة|يجب|مكرر|غير متطابق|غير متوفر/.test(t));el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2800)}
-function closeD(){$("dlg").classList.remove("open")}
-$("dlg").onclick=e=>{if(e.target.id=="dlg")closeD()};
-document.addEventListener("keydown",e=>{if(e.key=="Escape")closeD()});
-function openDlg(html){$("dIn").innerHTML=html;$("dlg").classList.add("open");$("dIn").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeD);$("dIn").scrollTop=0}
+function closeD(){$("dlg").classList.remove("open");closeD.guard=null}
+/* إغلاق من طرف المستخدم: ينبه عند وجود تعديلات غير محفوظة */
+function tryCloseD(){const g=closeD.guard;if(g&&$("dlg").classList.contains("open")&&g()){if(document.querySelector(".cfm"))return;confirmBox("لقد أجريت تعديلات على هذا الملف لم يتم حفظها بعد. هل تريد الخروج دون حفظ؟","الخروج دون حفظ",closeD);return}closeD()}
+$("dlg").onclick=e=>{if(e.target.id=="dlg")tryCloseD()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.querySelector(".cfm"))tryCloseD()});
+function openDlg(html){closeD.guard=null;$("dIn").innerHTML=html;$("dlg").classList.add("open");$("dIn").querySelectorAll("[data-close]").forEach(b=>b.onclick=tryCloseD);$("dIn").scrollTop=0}
 function confirmBox(msg,yes,cb){const m=document.createElement("div");m.className="cfm";m.innerHTML=`<div class="cfb" role="dialog" aria-modal="true"><h3>تأكيد</h3><p>${msg}</p><div class="cfa"><button type="button" class="btn ${/حذف/.test(yes)?"danger-s":""}" id="cfY">${yes}</button><button type="button" class="btn o" id="cfN">إلغاء</button></div></div>`;
  document.body.appendChild(m);m.onclick=e=>{if(e.target==m)m.remove()};m.querySelector("#cfN").onclick=()=>m.remove();m.querySelector("#cfY").onclick=()=>{m.remove();cb()};m.querySelector("#cfY").focus()}
 
@@ -488,19 +490,22 @@ function openF(id){const x=D.find(y=>y.id==id);if(!x)return;const E=canEdit();
  ${E?`<div class="addlog"><input id="lgI" placeholder="إضافة إجراء: مثال تم رفع مذكرة 143، تمت مراسلة الأوقاف 1243/33…" aria-label="إضافة إجراء"><button class="btn sm" type="button" id="lgB">${ic("plus",15)}إضافة</button></div>
  <div class="sec">المرحلة</div><div class="seg" id="stSeg">${STATUSES.map((s,i)=>`<button type="button" data-v="${i}" class="${x.status==i?"on":""}">${s}</button>`).join("")}</div>
  <div id="ansF" ${x.status==2?"":"hidden"} class="f" style="margin-top:12px"><label class="fld">تاريخ الجواب<input type="date" id="aD" value="${esc(x.ansDate||today)}"></label><label class="fld">مرجع الجواب<input id="aR" value="${esc(x.ansRef||"")}"></label>
- <div class="full"><label class="drop" style="padding:14px"><input type="file" id="aF" accept=".pdf,.doc,.docx"><span class="dic">${ic("new",22)}</span><b id="aFT">${x.afile?esc(x.afile):"ملف الجواب (اختياري)"}</b><span>PDF أو Word</span></label></div>
- <div class="full actions" style="margin:0"><button class="btn" type="button" id="aSv">${ic("save",16)}حفظ الجواب</button></div></div>
+ </div>
+ <div class="actions" style="margin:10px 0 0"><button class="btn" type="button" id="aSv">${ic("save",16)}حفظ المرحلة</button><span id="stDty" class="sub" style="color:var(--err);font-size:13px" hidden>تعديلات غير محفوظة</span></div>
  <div class="actions" style="margin-top:18px"><button class="btn o" type="button" id="prDlg">${ic("print",16)}طباعة البطاقة</button><button class="btn o" type="button" id="prRef">${ic("print",16)}ورقة الإحالة</button>${isOpen(x)?`<button class="btn o" type="button" id="rmdB">${ic("mail",16)}نسخ رسالة تذكير للوحدة</button>`:""}<button class="btn o" type="button" id="edB">${ic("edit",16)}تعديل المعطيات</button><button class="btn o danger" type="button" id="delB">${ic("trash",16)}حذف الملف</button></div>`:""}`);
  $("prDlg")&&($("prDlg").onclick=()=>printDlg(x.subject));$("rmdB")&&($("rmdB").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(remindTxt(x)).then(()=>{toast("تم نسخ رسالة التذكير");aud("نسخ رسالة تذكير",x.ref)})});const cp=$("cpR");cp&&(cp.onclick=()=>copyT(x.ref));
  $("vQ")&&($("vQ").onclick=()=>viewPdf(x.id+"_q"));$("dQ")&&($("dQ").onclick=()=>dlKey(x.id+"_q",x.qfile));$("dA")&&($("dA").onclick=()=>dlKey(x.id+"_a",x.afile));
  if(!E)return;
  const addLog=a=>{x.log=x.log||[];x.log.push({t:now(),a});save();aud(a,x.ref)};
  $("lgB").onclick=()=>{const v=$("lgI").value.trim();if(!v)return;addLog(v);if(x.status==0){x.status=1;save()}openF(x.id);navR()};$("lgI").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();$("lgB").click()}});
- $("stSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v==x.status&&v!=2)return;if(!b.dataset.ok){confirmBox(`هل تؤكد تغيير وضعية الملف من «${STATUSES[x.status]||STATUSES[0]}» إلى «${STATUSES[v]}»؟`,"تأكيد التغيير",()=>{b.dataset.ok=1;b.onclick();delete b.dataset.ok});return}if(v==2){$("ansF").hidden=false;$("stSeg").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z==b));return}
-  if(x.status!=v){x.status=v;addLog("تغيير المرحلة: "+STATUSES[v]);refresh()}openF(x.id)});
- let aFile=null;$("aF").onchange=e=>{aFile=e.target.files[0];if(aFile)$("aFT").textContent=aFile.name};
- $("aSv").onclick=()=>{x.ansDate=$("aD").value||today;x.ansRef=$("aR").value.trim();if(aFile){putFile(x.id+"_a",aFile);x.afile=aFile.name;if(/\.docx$/i.test(aFile.name))x.__ab=aFile}
-  const was=x.status;x.status=2;addLog((was==2?"تحيين معطيات الجواب":"تم الجواب")+(x.ansRef?" — المرجع "+x.ansRef:""));toast("تم حفظ الجواب");refresh();openF(x.id)};
+ let ns=x.status;const ansV=()=>[$("aD").value,$("aR").value.trim()].join("|"),ans0=[x.ansDate||today,x.ansRef||""].join("|");
+ const dirty=()=>ns!=x.status||(ns==2&&ansV()!=ans0);const mark=()=>{$("stDty").hidden=!dirty()};closeD.guard=dirty;
+ $("stSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ns=+b.dataset.v;$("stSeg").querySelectorAll("button").forEach(z=>z.classList.toggle("on",z==b));$("ansF").hidden=ns!=2;mark()});
+ ["aD","aR"].forEach(k=>$(k).addEventListener("input",mark));
+ $("aSv").onclick=()=>{if(!dirty())return toast("لا توجد تعديلات للحفظ");const was=x.status;
+  if(ns==2){x.ansDate=$("aD").value||today;x.ansRef=$("aR").value.trim();x.status=2;addLog((was==2?"تحيين معطيات الجواب":"تم الجواب")+(x.ansRef?" — المرجع "+x.ansRef:""))}
+  else{x.status=ns;addLog("تغيير المرحلة: "+STATUSES[ns])}
+  save();toast("تم حفظ المرحلة: "+STATUSES[x.status]);refresh();openF(x.id)};
  $("toBank")&&($("toBank").onclick=()=>{closeD();bankForm({subject:x.subject,ref:x.ref,house:x.house,date:x.ansDate||today,unit:(x.units||[])[0],kw:x.kw,fileId:x.afile?x.id+"_a":"",fileName:x.afile||""})});
  $("prRef").onclick=()=>printRef(x);$("remB")&&($("remB").onclick=()=>remindF(x));
  $("edB").onclick=()=>{closeD();CUR="add";navR();formV(x);afterRender("add")};
