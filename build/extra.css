@@ -1414,3 +1414,5 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
  main:has(.pwgrid) .pwh{padding:10px 14px}
  main:has(.pwgrid) .pwi{width:32px;height:32px}}
 .pw{scroll-margin-top:calc(var(--hdr,68px) + 12px)}
+
+.bitem mark{background:#FDE68A;color:inherit;border-radius:3px;padding:0 2px}
