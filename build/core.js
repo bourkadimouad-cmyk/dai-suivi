@@ -701,7 +701,11 @@ function baseV(){const years=[...new Set(BANK.map(x=>String(x.date||"").slice(0,
   const re=bkRe(BQ.q);$("bc").textContent=BQ.q||BQ.y?L.length+" جواب مطابق من أصل "+BANK.length:BANK.length+" جواب في البنك";
   $("bres").innerHTML=L.length?L.map(x=>`<div class="bitem" data-b="${x.id}"><div class="top"><span>${esc(x.ref||"—")} · ${esc(x.house||"")} · ${esc(x.unit||"")}</span><span>${fmt(x.date)}</span></div><p class="bsub">${bkHl(x.subject,re)}</p>${x.text?`<div class="snip">${bkSnip(x.text,re)}</div>`:""}${x.kw?`<div class="kws">${x.kw.split(/[،,]/).map(k=>k.trim()).filter(Boolean).map(k=>`<span>${esc(k)}</span>`).join("")}</div>`:""}</div>`).join(""):`<div class="panel empty">${BANK.length?"لا توجد أجوبة مطابقة":"لم تُضف أي أجوبة بعد"}</div>`;
   $("bres").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>openB(b.dataset.b))};
- ["bq","by"].forEach(i=>$(i).addEventListener("input",r));r()}
+ ["bq","by"].forEach(i=>$(i).addEventListener("input",r));r();bkFill(r)}
+/* استخراج نصوص الأجوبة الناقصة في الخلفية لتظهر عناصرها في اللائحة وفي البحث */
+async function bkFill(done){const P=BANK.filter(x=>!x.html&&!(x.text||"").trim()&&x.fkey&&/\.docx?$/i.test(x.file||"")&&!x.__try);if(!P.length||bkFill.busy)return;bkFill.busy=1;let n=0;
+ for(const x of P){x.__try=1;try{const b=await getFile(x.fkey);if(!b)continue;const o=await wordTxt(await b.arrayBuffer(),x.file);if(o.t.length>20){x.html=o.h;x.text=o.t;n++}}catch(e){}}
+ bkFill.busy=0;if(n){saveBank();if(CUR=="base"&&$("bres"))done()}}
 function dlTpl(){try{const b=atob(JSON.parse(document.getElementById("tplF").textContent)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
  saveBlob(new Blob([u],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),"النموذج_المعتمد_للأجوبة_البرلمانية.docx")}catch(e){toast("تعذر تحميل النموذج")}}
 /* استخراج نص ملف Word: docx عبر mammoth، و doc (ثنائي أو HTML) يدوياً */
