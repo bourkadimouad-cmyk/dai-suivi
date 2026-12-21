@@ -76,6 +76,12 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 .url{margin-top:40px;font-size:40px;color:#0D2F57;direction:ltr;padding:16px 46px;border-radius:50px;background:rgba(255,255,255,.08);border:1px solid rgba(79,163,240,.6);font-weight:600;letter-spacing:1px}
 .vig{display:none}
 .glow{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(79,163,240,.18),transparent 65%);pointer-events:none}
+.sec{background:#fff;border-radius:16px;padding:10px 22px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.sec .h{font-size:22px;font-weight:800;color:#0D2F57;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:5px 14px;border-radius:20px;background:#E3EEFB;color:#1A56A0;font-size:17px;font-weight:700}
+.chip.new{background:#1A56A0;color:#fff}
+.tg{display:flex;align-items:center;justify-content:space-between;font-size:19px;color:#3A4A60;padding:2px 0}
+.sw{width:58px;height:30px;border-radius:20px;background:#cfd8e3;position:relative}.sw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
 </style></head><body>
 <div id="st">
 <div class="pat" id="pat"></div>
@@ -214,8 +220,37 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  </div>
 </div>
 
-<!-- 9 SECURITY 69-79 -->
-<div class="sc" data-s="69" data-e="79">
+<!-- 9 SETTINGS 69-78 -->
+<div class="sc" data-s="69" data-e="78">
+ <div class="split">
+  <div class="txt">
+   <div class="tag a" data-fx="up" data-d=".2">06 · الإعدادات</div>
+   <h2 class="a" data-fx="up" data-d=".5">منصة تتكيف<br><span class="gold">مع طريقة عملكم</span></h2>
+   <ul>
+    <li class="a" data-fx="left" data-d="1.6"><i>✓</i>لوائح قابلة للتخصيص</li>
+    <li class="a" data-fx="left" data-d="2.0"><i>✓</i>إدارة الحسابات وكلمات المرور</li>
+    <li class="a" data-fx="left" data-d="2.4"><i>✓</i>مظهر فاتح أو داكن</li>
+    <li class="a" data-fx="left" data-d="2.8"><i>✓</i>نسخ احتياطي واسترجاع بنقرة</li>
+   </ul>
+  </div>
+  <div class="win a" data-fx="win" data-d=".4">
+   <div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">الإعدادات</span></div>
+   <div class="body" style="gap:12px;padding:22px 30px">
+    <div class="sec a" data-fx="up" data-d="1.0"><div class="h">📋 اللوائح</div><div class="chips"><span class="chip">الوحدات الإدارية</span><span class="chip">الجهات المرسلة</span><span class="chip">التعليمات</span><span class="chip">أنواع الملفات</span><span class="chip new a" data-fx="scale" data-d="3.2">+ إضافة</span></div></div>
+    <div class="sec a" data-fx="up" data-d="1.4"><div class="h">👤 الحسابات</div>
+     <div class="tg">تفعيل حساب جديد بكلمة مرور مؤقتة<span class="sw" data-sw="3.6"><i></i></span></div>
+     <div class="tg">التحقق بخطوتين لكل الحسابات<span class="sw" data-sw="4.1"><i></i></span></div></div>
+    <div class="sec a" data-fx="up" data-d="1.8"><div class="h">🎨 المظهر والإشعارات</div>
+     <div class="tg">الوضع الداكن<span class="sw" data-sw="4.6"><i></i></span></div>
+     <div class="tg">إشعارات الآجال والمواعيد<span class="sw" data-sw="5.1"><i></i></span></div></div>
+    <div class="sec a" data-fx="up" data-d="2.2"><div class="h">💾 المعطيات</div><div class="chips"><span class="chip">نسخة احتياطية</span><span class="chip">استرجاع</span><span class="chip">نسخ أسبوعي عبر البريد</span></div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 10 SECURITY 78-88 -->
+<div class="sc" data-s="78" data-e="88">
  <svg class="shield a" data-fx="scale" data-d=".2" viewBox="0 0 200 230"><path d="M100 8 186 40v66c0 58-38 100-86 116C52 206 14 164 14 106V40Z" fill="rgba(79,163,240,.12)" stroke="#4FA3F0" stroke-width="5"/>
   <rect x="70" y="105" width="60" height="50" rx="8" fill="#4FA3F0"/><path d="M80 105V88a20 20 0 0 1 40 0v17" fill="none" stroke="#4FA3F0" stroke-width="9"/></svg>
  <h2 class="a" data-fx="up" data-d=".7" style="margin-top:26px">أمان بمعايير <span class="gold">عالمية</span></h2>
@@ -229,8 +264,8 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
  </div>
 </div>
 
-<!-- 10 OUTRO 79-88 -->
-<div class="sc" data-s="79" data-e="88">
+<!-- 11 OUTRO 88-97 -->
+<div class="sc" data-s="88" data-e="97">
  <div class="emb a" data-fx="scale" data-d=".2" style="width:160px;height:160px"><img src="logo.png" style="width:100%;height:100%;border-radius:22%;box-shadow:0 30px 80px rgba(26,86,160,.35)"></div>
  <h1 class="a" data-fx="up" data-d=".7" style="font-size:96px">منصة تتبع الملفات</h1>
  <div class="line" data-w="800" data-d="1.4"></div>
@@ -241,7 +276,7 @@ h3{font-size:40px;color:var(--gold2);font-weight:600}
 <div class="vig"></div>
 </div>
 <script>
-const D=88;
+const D=97;
 // calendar
 const cal=document.getElementById('cal');
 const evs={3:['#1d7a46','اجتماع'],8:['#4FA3F0','زيارة ميدانية'],11:['#2f56a8','اجتماع'],16:['#b23a2c','أجل جواب'],19:['#2A6FC0','ندوة'],24:['#4FA3F0','تكوين']};
@@ -275,6 +310,7 @@ window.render=function(t){
   s.querySelectorAll('[data-bw]').forEach(e=>{e.style.width=(+e.dataset.bw*eio(cl((lt-(+e.dataset.d))/1.6)))+'%'});
   s.querySelectorAll('[data-ev]').forEach((e,i)=>{const p=eo(cl((lt-1.2-i*.25)/.5));e.style.opacity=p;e.style.transform=`scale(${.7+.3*p})`});
   s.querySelectorAll('[data-pp]').forEach(e=>{const i=+e.dataset.pp;e.style.transform=`translate(${Math.sin(lt*.7+i)*30}px,${Math.cos(lt*.6+i*2)*25+ (1-eo(cl(lt/1.5)))*-300}px) rotate(${(i%2?1:-1)*(12+Math.sin(lt+i)*8)}deg)`;e.style.opacity=.35*cl(lt/1)});
+  s.querySelectorAll('[data-sw]').forEach(e=>{const p=eio(cl((lt-(+e.dataset.sw))/.4));e.style.background=`rgb(${207-181*p},${216-130*p},${227-67*p})`;e.querySelector('i').style.right=(3+28*p)+'px'});
   const ring=s.querySelector('#ring');if(ring){const p=eio(cl((lt-1.2)/2));const v=Math.round(78*p);ring.style.background=`conic-gradient(#4FA3F0 ${v*3.6}deg,#E3EEFB 0)`;document.getElementById('rv').textContent=v+'%'}
  });
 };
