@@ -1416,3 +1416,4 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 .pw{scroll-margin-top:calc(var(--hdr,68px) + 12px)}
 
 .bitem mark{background:#FDE68A;color:inherit;border-radius:3px;padding:0 2px}
+.uchips.up{top:auto!important;bottom:calc(100% + 4px)!important}

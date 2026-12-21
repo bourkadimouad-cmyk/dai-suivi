@@ -1091,3 +1091,8 @@ function setTabs(){const g=document.querySelector("#main .setg");if(!g)return;tr
 function fitHome(){const m=$("main");if(!m||CUR!="home")return;m.style.zoom="";if(innerWidth<=900||document.querySelector(".pw.open"))return;
  const f=document.querySelector("footer.foot"),r=m.getBoundingClientRect(),last=m.lastElementChild;if(!last)return;const need=last.getBoundingClientRect().bottom-r.top,avail=innerHeight-(f?f.offsetHeight:0)-16-r.top;if(need>avail){let z=Math.max(.9,avail/need);m.style.zoom=z.toFixed(3);const se=document.scrollingElement;for(let i=0;i<6&&z>.9&&se.scrollHeight>innerHeight;i++){z=Math.max(.9,z-.02);m.style.zoom=z.toFixed(3)}}}
 addEventListener("resize",()=>{clearTimeout(fitHome.t);fitHome.t=setTimeout(fitHome,150)});
+/* القوائم المنسدلة متعددة الاختيار: تبقى كاملة داخل الشاشة (تنقلب للأعلى أو يُقلَّص ارتفاعها) */
+function fitDrop(c){c.classList.remove("up");c.style.maxHeight="";const t=c.parentElement.querySelector(".utog")||c.parentElement,r=t.getBoundingClientRect(),need=Math.min(c.scrollHeight,320)+8,below=innerHeight-r.bottom-48,above=r.top-80;
+ if(below<need&&above>below){c.classList.add("up");c.style.maxHeight=Math.max(140,Math.min(320,above))+"px"}else c.style.maxHeight=Math.max(140,Math.min(320,below))+"px"}
+document.addEventListener("click",e=>{if(!e.target.closest(".utog"))return;setTimeout(()=>document.querySelectorAll(".uchips:not([hidden])").forEach(fitDrop),0)});
+addEventListener("resize",()=>document.querySelectorAll(".uchips:not([hidden])").forEach(fitDrop));
