@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تتبع الملفات</string>
+    <string name="site_url" translatable="false">https://dai-suivi.pages.dev/</string>
+    <string name="site_host" translatable="false">dai-suivi.pages.dev</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://dai-suivi.pages.dev\"}}]</string>
+</resources>

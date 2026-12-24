@@ -1,0 +1,38 @@
+plugins { id "com.android.application" }
+
+// Signing key lives OUTSIDE the repo: DAI_KEYSTORE=/path/keystore.properties (storeFile, storePassword, keyAlias, keyPassword)
+def ks = new Properties()
+def ksFile = System.getenv("DAI_KEYSTORE")
+if (ksFile) file(ksFile).withInputStream { ks.load(it) }
+
+android {
+    namespace "ma.daisuivi.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "ma.daisuivi.app"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ks.storeFile)
+                storePassword ks.storePassword
+                keyAlias ks.keyAlias
+                keyPassword ks.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.6.2" }

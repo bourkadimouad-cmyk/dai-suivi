@@ -38,6 +38,12 @@ Role lists: `VIEWS=` in `build/core.js`.
 Push to `main` → GitHub Actions (`.github/workflows/deploy.yml`) runs `build/build.py` + `deploy/split.py` and deploys to Cloudflare Pages `dai-suivi`.
 Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@3 pages dev dist --d1 DB=local-db`.
 
+## Android app (`android/`)
+- TWA (Trusted Web Activity), package `ma.daisuivi.app`: opens the live site full screen in the phone's browser engine, so site changes need no new APK. Notifications go through `DelegationService`.
+- `deploy/.well-known/assetlinks.json` holds the signing certificate fingerprint; if it does not match the APK, the browser address bar appears.
+- Build: `DAI_KEYSTORE=/path/keystore.properties gradle assembleRelease` in `android/`. Raise `versionCode` for each new APK. The signing key is kept by the owner, never in this (public) repo; without it, updates cannot install over the old app.
+- iPhone: no APK; Safari > Add to Home Screen.
+
 ## Data notes
 - Sync keys: dt_files, dt_bank, dt_agenda, dt_cag (ctrl private agenda), dt_aud, dt_dir, dt_prog, dt_pdir, dt_pref.
 - Programme project: `{rt, project, indicator, expMid, achMid, expEnd, budget, committed, disbursed, status, budgetStatus, dept, note, detail{midNum/midDen = EXPECTED mid-year, achMidNum = achieved mid-year, endNum/endDen, achEndNum,...}, q3{num,den,pct,lab}}`.

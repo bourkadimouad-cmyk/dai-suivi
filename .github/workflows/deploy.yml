@@ -18,6 +18,7 @@ jobs:
           mkdir -p dist
           python deploy/split.py suivi.html dist
           cp deploy/_worker.js deploy/sw.js deploy/manifest.webmanifest deploy/icon-*.png dist/
+          cp -r deploy/.well-known dist/
           node -e "const h=require('fs').readFileSync('suivi.html','utf8');let n=0;for(const x of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){try{new Function(x[1])}catch(e){console.error(e.message);n++}}process.exit(n?1:0)"
       - name: Deploy to Cloudflare Pages
         env:
