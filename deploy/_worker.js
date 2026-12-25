@@ -3,8 +3,12 @@
 const CHUNK = 900000;
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 let ready = false;
+const SCHEMA = 1;
 async function init(db) {
   if (ready) return;
+  // التهيئة الكاملة (الجداول وحذف الأجهزة القديمة) مرة واحدة في اليوم، وليس عند كل تشغيل للخادم. غيّر SCHEMA عند تعديل الجداول
+  const mark = SCHEMA + ":" + new Date().toISOString().slice(0, 10);
+  try { const m = await db.prepare("SELECT v FROM tfacfg WHERE k='init'").first(); if (m && m.v === mark) { ready = true; return; } } catch (e) {}
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, ver INTEGER NOT NULL, parts INTEGER NOT NULL, t INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, h TEXT UNIQUE NOT NULL, name TEXT, t INTEGER, last INTEGER)"),
@@ -23,12 +27,13 @@ async function init(db) {
   // حذف الأجهزة غير المستعملة منذ 90 يوماً (ما عدا المسؤولة)
   { const old = Date.now() - 90 * 864e5; for (const t of ["tfas", "psubs"]) { try { await db.prepare("DELETE FROM " + t + " WHERE dev IN (SELECT id FROM devices WHERE COALESCE(last,t)<? AND id<>(SELECT id FROM devices ORDER BY COALESCE(last,t) DESC LIMIT 1))").bind(old).run(); } catch (e) {} }
     try { await db.prepare("DELETE FROM devices WHERE COALESCE(last,t)<? AND id<>(SELECT id FROM devices ORDER BY COALESCE(last,t) DESC LIMIT 1)").bind(old).run(); } catch (e) {} }
+  await db.prepare("INSERT INTO tfacfg (k,v) VALUES ('init',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(mark).run();
   ready = true;
 }
 async function read(db, k) {
-  const m = await db.prepare("SELECT ver, parts FROM meta WHERE k=?").bind(k).first();
+  const [mr, rows] = await db.batch([db.prepare("SELECT ver, parts FROM meta WHERE k=?").bind(k), db.prepare("SELECT v FROM chunks WHERE k=? ORDER BY i").bind(k)]);
+  const m = (mr.results || [])[0];
   if (!m) return null;
-  const rows = await db.prepare("SELECT v FROM chunks WHERE k=? ORDER BY i").bind(k).all();
   return { ver: m.ver, v: (rows.results || []).map(r => r.v).join("") };
 }
 async function write(db, k, text, base) {
@@ -161,8 +166,8 @@ export default {
     await init(env.DB);
     const p = url.pathname.slice(5).split("/").map(decodeURIComponent);
     try {
-      const dev = await devOf(env.DB, req);
-      const cfg = await tfaCfg(env.DB), ses = await tfaSess(env.DB, dev);
+      const [dev, cfg] = await Promise.all([devOf(env.DB, req), tfaCfg(env.DB)]);
+      const ses = await tfaSess(env.DB, dev);
       // عند تفعيل التحقق بخطوتين: لا معطيات بدون جلسة صالحة (باستثناء ما يلزم لشاشة الدخول)
       const open = p[0] === "ping" || p[0] === "tfa" || (p[0] === "dev" && p[1] === "activate") || (p[0] === "push" && p[1] === "msg") || (p[0] === "kv" && p[1] === "dt_sec" && req.method === "GET");
       if (cfg.on && dev && !ses && !open) return J({ error: "tfa" }, 401);
