@@ -38,6 +38,11 @@ Role lists: `VIEWS=` in `build/core.js`.
 Push to `main` → GitHub Actions (`.github/workflows/deploy.yml`) runs `build/build.py` + `deploy/split.py` and deploys to Cloudflare Pages `dai-suivi`.
 Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@3 pages dev dist --d1 DB=local-db`.
 
+## Fast open
+- `loadData` first reads the encrypted copy kept on the device (IndexedDB `c:<key>`, ciphertext only, same as the server's), then `RS.poll(1)` fetches only changed keys. No copy: essential keys first, the rest in the background (`RS.rest`; a key still in `RS.ld` is never pushed). The copy is used only after the server answered the 2FA check (`RS.cok`) and is wiped when the device is no longer trusted (`rsWipe`). Backup/restore wait for `rsAll()`.
+- `mrg` merges per key; the audit log has no ids and is merged line by line.
+- Opening screen: `#boot` stays until data is ready (`bootOut`). Its colours (#F3F6FB / #0B1B30) and 96px logo match the Android splash.
+
 ## Android app (`android/`)
 - TWA (Trusted Web Activity), package `ma.daisuivi.app`: opens the live site full screen in the phone's browser engine, so site changes need no new APK. Notifications go through `DelegationService`.
 - `deploy/.well-known/assetlinks.json` holds the signing certificate fingerprint; if it does not match the APK, the browser address bar appears.
