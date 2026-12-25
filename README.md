@@ -41,7 +41,7 @@ Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@
 ## Fast open
 - `loadData` first reads the encrypted copy kept on the device (IndexedDB `c:<key>`, ciphertext only, same as the server's), then `RS.poll(1)` fetches only changed keys. No copy: essential keys first, the rest in the background (`RS.rest`; a key still in `RS.ld` is never pushed). The copy is used only after the server answered the 2FA check (`RS.cok`) and is wiped when the device is no longer trusted (`rsWipe`). Backup/restore wait for `rsAll()`.
 - `mrg` merges per key; the audit log has no ids and is merged line by line.
-- Opening screen: `#boot` stays until data is ready (`bootOut`). Its colours (#F3F6FB / #0B1B30) and 96px logo match the Android splash.
+- Opening screen: `#boot` stays until data is ready (`bootOut`). `build/boot.css` is inlined in `<head>` and `split.py` puts the big stylesheets after `#boot`, so the logo paints first. Always light (#F3F6FB), like the Android splash, which is a plain colour (no still logo).
 
 ## Android app (`android/`)
 - TWA (Trusted Web Activity), package `ma.daisuivi.app`: opens the live site full screen in the phone's browser engine, so site changes need no new APK. Notifications go through `DelegationService`.

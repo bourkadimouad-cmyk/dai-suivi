@@ -1420,10 +1420,9 @@ body:has(>#ldOv) #loginV,body:has(>#ldOv) #loginV *{animation:none!important}
 
 /* شاشة الفتح: اللوغو وحده بحركته المعتادة (.lgL)؛ نفس لون ومقاس شاشة تطبيق الهاتف (android/) حتى لا يظهر أي انتقال مفاجئ */
 html body #boot{background:#F3F6FB;z-index:9000;transition:opacity .5s ease,visibility .5s}
-#boot .boot-in{position:relative;width:96px;height:96px;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+#boot .boot-in{position:relative;width:96px;height:96px;animation:btIn .4s ease-out both;transition:transform .5s cubic-bezier(.4,0,.2,1)}
 #boot.out .boot-in{transform:scale(1.12)}
 #boot .lgI{position:relative;display:block;width:96px;height:96px;border-radius:14px;filter:drop-shadow(0 10px 22px rgba(18,63,115,.28))}
 body:has(>#boot.out) #appV{animation:btIn .55s ease-out both}
 @keyframes btIn{from{opacity:0}to{opacity:1}}
-@media(prefers-color-scheme:dark){body.boot{background:#0B1B30!important}html body #boot{background:#0B1B30}}
 @media(prefers-reduced-motion:reduce){#boot *,#boot *::before{animation:none!important}}

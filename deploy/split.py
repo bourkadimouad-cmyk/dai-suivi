@@ -33,6 +33,12 @@ while True:
         out.append(s[m.start():close])
     i = close
 html = "".join(out)
+# ملفات التنسيق الكبيرة بعد شاشة الفتح: لا تؤخر ظهور اللوغو (وما بعدها لا يُعرض قبل تحميلها)
+links = re.findall(r'<link rel="stylesheet" href="/a/[^"]+">\n?', html)
+b = html.index('id="boot"'); b = html.index("\n", b)
+assert links and all(html.index(l) < b for l in links)
+html = html[:b] + "\n" + "".join(l.strip() + "\n" for l in links) + html[b:]
+for l in links: html = html.replace(l, "", 1)
 open(os.path.join(OUT, "index.html"), "w", encoding="utf8").write(html)
 tot = sum(os.path.getsize(os.path.join(adir, f)) for f in os.listdir(adir))
 print("moved", moved, "index", len(html), "assets", tot)

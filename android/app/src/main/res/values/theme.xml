@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#123F73</color>
-    <!-- Same as #boot in build/extra.css -->
+    <!-- Same as build/boot.css, in day and night mode. No still logo: the page draws the animated one -->
     <color name="splash">#F3F6FB</color>
-    <bool name="light_bars">true</bool>
     <style name="Theme.Dai.Base" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
         <item name="android:statusBarColor">@color/splash</item>
         <item name="android:navigationBarColor">@color/splash</item>
-        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
-    <style name="Theme.Dai" parent="Theme.Dai.Base" />
+    <style name="Theme.Dai.Light" parent="Theme.Dai.Base" />
+    <style name="Theme.Dai" parent="Theme.Dai.Light" />
 </resources>

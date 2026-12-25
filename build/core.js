@@ -107,7 +107,7 @@ setInterval(()=>RS.poll(),15000);
 /* ---------- trusted devices ---------- */
 const DEVK="dt_dev";
 /* شاشة الفتح: لوغو متحرك يبقى ظاهراً إلى أن تجهز المنصة (لا شاشة فارغة)، ثم يتلاشى بهدوء */
-const thC=c=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c};if(matchMedia("(prefers-color-scheme: dark)").matches)thC("#0B1B30");
+const thC=c=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c};
 function bootOut(){const b=document.getElementById("boot");if(!b||b.dataset.o)return;b.dataset.o=1;let left=0;try{const a=b.querySelector(".chk").getAnimations()[0];if(a)left=1650-(a.currentTime||0)}catch(e){}setTimeout(()=>{thC("#123F73");if(!ME)try{lgPlay()}catch(e){}b.classList.add("out");setTimeout(()=>b.remove(),520)},Math.max(0,left))}
 /* التطبيق المثبّت على الهاتف: الدخول مرة واحدة في اليوم. DAYS = نهاية جلسة اليوم (0: يُطبَّق الخروج عند عدم النشاط) */
 const APPM=(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);let DAYS=0;

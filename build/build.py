@@ -23,4 +23,9 @@ _xi=s.index('/*EXTRA*/');_xe=s.index('</style>',_xi);_ex=s[_xi:_xe];s=s[:_xi]+'@
 for a,c in [('2A7A67','2A6FC0'),('145045','1A56A0'),('0F3D35','123F73'),('1B6353','2A6FC0'),('0A2E28','0D2F57'),('6CC3AA','7FB6EE')]:
   s=_r.sub('#'+a,'#'+c,s,flags=_r.I)
 s=s.replace('rgba(15,61,53,','rgba(18,63,115,').replace('rgba(42,122,103,','rgba(63,143,216,').replace('rgba(82,175,150,','rgba(110,170,235,').replace('rgba(108,195,170,','rgba(127,182,238,').replace('rgba(10,46,40,','rgba(13,47,87,').replace('rgba(12,52,45,','rgba(18,63,115,').replace('rgba(8,32,28,','rgba(10,30,60,');s=s.replace('@@EX@@',_ex)
+# شاشة الفتح أول ما يُرسم: تنسيقها في <head> وعنصرها أول عناصر الصفحة
+i=s.index('<div class="boot" id="boot">');j=s.index('\n',i);BT=s[i:j];s=s[:i]+s[j:]
+assert BT.count('<div')==BT.count('</div>')
+k=s.index('</svg>',s.index('id="lgGlow"'))+6;s=s[:k]+'\n'+BT+s[k:]
+k=s.index('<meta name="theme-color"');s=s[:k]+'<style id="bootC">'+B('boot.css')+'</style>'+s[k:]
 open(H+'/../suivi.html','w',encoding='utf8').write(s)
