@@ -43,6 +43,11 @@ Local test: build, split into `dist/`, copy `deploy/` files, then `npx wrangler@
 - `mrg` merges per key; the audit log has no ids and is merged line by line.
 - Opening screen: `#boot` stays until data is ready (`bootOut`). `build/boot.css` is inlined in `<head>` and `split.py` puts the big stylesheets after `#boot`, so the logo paints first. Always light (#F3F6FB), like the Android splash, which is a plain colour (no still logo).
 
+## Offline mode (`build/off.js`, read-only)
+- Off by default; each user turns it on per device in Settings («التصفح بدون إنترنت على هذا الجهاز»). It stores in IndexedDB `_off` only the password-wrapped data key of the accounts that enabled it (never the recovery code), and the app shell in Cache Storage `dai-shell`, served by `sw.js` when the network fails (network first; `/api/` is never cached).
+- When `/api/ping` fails at start: `OFFM=true`, data comes from `c:<key>`, password login works without 2FA (the server cannot check it), no time limit. `canEdit`/`canProg` are false, `RS.queue`/`RS.push`/`secPush` refuse writes, and the fetch wrapper blocks every `/api/` call except ping. Any new edit button that ignores `canEdit`/`canProg` must be added to the `body.offm` list in `extra.css`.
+- Attachments are not available offline. A revoked device is wiped at its next connection, not before.
+
 ## Android app (`android/`)
 - TWA (Trusted Web Activity), package `ma.daisuivi.app`: opens the live site full screen in the phone's browser engine, so site changes need no new APK. Notifications go through `DelegationService`.
 - `deploy/.well-known/assetlinks.json` holds the signing certificate fingerprint; if it does not match the APK, the browser address bar appears.

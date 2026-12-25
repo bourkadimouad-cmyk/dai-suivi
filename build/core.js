@@ -46,7 +46,8 @@ const TYPES=["ملف","سؤال برلماني"];
 
 /* ---------- accounts ---------- */
 const ACCOUNTS=[{id:"mgr",name:"السيد مدير الشؤون الإسلامية",role:"mgr"},{id:"sec",name:"كتابة مديرية الشؤون الإسلامية",role:"sec"},{id:"ctrl",name:"السيد المكلف بمراقبة التدبير بالمديرية",role:"ctrl"}];
-const canEdit=()=>ME&&ME.role=="sec";
+let OFFM=false;/* وضع عدم الاتصال: للاطلاع فقط (off.js) */
+const canEdit=()=>ME&&ME.role=="sec"&&!OFFM;
 
 /* ---------- data ---------- */
 let D=[],BANK=[],AG=[],AUD=[],DIR=[],AGD=[],CAG=[];const isC=()=>ME&&ME.role=="ctrl",agOwn=()=>isC()?"السيد المكلف بمراقبة التدبير":"السيد المدير";
@@ -66,7 +67,7 @@ const SEC={get(){return REMOTE?(SECC||{acc:{}}):LS.get("dt_sec",{acc:{}})},put(s
  async unlockRec(code){const a=SEC.get().rec;if(!a)return false;try{const k=await pwKey(code.replace(/[\s-]/g,"").toUpperCase(),ub64(a.salt));DK=await crypto.subtle.importKey("raw",await aesDec(k,a),"AES-GCM",true,["encrypt","decrypt"]);return true}catch(e){return false}},
  async unlock(id,pw){const a=SEC.get().acc[id];if(!a)return pw==="1234"?"default":false;try{const k=await pwKey(pw,ub64(a.salt));const raw=await aesDec(k,a);DK=await crypto.subtle.importKey("raw",raw,"AES-GCM",true,["encrypt","decrypt"]);return a.must?"must":"ok"}catch(e){return false}}};
 /* حفظ dt_sec مع رقم النسخة: عند التعارض تُدمج التعديلات بدل الكتابة فوق تعديل جهاز آخر */
-async function secPush(s,n=0){try{const r=await fetch("/api/kv/dt_sec",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({v:JSON.stringify(s),base:SECV})});const j=await r.json().catch(()=>({}));
+async function secPush(s,n=0){if(OFFM){toast(OFFNO);return}try{const r=await fetch("/api/kv/dt_sec",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({v:JSON.stringify(s),base:SECV})});const j=await r.json().catch(()=>({}));
  if(r.ok){SECV=j.ver;return}
  if(r.status==409&&n<3){const g=await (await fetch("/api/kv/dt_sec",{cache:"no-store"})).json();const rem=g.v?JSON.parse(g.v):{acc:{}};const m={...rem,...s,acc:{...rem.acc,...s.acc}};SECDEL.forEach(k=>delete m.acc[k]);SECC=m;SECV=g.ver;return secPush(m,n+1)}
  toast("تعذر حفظ إعدادات الحسابات على الخادم")}catch(e){toast("تعذر الاتصال بالخادم")}}
@@ -80,18 +81,19 @@ const KV={db:null,open(){return new Promise(res=>{try{const r=indexedDB.open("dt
 /* ---------- remote sync (Cloudflare D1) — encrypted, zero-knowledge ---------- */
 const RS={ver:{},base:{},pend:{},busy:{},ld:{},miss:{},gen:0,rest:Promise.resolve(),cok:false,
  vars:{dt_files:[()=>D,v=>D=v],dt_bank:[()=>BANK,v=>BANK=v],dt_agenda:[()=>AGD,v=>{AGD=v;if(!isC())AG=v}],dt_cag:[()=>CAG,v=>{CAG=v;if(isC())AG=v}],dt_aud:[()=>AUD,v=>AUD=v],dt_dir:[()=>DIR,v=>DIR=v],dt_prog:[()=>PRG,v=>PRG=v],dt_pdir:[()=>PDIR,v=>PDIR=v],dt_pref:[()=>PREF,v=>PREF=v],dt_cfg:[()=>CFG,v=>{CFG=v;try{ME&&applyPrefs()}catch(e){}}]},
- async get(k){for(let i=0;i<2;i++){try{const r=await fetch("/api/kv/"+encodeURIComponent(k),{cache:"no-store"});if(r.ok){const j=await r.json();if(RSK.includes(k)&&j&&j.v!=null)KV.put("c:"+k,{ver:j.ver,v:j.v});return j}if(r.status<500)return null}catch(e){}if(!i)await new Promise(z=>setTimeout(z,600))}return null},
- queue(k){clearTimeout(RS.pend[k]);RS.pend[k]=setTimeout(()=>RS.push(k),350)},
- async push(k,tries){if(!DK||!RS.vars[k])return;if(RS.busy[k]||RS.ld[k]){RS.queue(k);return}RS.busy[k]=1;delete RS.pend[k];
+ async get(k){if(OFFM){const c=await KV.raw("c:"+k);return c&&c.v?{ver:c.ver,v:c.v}:CK.includes(k)?{ver:0,v:null}:null}for(let i=0;i<2;i++){try{const r=await fetch("/api/kv/"+encodeURIComponent(k),{cache:"no-store"});if(r.ok){const j=await r.json();if(CK.includes(k)&&j&&j.v!=null)KV.put("c:"+k,{ver:j.ver,v:j.v});return j}if(r.status<500)return null}catch(e){}if(!i)await new Promise(z=>setTimeout(z,600))}return null},
+ queue(k){if(OFFM){offDeny(k);return}clearTimeout(RS.pend[k]);RS.pend[k]=setTimeout(()=>RS.push(k),350)},
+ async push(k,tries){if(OFFM||!DK||!RS.vars[k])return;if(RS.busy[k]||RS.ld[k]){RS.queue(k);return}RS.busy[k]=1;delete RS.pend[k];
   try{const g=RS.gen,val=RS.vars[k][0](),ev=JSON.stringify(await aesEnc(DK,enc.encode(JSON.stringify(val)))),body=JSON.stringify({v:ev,base:RS.ver[k]||0});
    const r=await fetch("/api/kv/"+encodeURIComponent(k),{method:"PUT",headers:{"content-type":"application/json"},body});
    if(r.status==409){const srv=await RS.pull(k,true);if(srv!==undefined){RS.vars[k][1](mrg(k,RS.base[k]||[],RS.vars[k][0](),srv));RS.base[k]=rsCopy(srv);RS.busy[k]=0;if((tries||0)<4)return RS.push(k,(tries||0)+1)}}
-   else if(r.ok){const j=await r.json();if(RSK.includes(k))KV.put("c:"+k,{ver:j.ver,v:ev});if(g!==RS.gen){RS.busy[k]=0;return}RS.ver[k]=j.ver;RS.base[k]=JSON.parse(JSON.stringify(val));syncBadge(1)}else syncBadge(0)}catch(e){syncBadge(0);setTimeout(()=>RS.queue(k),5000)}RS.busy[k]=0},
+   else if(r.ok){const j=await r.json();if(CK.includes(k))KV.put("c:"+k,{ver:j.ver,v:ev});if(g!==RS.gen){RS.busy[k]=0;return}RS.ver[k]=j.ver;RS.base[k]=JSON.parse(JSON.stringify(val));syncBadge(1)}else syncBadge(0)}catch(e){syncBadge(0);setTimeout(()=>RS.queue(k),5000)}RS.busy[k]=0},
  async pull(k,raw){const r=await RS.get(k);if(!r||r.v==null||!DK)return undefined;try{const val=JSON.parse(dec.decode(await aesDec(DK,JSON.parse(r.v))));if(!raw){}RS.ver[k]=r.ver;return val}catch(e){return undefined}},
- async poll(first){if(!REMOTE||!DK||!ME)return;if(RS.pl&&Date.now()-RS.pl<120000){if(!first)return;for(let i=0;i<600&&RS.pl;i++)await new Promise(z=>setTimeout(z,200));if(!DK||!ME)return}const g=RS.gen,tk=RS.pl=Date.now();try{const r=await fetch("/api/ver",{cache:"no-store"});if(!r.ok){syncBadge(0);return}const V=await r.json();syncBadge(1);let ch=0;
+ async poll(first){if(OFFM||!REMOTE||!DK||!ME)return;if(RS.pl&&Date.now()-RS.pl<120000){if(!first)return;for(let i=0;i<600&&RS.pl;i++)await new Promise(z=>setTimeout(z,200));if(!DK||!ME)return}const g=RS.gen,tk=RS.pl=Date.now();try{const r=await fetch("/api/ver",{cache:"no-store"});if(!r.ok){syncBadge(0);return}const V=await r.json();syncBadge(1);let ch=0;
   for(const k in RS.vars){if(((V[k]||0)>(RS.ver[k]||0)||(first&&V[k]&&V[k]!=RS.ver[k]))&&!RS.pend[k]&&!RS.busy[k]&&!RS.ld[k]){const srv=await RS.pull(k);if(g!==RS.gen)return;if(srv===undefined)continue;delete RS.miss[k];const loc=RS.vars[k][0]();RS.vars[k][1](mrg(k,RS.base[k]||[],loc,srv));RS.base[k]=JSON.parse(JSON.stringify(srv));ch=1;
     if(JSON.stringify(RS.vars[k][0]())!==JSON.stringify(srv))RS.queue(k)}}
   const s=await RS.get("dt_sec");if(s&&s.v)SECC=JSON.parse(s.v);
+  offSync(first).catch(()=>{});
   if(ch&&first)rsShow();else if(ch&&!$("dlg").classList.contains("open")&&!document.querySelector(".cfm")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){try{refresh();if(CUR=="agenda"){agendaV();afterRender("agenda")}else if(CUR=="week"){weekV();afterRender("week")}else if(CUR=="base"){baseV();afterRender("base")}}catch(e){}}else if(ch)navR()}catch(e){syncBadge(0)}finally{if(RS.pl===tk)RS.pl=0}}};
 /* دمج حسب المفتاح: بلا تعديل محلي تُعتمد نسخة الخادم؛ وسجل العمليات (بلا id) يُجمع سطراً بسطر */
 function mrg(k,base,loc,srv){const J=JSON.stringify;if(J(loc)===J(base))return srv;if(k=="dt_aud"){const S=new Set([...base,...srv].map(J));return loc.filter(x=>!S.has(J(x))).concat(srv).slice(0,3000)}return mergeById(base,loc,srv)}
@@ -100,7 +102,7 @@ function mergeById(base,loc,srv){const B=new Map(base.map(x=>[x.id,JSON.stringif
  loc.forEach(x=>{if(!S.has(x.id)&&(!B.has(x.id)||JSON.stringify(x)!==B.get(x.id)))out.unshift(x)});
  if(!base.length&&!srv.length)return loc;return out}
 async function rsFresh(k){if(!REMOTE||!DK||!RS.vars[k]||RS.pend[k]||RS.busy[k]||RS.ld[k])return;const srv=await RS.pull(k);if(srv===undefined)return;const loc=RS.vars[k][0]();RS.vars[k][1](mrg(k,RS.base[k]||[],loc,srv));RS.base[k]=JSON.parse(JSON.stringify(srv));if(JSON.stringify(RS.vars[k][0]())!==JSON.stringify(srv))RS.queue(k)}
-async function rsFlush(k){if(!REMOTE||!RS.vars[k])return true;clearTimeout(RS.pend[k]);delete RS.pend[k];for(let i=0;i<40&&RS.busy[k];i++)await new Promise(r=>setTimeout(r,100));await RS.push(k);return !RS.pend[k]&&JSON.stringify(RS.base[k])===JSON.stringify(RS.vars[k][0]())}
+async function rsFlush(k){if(OFFM||!REMOTE||!RS.vars[k])return true;clearTimeout(RS.pend[k]);delete RS.pend[k];for(let i=0;i<40&&RS.busy[k];i++)await new Promise(r=>setTimeout(r,100));await RS.push(k);return !RS.pend[k]&&JSON.stringify(RS.base[k])===JSON.stringify(RS.vars[k][0]())}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){dayEnd();try{RS.poll()}catch(e){}}else{["dt_nt","dt_td"].forEach(k=>{if(RS.pend[k])rsFlush(k)})}});
 function syncBadge(ok){const b=$("syncB");if(b){b.className="syncb "+(ok?"on":"off");b.title=ok?"متصل بالخادم — المعطيات محفوظة":"تعذر الاتصال بالخادم، سيعاد المحاولة تلقائياً"}}
 setInterval(()=>RS.poll(),15000);
@@ -113,7 +115,7 @@ function bootOut(){const b=document.getElementById("boot");if(!b||b.dataset.o)re
 const APPM=(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);let DAYS=0;
 function dayEnd(){if(!ME||!DAYS||Date.now()<DAYS)return;$("logout").onclick(null,true);$("lerr").textContent="انتهت جلسة اليوم، يُرجى تسجيل الدخول من جديد."}
 setInterval(dayEnd,60000);
-(function(){const of=window.fetch.bind(window);window.fetch=(u,o={})=>{if(typeof u=="string"&&u.startsWith("/api/")){const t=localStorage.getItem(DEVK);if(t){o=Object.assign({},o);o.headers=Object.assign({},o.headers||{},{"x-dev":t})}
+(function(){const of=window.fetch.bind(window);window.fetch=(u,o={})=>{if(typeof u=="string"&&u.startsWith("/api/")){if(OFFM&&u!="/api/ping")return Promise.reject(new TypeError("offline"));const t=localStorage.getItem(DEVK);if(t){o=Object.assign({},o);o.headers=Object.assign({},o.headers||{},{"x-dev":t})}
  return of(u,o).then(r=>{if(r.status==401&&!u.startsWith("/api/dev/activate"))r.clone().json().then(j=>{if(j&&j.error=="device")devBlock(false);if(j&&j.error=="tfa")tfaExpired()}).catch(()=>{});return r})}return of(u,o)}})();
 function devName(){const ua=navigator.userAgent,m=/Mobi|Android|iPhone/i.test(ua)?"هاتف":/iPad|Tablet/i.test(ua)?"لوحة إلكترونية":"حاسوب",b=/Edg\//.test(ua)?"Edge":/Chrome\//.test(ua)?"Chrome":/Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"متصفح";return m+" – "+b}
 function devBlock(first){if(document.getElementById("devB"))return;try{rsWipe()}catch(e){}bootOut();document.body.classList.add("devlock");const m=document.createElement("div");m.id="devB";m.className="cfm";
@@ -126,11 +128,11 @@ const HOSTED=/^https?:/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.t
 function netFail(){let m=document.getElementById("netF");if(m)return;bootOut();m=document.createElement("div");m.id="netF";m.className="cfm";m.innerHTML=`<div class="cfb"><h3>تعذر الاتصال بالخادم</h3><p>لا يمكن فتح المنصة دون اتصال بالخادم، حتى لا تُنشأ نسخة منفصلة على هذا الجهاز. يُرجى التحقق من الاتصال بالإنترنت ثم إعادة المحاولة.</p><div class="cfa"><button type="button" class="btn" id="nfR">إعادة المحاولة</button></div></div>`;document.body.appendChild(m);document.getElementById("nfR").onclick=()=>location.reload()}
 async function tryJ(u){for(let i=0;i<4;i++){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);const r=await fetch(u,{cache:"no-store",signal:c.signal});clearTimeout(t);if(r.ok)return await r.json();if(r.status<500&&r.status!=408&&r.status!=429)return null}catch(e){}await new Promise(z=>setTimeout(z,1500*(i+1)))}return null}
 const DBREADY=(async()=>{await KV.open();if(!/^https?:/.test(location.protocol))return;
- const sp=localStorage.getItem(DEVK)?tryJ("/api/kv/dt_sec"):null,j=await tryJ("/api/ping");
+ const sp=localStorage.getItem(DEVK)?tryJ("/api/kv/dt_sec"):null,off=await offGet(),j=await (off?offPing():tryJ("/api/ping"));if(off&&!j){offStart(off);return}
  if(!(j&&j.ok)){if(HOSTED){netFail();await new Promise(()=>{})}return}
  if(j.trusted===false){devBlock(!!j.first);await new Promise(()=>{})}
  const s=await (sp||tryJ("/api/kv/dt_sec"));
- if(!s){netFail();await new Promise(()=>{})}
+ if(!s&&off){offStart(off);return}if(!s){netFail();await new Promise(()=>{})}
  REMOTE=true;SECC=s.v?JSON.parse(s.v):{acc:{}};SECV=s.ver||0;
  const h=document.querySelector(".login .hint");if(h&&Object.keys(SECC.acc).length)h.remove()})();
 /* لا يظهر شيء قبل التأكد من أن الجهاز موثوق */
@@ -143,10 +145,11 @@ DBREADY.finally(()=>document.body.classList.remove("boot"));
 /* فتح سريع: تُقرأ أولاً النسخة المشفرة المحفوظة على الجهاز (c:<key>) ثم يُجلب ما تغير فقط (RS.poll).
    بدون نسخة محلية: تُحمَّل المفاتيح الأساسية أولاً، والباقي في الخلفية (RS.rest)؛ لا يُرسل أي مفتاح قبل اكتمال تحميله (RS.ld). */
 const RSK=["dt_files","dt_bank","dt_agenda","dt_cag","dt_aud","dt_dir","dt_prog","dt_pdir","dt_pref","dt_cfg"];
+const OFFK=["dt_td","dt_nt"],CK=[...RSK,...OFFK];
 const rsCopy=v=>JSON.parse(JSON.stringify(v));
 const rsSet=(k,v)=>{RS.vars[k][1](v);if(k=="dt_agenda"&&!ME)AG=v};
 async function rsCached(k){const c=await KV.raw("c:"+k);if(!c||!c.v||!(c.ver>0))return false;try{const v=JSON.parse(dec.decode(await aesDec(DK,JSON.parse(c.v))));if(!Array.isArray(v))return false;RS.ver[k]=c.ver;RS.base[k]=rsCopy(v);rsSet(k,v);return true}catch(e){return false}}
-function rsWipe(){RSK.forEach(k=>KV.put("c:"+k,null));KV.put("_sess",null)}
+function rsWipe(){CK.forEach(k=>KV.put("c:"+k,null));KV.put("_sess",null);KV.put("_off",null);try{caches.delete("dai-shell")}catch(e){}}
 function rsPill(on){let p=$("rsP");if(!on){p&&p.remove();return}if(p)return;p=document.createElement("div");p.id="rsP";p.setAttribute("role","status");p.style.cssText="position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:60;background:#123F73;color:#fff;font-size:12.5px;padding:7px 14px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap";p.textContent="جارٍ تحميل باقي المعطيات…";document.body.appendChild(p)}
 const rsBusyUI=()=>$("dlg").classList.contains("open")||document.querySelector(".cfm")||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.activeElement.isContentEditable;
 function rsShow(){if(!ME)return;try{if(rsBusyUI())navR();else if(["base","dir","audit","progresults","prog","pdir","week","agenda","report"].includes(CUR))show(CUR);else refresh()}catch(e){}}
@@ -168,7 +171,7 @@ try{const r=indexedDB.open("dtfiles",1);r.onupgradeneeded=()=>r.result.createObj
 function putFile(k,blob){MEM[k]=blob;(async()=>{try{if(REMOTE&&DK){const o={enc:1,type:blob.type,...(await aesEnc(DK,new Uint8Array(await blob.arrayBuffer())))};await fetch("/api/kv/"+encodeURIComponent("f:"+k),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({v:JSON.stringify(o)})});return}const o=DK?{enc:1,type:blob.type,...(await aesEnc(DK,new Uint8Array(await blob.arrayBuffer())))}:blob;idb&&idb.transaction("f","readwrite").objectStore("f").put(o,k)}catch(e){}})()}
 function delFile(k){delete MEM[k];if(REMOTE)fetch("/api/kv/"+encodeURIComponent("f:"+k),{method:"DELETE"}).catch(()=>{});try{idb&&idb.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}
 function getFile(k){return new Promise(async res=>{if(MEM[k])return res(MEM[k]);if(REMOTE&&DK){try{const r=await RS.get("f:"+k);if(r&&r.v){const v=JSON.parse(r.v);const b=new Blob([await aesDec(DK,v)],{type:v.type||""});MEM[k]=b;return res(b)}}catch(e){}return res(null)}if(!idb)return res(null);try{const r=idb.transaction("f").objectStore("f").get(k);r.onsuccess=async()=>{const v=r.result;if(v&&v.enc){if(!DK)return res(null);try{const b=new Blob([await aesDec(DK,v)],{type:v.type||""});MEM[k]=b;res(b)}catch(e){res(null)}}else res(v||null)};r.onerror=()=>res(null)}catch(e){res(null)}})}
-async function dlKey(k,name){const b=await getFile(k);if(!b){toast("الملف غير متوفر في هذا المتصفح");return}saveBlob(b,name)}
+async function dlKey(k,name){const b=await getFile(k);if(!b){toast(OFFM?"تعذر فتح المرفق: المرفقات غير متاحة بدون اتصال بالإنترنت":"الملف غير متوفر في هذا المتصفح");return}saveBlob(b,name)}
 
 /* deadlines */
 const isOpen=x=>x.status<2;
@@ -184,7 +187,7 @@ const typB=x=>x.type==1?`<span class="typb">${ic("building",12)}سؤال برل�
 const unitsTxt=x=>{const u=x.units||[];return u.length>=UNITS.length&&UNITS.every(v=>u.includes(v))?"جميع الوحدات (تعمم)":u.join("، ")||"—"};
 
 /* ---------- audit ---------- */
-function aud(a,r){AUD.unshift({t:now(),u:ME?ME.id:"",a,r:r||""});if(AUD.length>3000)AUD.length=3000;KV.set("dt_aud",AUD)}
+function aud(a,r){if(OFFM)return;AUD.unshift({t:now(),u:ME?ME.id:"",a,r:r||""});if(AUD.length>3000)AUD.length=3000;KV.set("dt_aud",AUD)}
 
 function toast(t){const el=$("toast");el.textContent=t;el.classList.toggle("bad",/تعذر|يُرجى|غير صحيحة|يجب|مكرر|غير متطابق|غير متوفر/.test(t));el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2800)}
 function closeD(){$("dlg").classList.remove("open");closeD.guard=null}
@@ -231,7 +234,7 @@ const endOfDay=()=>{const d=new Date();d.setHours(23,59,59,999);return d.getTime
 async function saveSess(id){try{localStorage.removeItem("dt_sess");if(!$("lrem")||!$("lrem").checked){KV.put("_sess",null);return}const raw=await crypto.subtle.exportKey("raw",DK);const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);const exp=endOfDay();KV.put("_sess",{id,k,exp});if(APPM){DAYS=exp;idleReset()}}catch(e){}}
 /* ---------- التحقق بخطوتين ---------- */
 async function tfaInfo(){try{const r=await fetch("/api/tfa",{cache:"no-store"});return r.ok?await r.json():null}catch(e){return null}}
-async function tfaGate(id,quiet,pre){const j=await (pre||tfaInfo());RS.cok=!!j;/* النسخة المحلية لا تُفتح إلا بعد جواب الخادم عن التحقق بخطوتين */if(!j)return true;const need=j.on||j.acc[id]||(j.req&&j.req[id]);if(!need)return true;if(j.sess&&j.sess.acc==id&&(quiet||j.hours<24||j.sess.exp>=endOfDay()))return true;/* رمز ستنتهي صلاحيته خلال اليوم: يُطلب الآن مع كلمة المرور بدل مقاطعة العمل لاحقاً */
+async function tfaGate(id,quiet,pre){if(OFFM){RS.cok=true;return true}const j=await (pre||tfaInfo());RS.cok=!!j;/* النسخة المحلية لا تُفتح إلا بعد جواب الخادم عن التحقق بخطوتين */if(!j)return true;const need=j.on||j.acc[id]||(j.req&&j.req[id]);if(!need)return true;if(j.sess&&j.sess.acc==id&&(quiet||j.hours<24||j.sess.exp>=endOfDay()))return true;/* رمز ستنتهي صلاحيته خلال اليوم: يُطلب الآن مع كلمة المرور بدل مقاطعة العمل لاحقاً */
  if(!j.acc[id]){if(quiet)return false;return await tfaSetup(id,1)}return await tfaAsk(id)}
 function tfaAsk(id){return new Promise(res=>{const m=document.createElement("div");m.className="cfm";const a=ACCOUNTS.find(x=>x.id==id);
  m.innerHTML=`<form class="cfb" role="dialog" aria-modal="true" id="tfF"><h3>التحقق بخطوتين</h3><p>أدخل الرمز المكون من 6 أرقام الظاهر في تطبيق المصادقة (Google Authenticator) لحساب «${esc(a?a.name:id)}».</p><input id="tfC" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="11" style="font-size:22px;text-align:center;letter-spacing:4px;width:100%" placeholder="000000"><small class="fh" style="display:block;margin-top:6px">إذا فقدت الهاتف، أدخل أحد الرموز الاحتياطية.</small><p id="tfE" class="err" style="color:#b42318;min-height:1em"></p><div class="cfa"><button class="btn" type="submit">تأكيد</button><button class="btn o" type="button" id="tfX">إلغاء</button></div></form>`;
@@ -275,13 +278,13 @@ async function tfaLoad(){const box=$("tfL");if(!box)return;const j=await tfaInfo
  if(S){$("tfOn").onchange=save;$("tfH").onchange=save}}
 const clearSess=()=>{try{localStorage.removeItem("dt_sess");KV.put("_sess",null)}catch(e){}};
 async function resumeSess(){try{localStorage.removeItem("dt_sess")}catch(e){}await KV.open();const s=await KV.raw("_sess");if(!s||!s.k||!s.exp||s.exp<Date.now()||!ACCOUNTS.some(a=>a.id==s.id)){clearSess();return}
- const tp=localStorage.getItem(DEVK)?tfaInfo():null;await DBREADY;if(REMOTE&&!(await tfaGate(s.id,1,tp))){clearSess();return}document.body.classList.remove("boot");if(!$("boot"))ldOn("جارٍ تحميل المعطيات…");try{await DBREADY;DK=s.k;await loadData(s.id);if(APPM)DAYS=s.exp;login(s.id,true)}catch(e){clearSess();DK=null}finally{ldOff()}}
+ const tp=localStorage.getItem(DEVK)?tfaInfo():null;await DBREADY;if(OFFM&&!SEC.get().acc[s.id])return;if(REMOTE&&!(await tfaGate(s.id,1,tp))){clearSess();return}document.body.classList.remove("boot");if(!$("boot"))ldOn("جارٍ تحميل المعطيات…");try{await DBREADY;DK=s.k;await loadData(s.id);if(APPM)DAYS=s.exp;login(s.id,true);const v=sessionStorage.getItem("dt_view");if(v&&!OFFM){sessionStorage.removeItem("dt_view");show(v)}}catch(e){clearSess();DK=null}finally{ldOff()}}
 function genTmp(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(v=>A[v%A.length]).join("")}
 function showTmp(on,tp){const m=document.createElement("div");m.className="cfm";
  m.innerHTML=`<div class="cfb"><h3>كلمة المرور المؤقتة</h3><p>كلمة المرور المؤقتة لحساب ${esc(on)}. سلّموها للمعني بالأمر يداً بيد؛ لن تظهر مرة أخرى، وسيُطلب منه تعيين كلمة مرور جديدة عند أول دخول.</p><div class="reccode" dir="ltr">${tp}</div><div class="cfa"><button type="button" class="btn o" id="tpC">${ic("save",15)}نسخ</button><button type="button" class="btn" id="tpX">إغلاق</button></div></div>`;
  document.body.appendChild(m);$("tpC").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(tp).then(()=>toast("تم النسخ"))};$("tpX").onclick=()=>m.remove()}
 /* إزالة أي حساب ما زال مفتوحاً بكلمة المرور القديمة 1234 (يُعاد تفعيله من الإعدادات بكلمة مؤقتة) */
-async function purgeDefault(){if(!ME||ME.role!="sec"||!REMOTE)return;const s=SEC.get(),bad=[];for(const [id,a] of Object.entries(s.acc)){if(id==ME.id||!a.must)continue;try{const k=await pwKey("1234",ub64(a.salt));await aesDec(k,a);bad.push(id)}catch(e){}}
+async function purgeDefault(){if(OFFM||!ME||ME.role!="sec"||!REMOTE)return;const s=SEC.get(),bad=[];for(const [id,a] of Object.entries(s.acc)){if(id==ME.id||!a.must)continue;try{const k=await pwKey("1234",ub64(a.salt));await aesDec(k,a);bad.push(id)}catch(e){}}
  if(!bad.length)return;const n=SEC.get();bad.forEach(id=>{delete n.acc[id];SECDEL.add(id)});SEC.put(n);aud("إلغاء كلمة المرور الافتراضية لحسابات غير مفعّلة",bad.join("، "));
  confirmBox(`لأسباب أمنية، أُلغيت كلمة المرور الافتراضية للحسابات التالية: <b>${bad.map(id=>esc((ACCOUNTS.find(a=>a.id==id)||{}).name||id)).join("، ")}</b>. فعّلوها من جديد من الإعدادات ← الحسابات، بكلمة مرور مؤقتة.`,"الذهاب إلى الإعدادات",()=>show("settings"))}
 function genRec(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(20));let s="";r.forEach((v,i)=>{s+=A[v%A.length];if(i%4==3&&i<19)s+="-"});return s}
@@ -317,6 +320,7 @@ function login(id,silent){ME=ACCOUNTS.find(a=>a.id==id);if(!ME)return;try{ntOff(
  $("loginV").hidden=true;$("appV").hidden=false;$("userName").textContent=ME.name;{let t=$("acctTag");if(!t){t=document.createElement("div");t.id="acctTag";const sd=$("side");sd.insertBefore(t,sd.firstChild)}t.className="acct "+ME.role;t.innerHTML=ic(ME.role=="sec"?"users":"user",15)+"<span>"+({mgr:"حساب السيد مدير الشؤون الإسلامية",sec:"حساب كتابة مديرية الشؤون الإسلامية",ctrl:"حساب السيد المكلف بمراقبة التدبير"})[ME.role]+"</span>"}$("uAv").textContent=({mgr:"م",sec:"ك",ctrl:"ر"})[ME.role];{const st=document.querySelector("#brandB .subT");if(st)st.textContent=({mgr:"السيد مدير الشؤون الإسلامية",sec:"كتابة المديرية",ctrl:"السيد المكلف بمراقبة التدبير"})[ME.role]}
  VIEWS=ME.role=="sec"?[["home","الرئيسية"],["list","جميع الملفات"],["add","تسجيل ملف وارد"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["week","الملخص الأسبوعي"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["audit","سجل العمليات"],["settings","الإعدادات"]]
   :ME.role=="ctrl"?[["home","الرئيسية"],["progresults","لوحة قيادة المديرية"],["agenda","مواعيد السيد المكلف بمراقبة التدبير"],["prog","إعداد وتحيين برنامج عمل المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["settings","الإعدادات"]]:[["home","الرئيسية"],["week","الملخص الأسبوعي"],["list","جميع الملفات"],["agenda","مواعيد السيد المدير"],["units","بطاقات الوحدات"],["progresults","لوحة قيادة المديرية"],["base","بنك الأجوبة البرلمانية"],["dir","دليل الاتصال"],["report","ملخص تتبع الملفات الإدارية"],["settings","الإعدادات"]];
+ if(OFFM){VIEWS=VIEWS.filter(x=>!["add","prog","settings"].includes(x[0]));offBar()}
  $("gsB").hidden=false;{const t=ME.role=="ctrl"?"ابحث في مشاريع برنامج العمل":"ابحث بالمرجع أو بكلمات الموضوع",sp=$("gsB").querySelector("span");$("gsI").placeholder=t;if(sp)sp.textContent=t}show("home");setTimeout(agRing,600);setTimeout(()=>purgeDefault().catch(()=>{}),1500);if(REMOTE&&ME.role=="sec")fetch("/api/bk",{cache:"no-store"}).then(r=>r.json()).then(j=>{BKSRV=j.last||0;if(BKSRV&&CUR=="home"&&document.querySelector(".bkb #bkNow"))document.querySelector("#bkNow").closest(".bkb").remove()}).catch(()=>{})}
 $("logout").onclick=(e,auto)=>{clearSess();DAYS=0;if(ME)aud(auto?"تسجيل خروج تلقائي بسبب عدم النشاط":"تسجيل الخروج");RS.gen++;RS.cok=false;RS.pl=0;rsPill(0);ME=null;try{ntOff();tdOff()}catch(e){}clearTimeout(idleT);setTimeout(()=>{DK=null;D=[];BANK=[];AG=[];AUD=[];for(const k in MEM)delete MEM[k]},50);$("appV").hidden=true;$("loginV").hidden=false;lgPlay();closeD()};
 const NAVHIDE=new Set(["week"]);
@@ -548,7 +552,7 @@ function printRef(x){const row=(k,v)=>`<tr><th>${k}</th><td>${v||"—"}</td></tr
  const one=u=>`<div class="pb">${LETTERHEAD()}<h1>ورقة إحالة</h1><div class="s">الرباط في ${fmt(x.refDate||today)}</div>
  <table class="kvt">${row("إلى",esc(u))}${row("رقم الوارد",`<bdi dir="ltr">${esc(x.ref)}</bdi>`)}${row("تاريخ الوارد",fmt(x.recv))}${row("متوصل به من طرف",esc(x.source))}${row("الموضوع",esc(x.subject))}${row("تعليمات السيد المدير",esc([x.instr,x.instr2].filter(Boolean).join(" — ")))}${x.urg?row("درجة الاستعجال",`<b>${URG[x.urg]}</b>`):""}${(()=>{const c=[...new Set([...(x.units||[]),...(x.coord||[])])].filter(v=>v!=u);return c.length?row("بتنسيق مع",esc(c.join("، "))):""})()}${row("الأجل",x.due?`<b>${fmt(x.due)}</b>`:"")}</table>
  <div class="sig"><div>كتابة مديرية الشؤون الإسلامية</div></div></div>`;
- printDoc("ورقة إحالة "+(x.ref||""),(x.units||[]).map(one).join("")||one("—"),{portrait:true,raw:true});x.log=x.log||[];if(!x.refPrinted){x.refPrinted=1;save()}}
+ printDoc("ورقة إحالة "+(x.ref||""),(x.units||[]).map(one).join("")||one("—"),{portrait:true,raw:true});x.log=x.log||[];if(!x.refPrinted&&!OFFM){x.refPrinted=1;save()}}
 function remindF(x){const U=x.units||[];const n=isLate(x)?-daysTo(x.due):0;
  const one=u=>`<div class="pb">${LETTERHEAD()}<div class="s" style="text-align:left">الرباط في ${fmt(today)}</div>
  <div class="ltr"><p style="text-align:center;font-weight:700;font-size:17px">إلى ${esc(u)}</p><p><b>الموضوع:</b> تذكير بشأن الملف رقم <bdi dir="ltr">${esc(x.ref||"")}</bdi></p>
@@ -1052,6 +1056,7 @@ function settingsV(){const p=P();
  <section class="panel"><h3>${ic("lock",16)}الحساب${hp("account")}</h3>
   <div class="row"><span>الحساب</span><b>${esc(ME.name)}</b></div>
   <div class="row"><span>الخروج التلقائي عند عدم النشاط</span>${seg("idle",[[30,"30 دقيقة"],[60,"ساعة"],[120,"ساعتان"],[180,"3 ساعات"],[0,"معطّل"]])}</div>${DAYS?`<p class="sub" style="font-size:12px;margin:2px 0 8px">على هذا الهاتف: تبقى الجلسة مفتوحة إلى نهاية اليوم.</p>`:""}
+  <div class="row" id="offR"><span>التصفح بدون إنترنت على هذا الجهاز<small class="fh" style="display:block">الاطلاع فقط على آخر نسخة من المعطيات عند انقطاع الاتصال</small></span><div class="seg"><button type="button" data-off="1">مفعّل</button><button type="button" data-off="0">معطّل</button></div></div>
   <form id="pwf" class="pwf"><label class="fld">كلمة المرور الحالية<input type="password" id="pw0" required></label><label class="fld">كلمة المرور الجديدة<input type="password" id="pw1" minlength="10" required><small class="fh">10 أحرف على الأقل، حروف وأرقام</small></label><label class="fld">تأكيد كلمة المرور الجديدة<input type="password" id="pw2" required></label>
   <div class="actions" style="margin-top:4px"><button class="btn" type="submit">${ic("lock",16)}تغيير كلمة المرور</button></div></form>
   ${(ME.role=="sec"?[["mgr","حساب السيد المدير"],["ctrl","حساب المكلف بمراقبة التدبير"]]:ME.role=="mgr"?[["sec","حساب الكتابة"]]:[]).map(([id,n],k)=>`<div class="row" ${k?"":'style="margin-top:10px"'}><span>كلمة مرور ${n}${SEC.get().acc[id]?"":`<small class="fh" style="display:block">الحساب غير مفعّل بعد</small>`}</span><button class="btn o sm" type="button" data-rst="${id}" data-rn="${n}">${ic("key",15)}${SEC.get().acc[id]?"إعادة تعيينها":"تفعيل الحساب"}</button></div>`).join("")}
@@ -1136,7 +1141,7 @@ function setTabs(){const g=document.querySelector("#main .setg");if(!g)return;tr
  S.forEach(x=>{const n=nm(x),keys=SETDEF[n];const f=document.createElement("div");f.className="setf";f.innerHTML=`<button type="button" class="btn" data-sv>${ic("save",16)}حفظ الإعدادات</button>${keys?`<button type="button" class="btn o" data-rs>${ic("refresh",16)||""}استرجاع الإعدادات التلقائية</button>`:""}<small>${n=="المظهر"?"إعدادات المظهر خاصة بهذا الجهاز.":"تُعمَّم هذه الإعدادات على جميع الأجهزة."}</small>`;x.appendChild(f);
   f.querySelector("[data-sv]").onclick=()=>{if(n!="المظهر")cfgPush();toast(n=="المظهر"?"تم حفظ إعدادات المظهر على هذا الجهاز":"تم حفظ الإعدادات وتعميمها على جميع الأجهزة")};
   const rb=f.querySelector("[data-rs]");rb&&(rb.onclick=()=>confirmBox(`استرجاع الإعدادات التلقائية لقسم «${n}»؟`,"استرجاع",()=>{const p=P();keys.forEach(k=>{p[k]=DEF[k]===undefined?null:DEF[k];if(k=="sound")delete p.sound});LS.set("dt_p_"+ME.id,p);if(n!="المظهر"){const c=cfgOf(ME.id);if(c)keys.forEach(k=>delete c[k]);cfgPush()}applyPrefs();idleReset&&idleReset();toast("تم استرجاع الإعدادات التلقائية");settingsV()}))});ap()}
-{const _sv=settingsV;settingsV=function(){const r=_sv.apply(this,arguments);try{setTabs()}catch(e){}return r}}
+{const _sv=settingsV;settingsV=function(){const r=_sv.apply(this,arguments);try{setTabs()}catch(e){}offSet().catch(()=>{});return r}}
 
 /* الواجهة الرئيسية: ملاءمة المحتوى مع علو الشاشة في الحواسيب الصغيرة */
 function fitHome(){const m=$("main");if(!m||CUR!="home")return;m.style.zoom="";if(innerWidth<=900||document.querySelector(".pw.open"))return;

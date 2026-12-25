@@ -1426,3 +1426,10 @@ html body #boot{background:#F3F6FB;z-index:9000;transition:opacity .5s ease,visi
 body:has(>#boot.out) #appV{animation:btIn .55s ease-out both}
 @keyframes btIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#boot *,#boot *::before{animation:none!important}}
+
+/* وضع عدم الاتصال: للاطلاع فقط */
+body.offm :is(#agAdd,[data-age],[data-agx],[data-agf],[data-ox],[data-oe],#outF,#tdFm,.tda,#tdClr,#ntN,#ntSv,.ntli-del,#ntD,.ntrem,.forgot,[data-hv="add"],[data-go="add"]){display:none!important}
+body.offm .tdk{pointer-events:none}
+#offL{display:flex;gap:10px;align-items:flex-start;background:#FFF6E0;border:1px solid #F2B84B;color:#5B3E00;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.75;margin-bottom:14px}#offL svg{flex:none;margin-top:4px}
+#offB{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#FFF6E0;border:1px solid #F2B84B;color:#5B3E00;border-radius:12px;padding:9px 14px;margin:12px 14px 0;font-size:13.5px}#offB small{display:block;font-size:12px;opacity:.85}
+#offB.on{background:#E3F6EA;border-color:#49B675;color:#0F4A28}

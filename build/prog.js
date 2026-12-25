@@ -1,7 +1,7 @@
 /* ---------- برنامج عمل المديرية ومشروع المديرية (حساب المكلف بمراقبة التدبير) ---------- */
 let PRG=[],PDIR=[],PREF=[];
 const savePrg=()=>{KV.set("dt_prog",PRG);try{bellR()}catch(e){}},savePdir=()=>KV.set("dt_pdir",PDIR),savePref=()=>KV.set("dt_pref",PREF);
-const canProg=()=>ME&&ME.role=="ctrl";
+const canProg=()=>ME&&ME.role=="ctrl"&&!OFFM;
 const PST={green:"بلغت الهدف",yellow:"قيد الإنجاز",red:"لم تنجز شيئاً"},PBST={green:"ملتزم/مؤدى",yellow:"التزام جزئي",red:"غير ملتزم",none:"غير ميزانياتي"};
 const PCOL={green:"#2E9D7A",yellow:"#D9A21B",red:"#D64545",none:"#98A3AF"};
 let PF={q:"",n:1e9};
